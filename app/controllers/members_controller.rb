@@ -6,11 +6,13 @@ class MembersController < ApplicationController
 
   # GET /members or /members.json
   def index
+    authorize! @club, to: :show?
     @members = visible_members
   end
 
   # GET /members/1 or /members/1.json
   def show
+    authorize! @club, to: :show?
     @members = @club.members
     render :index
   end
@@ -23,6 +25,8 @@ class MembersController < ApplicationController
 
   # GET /members/1/edit
   def edit
+    @member = @club.members.find(params[:id])
+    authorize! @member, to: :update?
   end
 
   # POST /members or /members.json
@@ -33,7 +37,7 @@ class MembersController < ApplicationController
       user.password = SecureRandom.base58
     end
     # Defaulting to active so that the user is automatically begins receiving club communications. A growth decision. Opt-out rather than opt-in. This can safely be changed back to `activated_at: nil` and the user will need to accept the invitation.
-    @member = @club.members.build(user: @user, role: member_params[:role], activated_at: DateTime.current)
+    @member = @club.members.build(user: @user, role: grantable_role(member_params[:role]), activated_at: DateTime.current)
 
     respond_to do |format|
       if @member.save
@@ -112,6 +116,7 @@ class MembersController < ApplicationController
 
   def destroy
     @member = @club.members.find(params[:id])
+    authorize! @member
     @member.destroy!
 
     respond_to do |format|
@@ -146,6 +151,13 @@ class MembersController < ApplicationController
   # Only allow a list of trusted parameters through.
   def member_params
     params.require(:member).permit(:display_name, :user_email, :role, hidden_member_ids: [])
+  end
+
+  # The inviter can't grant a role above their own, so only an owner can add an owner.
+  def grantable_role(role)
+    inviter = @club.membership(current_user)
+    return "member" unless Member.roles.key?(role) && inviter
+    Member.roles[role] <= Member.roles[inviter.role] ? role : "member"
   end
 
   def set_club

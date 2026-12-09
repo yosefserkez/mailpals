@@ -73,4 +73,89 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     assert_not Member.exists?(@bob_member.id)
   end
+
+  test "owner removes a member" do
+    sign_in_as @alice
+    delete club_member_path(@club, @bob_member), as: :turbo_stream
+    assert_response :success
+    assert_not Member.exists?(@bob_member.id)
+  end
+
+  test "outsider can't remove members" do
+    sign_in_as users(:carol)
+    delete club_member_path(@club, @bob_member)
+    assert_redirected_to root_path
+    delete club_member_path(@club, @club.membership(@alice))
+    assert_redirected_to root_path
+    assert Member.exists?(@bob_member.id)
+    assert @alice.reload.owner_of?(@club)
+  end
+
+  test "plain member can't remove another member" do
+    sign_in_as @bob
+    carol_member = add_member(@club, users(:carol))
+    delete club_member_path(@club, carol_member)
+    assert_redirected_to root_path
+    assert Member.exists?(carol_member.id)
+  end
+
+  test "admin can't remove the owner" do
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    delete club_member_path(@club, @club.membership(@alice))
+    assert_redirected_to root_path
+    assert @alice.reload.owner_of?(@club)
+  end
+
+  test "member can't be removed through another club" do
+    carol_club = create_club(owner: users(:carol), title: "Carol's Club")
+    sign_in_as users(:carol)
+    delete club_member_path(carol_club, @bob_member)
+    assert_response :not_found
+    assert Member.exists?(@bob_member.id)
+  end
+
+  test "outsider can't list, show or edit members" do
+    sign_in_as users(:carol)
+    get club_members_path(@club)
+    assert_redirected_to root_path
+    get club_member_path(@club, @bob_member)
+    assert_redirected_to root_path
+    get edit_club_member_path(@club, @bob_member)
+    assert_redirected_to root_path
+  end
+
+  test "member show lists the club for a member" do
+    sign_in_as @bob
+    get club_member_path(@club, @bob_member)
+    assert_response :success
+    assert_select "#members-table-body"
+  end
+
+  test "admin can't add an owner" do
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    post club_members_path(@club), params: { member: { display_name: "Sock Puppet", user_email: "sock@example.com", role: "owner" } }
+    assert_redirected_to club_members_url(@club)
+    assert_equal "member", @club.members.joins(:user).find_by!(users: { email: "sock@example.com" }).role
+  end
+
+  test "admin can add another admin" do
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    post club_members_path(@club), params: { member: { display_name: "Helper", user_email: "helper@example.com", role: "admin" } }
+    assert_equal "admin", @club.members.joins(:user).find_by!(users: { email: "helper@example.com" }).role
+  end
+
+  test "owner can add a co-owner" do
+    sign_in_as @alice
+    post club_members_path(@club), params: { member: { display_name: "Co Owner", user_email: "co@example.com", role: "owner" } }
+    assert_equal "owner", @club.members.joins(:user).find_by!(users: { email: "co@example.com" }).role
+  end
+
+  test "unknown role falls back to member" do
+    sign_in_as @alice
+    post club_members_path(@club), params: { member: { display_name: "Odd", user_email: "odd@example.com", role: "superuser" } }
+    assert_equal "member", @club.members.joins(:user).find_by!(users: { email: "odd@example.com" }).role
+  end
 end
