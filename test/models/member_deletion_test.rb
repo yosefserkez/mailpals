@@ -33,4 +33,15 @@ class MemberDeletionTest < ActiveSupport::TestCase
     assert_nothing_raised { @club.destroy! }
     assert_not Club.exists?(@club.id)
   end
+
+  test "destroying a user removes their broadcast rows and keeps broadcasts they created" do
+    broadcast = Broadcast.create!(subject: "Hi", body: "Body", created_by: @user)
+    broadcast.recipients.create!(user: @user)
+    SentEmail.create!(mailer: "BroadcastMailer", to: @user.email, user: @user, broadcast_id: broadcast.id)
+
+    @user.destroy!
+    assert_equal 0, BroadcastRecipient.where(user_id: @user.id).count
+    assert_nil broadcast.reload.created_by_id
+    assert_equal 1, SentEmail.where(broadcast_id: broadcast.id, user_id: nil).count
+  end
 end
