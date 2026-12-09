@@ -40,6 +40,9 @@ env:
     # Platform admins (comma-separated emails), from the ADMIN_EMAILS GitHub variable.
     ADMIN_EMAILS: "<%= ENV.fetch("ADMIN_EMAILS", "") %>"
 
+    # Run Solid Queue inside Puma, as threads (solid_queue_mode :async in config/puma.rb).
+    SOLID_QUEUE_IN_PUMA: true
+
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3
 
