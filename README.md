@@ -88,6 +88,9 @@ We use [Kamal](https://kamal-deploy.org/) to deploy the app. For [mailpals.net](
 * Kamal 2 (for deployment on a single Hetzner server)
 * Resend (for email delivery)
 
+## Monitoring
+https://healthchecks.io/checks/30e2ddc6-658c-4bbc-a520-2e2cecba5482/
+
 ## Contributing
 
 Please read [CONTRIBUTING.md](/CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests to us.
