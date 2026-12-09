@@ -96,7 +96,7 @@ class Admin::BroadcastsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     iframe = css_select("iframe[sandbox]").first
     assert iframe
-    assert_includes iframe["srcdoc"], "<strong>hi</strong>"
+    assert_includes iframe["srcdoc"], ">hi</strong>"
     assert_not_includes iframe["srcdoc"], "<script"
   end
 

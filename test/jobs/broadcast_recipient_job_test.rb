@@ -97,6 +97,22 @@ class BroadcastRecipientJobTest < ActiveJob::TestCase
     assert_equal 1, @broadcast.failed_count
   end
 
+  test "a quota error puts the row back to pending until midnight UTC" do
+    error = Resend::Error::RateLimitExceededError.new("Daily quota", 429, {}, name: "daily_quota_exceeded")
+
+    travel_to Time.utc(2026, 12, 9, 15, 0) do
+      with_failing_delivery(error) do
+        BroadcastRecipientJob.perform_now(@recipient.id)
+      end
+
+      job = enqueued_jobs.find { |j| j[:job] == BroadcastRecipientJob }
+      assert_operator Time.zone.at(job[:at]), :>=, Time.utc(2026, 12, 10)
+    end
+
+    assert_equal "pending", @recipient.reload.status
+    assert_equal "sending", @broadcast.reload.status
+  end
+
   test "a server error marks the row failed with no retry" do
     with_failing_delivery(Resend::Error::InternalServerError.new("Internal error", 500)) do
       assert_no_enqueued_jobs(only: BroadcastRecipientJob) do

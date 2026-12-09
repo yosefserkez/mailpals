@@ -1,5 +1,13 @@
 # Push is off unless both VAPID keys are set. Tests turn it on for a block.
+# Each test starts with push off, even when .env holds real VAPID keys.
 module WebPushTestHelper
+  def self.included(base)
+    base.setup do
+      config = Rails.application.config.x.web_push
+      config.public_key = config.private_key = nil
+    end
+  end
+
   def with_web_push
     config = Rails.application.config.x.web_push
     original = [ config.public_key, config.private_key ]
