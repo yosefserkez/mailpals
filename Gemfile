@@ -37,6 +37,8 @@ gem "bootsnap", require: false
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
 gem "kamal", ">= 2.12", require: false
+# net-ssh needs x25519 for curve25519 key exchange, the only kind the deploy server offers
+gem "x25519", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
