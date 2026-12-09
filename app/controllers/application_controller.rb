@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
   before_action :set_current_request_details
   before_action :capture_app_handoff, if: -> { params[:h].present? && request.get? && request.format.html? }
   before_action :authenticate
+  before_action :record_push_tap, if: -> { params[:push].present? && request.get? && request.format.html? && current_user }
   around_action :set_time_zone, if: :current_user
 
   attr_reader :current_user, :current_session
@@ -46,6 +47,23 @@ class ApplicationController < ActionController::Base
     path = "#{path}?#{query}" if query.present?
     session[:app_handoff] = { "token" => params[:h].to_s.first(500), "path" => path }
     redirect_to path
+  end
+
+  # A tap on a phone nudge (see PushNotification). Count it once, then drop ?push= from
+  # the address bar so a reload does not count again. A reminder tap is remembered so the
+  # answer it leads to can be counted too (AnswersController#create).
+  PUSH_TAPS = { "reminder" => "push_reminder_opened", "issue" => "push_issue_opened",
+                "comment" => "push_comment_opened" }.freeze
+
+  def record_push_tap
+    name = PUSH_TAPS[params[:push].to_s]
+    issue = Issue.where(club_id: params[:club_id]).find_by(id: params[:issue_id] || params[:id]) if params[:club_id]
+    if name && issue
+      AnalyticsEvent.record(name, user: current_user, issue: issue)
+      session[:push_reminder_issue_id] = issue.id if params[:push] == "reminder"
+    end
+    query = request.query_parameters.except("push").to_query
+    redirect_to query.present? ? "#{request.path}?#{query}" : request.path
   end
 
   def render_too_many_requests

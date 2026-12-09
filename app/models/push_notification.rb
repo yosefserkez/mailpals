@@ -81,10 +81,11 @@ class PushNotification
   def url_for_kind(kind, issue, comment)
     club = issue.club
     case kind
-    when :answer then club_issue_new_reply_url(club, issue)
-    when :issue then club_issue_url(club, issue)
+    when :answer then club_issue_new_reply_url(club, issue, push: "reminder")
+    when :issue then club_issue_url(club, issue, push: "issue")
     when :comment
-      club_issue_url(club, issue, anchor: "comment_#{comment.id}", params: { answer: comment.answer_id, comment: comment.id })
+      club_issue_url(club, issue, anchor: "comment_#{comment.id}",
+                     params: { answer: comment.answer_id, comment: comment.id, push: "comment" })
     end
   end
 

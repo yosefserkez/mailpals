@@ -11,7 +11,7 @@ class PushNotificationTest < ActiveSupport::TestCase
   test "an answer reminder is a declarative push that opens the answer form" do
     payload = PushNotification.answer_reminder(@bob, @issue).payload
     notification = payload[:notification]
-    reply_url = "http://example.com/clubs/#{@club.id}/issues/#{@issue.id}/reply"
+    reply_url = "http://example.com/clubs/#{@club.id}/issues/#{@issue.id}/reply?push=reminder"
 
     assert_equal 8030, payload[:web_push]
     assert_equal "✏️ Book Club", notification[:title]
