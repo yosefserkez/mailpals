@@ -30,6 +30,7 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", "Answering"
     assert_select "tr", text: /Reminder tapped\s*1/
+    assert_select "h2", "Email"
     get admin_root_path(window: 90)
     assert_response :success
   end

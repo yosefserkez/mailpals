@@ -16,6 +16,11 @@
     <dt class="text-gray-500">Broadcast</dt><dd><%= link_to "Broadcast ##{@sent_email.broadcast_id}", admin_broadcast_path(@sent_email.broadcast_id), class: "underline" %></dd>
   <% end %>
   <dt class="text-gray-500">Message ID</dt><dd class="font-mono text-xs break-all"><%= @sent_email.message_id.presence || "-" %></dd>
+  <dt class="text-gray-500">Last event</dt><dd><%= @sent_email.last_event || "-" %></dd>
+  <% SentEmail::EVENT_COLUMNS.each_value do |column| %>
+    <% next unless (at = @sent_email.public_send(column)) %>
+    <dt class="text-gray-500"><%= column.to_s.delete_suffix("_at").humanize %></dt><dd><%= at.strftime("%Y-%m-%d %H:%M:%S %Z") %></dd>
+  <% end %>
 </dl>
 
 <p class="mt-4"><%= link_to "Back to emails", admin_sent_emails_path, class: "button minimal" %></p>

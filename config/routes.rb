@@ -68,6 +68,8 @@ Rails.application.routes.draw do
     resources :questions, only: [ :index, :show ]
   end
 
+  post "webhooks/resend", to: "webhooks/resend#create", as: :resend_webhook
+
   namespace :admin do
     root "dashboard#show"
     resource :confirmation, only: :show

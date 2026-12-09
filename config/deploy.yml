@@ -32,6 +32,7 @@ env:
   secret:
     - RAILS_MASTER_KEY
     - RESEND_API_KEY
+    - RESEND_WEBHOOK_SECRET
     - VAPID_PUBLIC_KEY
     - VAPID_PRIVATE_KEY
   clear:

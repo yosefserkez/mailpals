@@ -20,6 +20,14 @@ class BroadcastMailerTest < ActionMailer::TestCase
     assert_includes params[:text], url
   end
 
+  test "replies go to hi@mailpals.net" do
+    mail = BroadcastMailer.with(broadcast: @broadcast, user: @user).broadcast.message
+    params = ActionMailer::Base.delivery_methods.fetch(:resend).new({}).build_resend_params(mail)
+
+    assert_equal [ "hi@mailpals.net" ], mail.reply_to
+    assert_includes Array(params[:reply_to]).join, "hi@mailpals.net"
+  end
+
   test "markdown body is rendered and sanitized" do
     mail = BroadcastMailer.with(broadcast: @broadcast, user: @user).broadcast
 
