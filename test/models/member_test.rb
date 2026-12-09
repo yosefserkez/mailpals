@@ -60,7 +60,7 @@ class MemberTest < ActiveSupport::TestCase
   test "a new account can invite 10 people per 24 hours" do
     inviter = create_user(email: "fresh@example.com")
     club = create_club(owner: inviter)
-    10.times { |i| club.members.create!(user: create_user(email: "f#{i}@example.com"), invited_by: inviter) }
+    10.times { inviter.events.create!(action: InviteLimits::INVITE_EVENT) }
 
     member = club.members.build(user: users(:bob), invited_by: inviter)
     assert_not member.valid?
@@ -71,12 +71,25 @@ class MemberTest < ActiveSupport::TestCase
     end
   end
 
+  test "deleting a pending member doesn't give the invite back" do
+    inviter = create_user(email: "fresh@example.com")
+    club = create_club(owner: inviter)
+    InviteLimits::MAX_PER_NEW_INVITER.times do |i|
+      member = MemberInvitation.create(club: club, inviter: inviter, email: "f#{i}@example.com", display_name: "F #{i}", role: "member")
+      assert member.persisted?, member.errors.full_messages.to_sentence
+      member.destroy!
+    end
+
+    member = MemberInvitation.create(club: club, inviter: inviter, email: "late@example.com", display_name: "Late", role: "member")
+    assert_not member.persisted?
+    assert_includes member.errors[:base], "You can send 10 invitations per 24 hours. Try again later."
+  end
+
   test "an established account can invite 50 people per 24 hours" do
     inviter = users(:alice)
     inviter.update_column(:created_at, 30.days.ago)
     assert_equal 50, InviteLimits.max_per_inviter(inviter)
-    clubs = 3.times.map { |i| create_club(owner: inviter, title: "Club #{i}") }
-    50.times { |i| clubs[i % 3].members.create!(user: create_user(email: "e#{i}@example.com"), invited_by: inviter) }
+    50.times { inviter.events.create!(action: InviteLimits::INVITE_EVENT) }
 
     member = @club.members.build(user: users(:bob), invited_by: inviter)
     assert_not member.valid?

@@ -30,6 +30,7 @@ class MemberInvitation
     Member.transaction do
       user.save! if user.new_record?
       member.save!
+      @inviter.events.create!(action: InviteLimits::INVITE_EVENT)
     end
     self.class.send_email(member, inviter: @inviter)
     InviteAbuseMonitor.track(member)

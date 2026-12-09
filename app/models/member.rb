@@ -106,7 +106,9 @@ class Member < ApplicationRecord
 
   def within_inviter_limit
     limit = InviteLimits.max_per_inviter(invited_by)
-    sent = Member.where(invited_by: invited_by, created_at: InviteLimits::INVITER_WINDOW.ago..).count
+    # Count the inviter's "member_invited" events, not member rows, so deleting a
+    # pending member doesn't give the invite back.
+    sent = invited_by.events.where(action: InviteLimits::INVITE_EVENT, created_at: InviteLimits::INVITER_WINDOW.ago..).count
     return if sent < limit
 
     errors.add(:base, "You can send #{limit} invitations per 24 hours. Try again later.")

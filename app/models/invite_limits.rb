@@ -9,6 +9,8 @@ module InviteLimits
   NEW_ACCOUNT_AGE = 7.days
   MAX_PER_NEW_INVITER = 10
   MAX_PER_ESTABLISHED_INVITER = 50
+  # Event action recorded for each invitation sent. The per-inviter count reads these.
+  INVITE_EVENT = "member_invited"
 
   # A manager can resend one member's invitation once per cooldown.
   RESEND_COOLDOWN = 1.hour
