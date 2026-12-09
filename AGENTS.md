@@ -68,6 +68,7 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 - **Drafts:** `answer_draft_controller.js` keeps unsaved answers in `localStorage`, on the web and in the app. A successful save clears the draft.
 - **Share target:** Android and desktop Chrome can share photos or text into an answer (`SharesController`). Staged files wait in the cache for a day. A daily job purges unattached blobs.
 - **Links:** email links must be absolute `https://mailpals.net` URLs. Android then opens them in the installed app. iOS always opens links in the browser, so every page must work there too.
+- **iOS handoff (`AppHandoff`):** for members who use the app (`User#uses_app?`), every email link carries `?h=<token>` (`ApplicationMailer#url_options`). In Safari, `capture_app_handoff` moves the token to the session and strips it from the URL, without server writes. The page then POSTs `/app_handoff` and shows "Open it from your home screen and you'll land right here". When the app opens or comes back, it POSTs `/app_handoff/claim` and goes to that page. The token signs nobody in.
 - **Service worker:** it caches only the offline page. Bump `CACHE` when you change that page. Do not cache Turbo pages: they and their CSRF tokens go stale.
 
 ### Checklist for every member feature
