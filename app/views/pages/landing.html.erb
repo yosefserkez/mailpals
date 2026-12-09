@@ -2,7 +2,7 @@
 
 <div class="container mx-auto">
   <div class="text-center mb-16">
-    <%= image_tag 'mailpals_logo.png', alt: 'MailPals Logo', class: 'mx-auto mb-8 w-full max-w-96' %>
+    <%= image_tag 'mailpals_logo.webp', alt: 'MailPals Logo', width: 768, height: 477, fetchpriority: 'high', class: 'mx-auto mt-4 mb-10 w-full max-w-96 h-auto' %>
     <div class="frame p-6">
       <h1 class="text-3xl font-bold">Private group newsletters for friends, families & teams</h1>
       <p class="my-4">
@@ -108,7 +108,12 @@
 
             <h4 class="mb-2 mt-6 font-semibold">📸 Photo Wall</h4>
             <div class="overflow-hidden rounded">
-              <div class="flex h-40 items-end justify-center bg-gradient-to-b from-sky-200 via-amber-100 to-orange-200 text-6xl" aria-hidden="true">🏔️</div>
+              <%= image_tag 'summit-640.webp',
+                    srcset: { image_path('summit-640.webp') => '640w', image_path('summit-1200.webp') => '1200w' },
+                    sizes: '(min-width: 672px) 590px, 90vw',
+                    width: 640, height: 427, loading: 'lazy', decoding: 'async',
+                    alt: 'Two hikers sit on a mountain summit and look out at a snowy peak',
+                    class: 'block w-full h-auto' %>
               <p class="rounded-t-none bg-amber-50 px-5 py-2 text-sm"><strong>Sam</strong> Made it to the top. Legs are still filing a complaint.</p>
             </div>
 
