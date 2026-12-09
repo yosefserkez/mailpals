@@ -16,7 +16,7 @@ class Sessions::OmniauthController < ApplicationController
   end
 
   def failure
-    redirect_to sign_in_path, alert: params[:message]
+    redirect_to sign_in_path, alert: "Sign in with that provider failed. Try again, or sign in with your email and password."
   end
 
   private

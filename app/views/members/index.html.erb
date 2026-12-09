@@ -11,7 +11,7 @@
                  button_classes: 'button secondary mt-4',
                  button_text: '+ Add Member',
                  title: 'Add New Member',
-                 content: render('form', member: @club.members.build) %>
+                 content: tag.div(render('form', member: @club.members.build), id: 'new_member_form') %>
     </div>
 
     <div class="my-12">

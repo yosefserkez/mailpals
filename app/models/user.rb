@@ -7,6 +7,11 @@ class User < ApplicationRecord
   generates_token_for :password_reset, expires_in: 20.minutes do
     password_salt.last(10)
   end
+  # Sent in invitation emails so a new invitee can set a password. It lasts longer than
+  # a reset link, and setting the password uses it up (the salt changes).
+  generates_token_for :invitation, expires_in: 7.days do
+    password_salt.last(10)
+  end
 
   has_many :members, dependent: :destroy
   has_many :clubs, through: :members
@@ -22,6 +27,7 @@ class User < ApplicationRecord
   validates :username, presence: true, uniqueness: true
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, allow_nil: true, length: { minimum: 6 }
+  validates :name, length: { maximum: 50 }, safe_text: true, allow_blank: true, if: :will_save_change_to_name?
   validates :timezone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }, allow_blank: true
 
   before_create :set_default_timezone
@@ -110,7 +116,7 @@ class User < ApplicationRecord
   end
 
   def super_admin?
-    email == "yosefserkez@gmail.com"
+    email == Rails.configuration.x.admin_email
   end
 
   private

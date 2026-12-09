@@ -1,0 +1,24 @@
+<% digest = BCrypt::Password.create("password123", cost: BCrypt::Engine::MIN_COST) %>
+alice:
+  name: Alice Owner
+  email: alice@example.com
+  username: alice
+  password_digest: <%= digest %>
+  verified: true
+  timezone: Eastern Time (US & Canada)
+
+bob:
+  name: Bob Member
+  email: bob@example.com
+  username: bob
+  password_digest: <%= digest %>
+  verified: true
+  timezone: Eastern Time (US & Canada)
+
+carol:
+  name: Carol Outsider
+  email: carol@example.com
+  username: carol
+  password_digest: <%= digest %>
+  verified: true
+  timezone: Pacific Time (US & Canada)

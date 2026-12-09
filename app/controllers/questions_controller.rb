@@ -1,4 +1,5 @@
-class QuestionsController < ApplicationController
+# The question bank is shared by every club, so only the platform admin can manage it.
+class QuestionsController < AdminController
   before_action :set_question, only: %i[ show edit update destroy ]
 
   # GET /questions or /questions.json

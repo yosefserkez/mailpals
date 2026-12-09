@@ -1,0 +1,7 @@
+<%= @subject_type %> #<%= @subject_id %> sent <%= @count %> invitations in the last hour (alert threshold: <%= InviteLimits::ALERT_THRESHOLD %>).
+
+<% @details.each do |key, value| -%>
+<%= key %>: <%= value %>
+<% end -%>
+
+Review the account and the club in the admin console. Set the club to inactive to stop its issue emails.

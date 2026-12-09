@@ -1,5 +1,6 @@
 class IssueQuestionsController < ApplicationController
   before_action :set_issue
+  before_action :authorize_issue
   before_action :set_issue_question, only: [ :edit, :update, :destroy ]
 
   # GET /issue_questions or /issue_questions.json
@@ -10,7 +11,8 @@ class IssueQuestionsController < ApplicationController
 
   # GET /issue_questions/1 or /issue_questions/1.json
   def show
-    @issue_questions = IssueQuestion.where(issue_id: params[:id])
+    @issue_questions = @issue.issue_questions.questions
+    @sections = @issue.issue_questions.sections
     render :index
   end
 
@@ -46,7 +48,7 @@ class IssueQuestionsController < ApplicationController
   # PATCH/PUT /issue_questions/1 or /issue_questions/1.json
   def update
     if @issue_question.update(issue_question_params)
-      redirect_to issue_issue_questions_path(@issue), notice: "Question was successfully updated."
+      redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Question was successfully updated."
     else
       render :edit
     end
@@ -54,19 +56,24 @@ class IssueQuestionsController < ApplicationController
 
   # DELETE /issue_questions/1 or /issue_questions/1.json
   def destroy
-    @issue_question = @issue.issue_questions.find(params[:id])
     @issue_question.destroy!
 
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.remove(@issue_question) }
-      format.html { redirect_to issue_issue_questions_path(@issue), notice: "Question was successfully removed." }
+      format.html { redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Question was successfully removed." }
     end
   end
 
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_issue
-      @issue = Issue.find(params[:issue_id])
+      @club = Club.find(params[:club_id])
+      @issue = @club.issues.find(params[:issue_id])
+    end
+
+    # Members can read an issue's questions. Only club admins and owners can change them.
+    def authorize_issue
+      authorize! @issue, to: action_name.in?(%w[index show]) ? :show? : :update?
     end
 
     def set_issue_question

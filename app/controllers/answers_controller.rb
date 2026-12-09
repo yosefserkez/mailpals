@@ -22,19 +22,17 @@ class AnswersController < ApplicationController
       Answer.transaction do
         @answers = answer_params.to_h.map do |id, answer_data|
           answer = Answer.find_or_initialize_by(
-            issue_question_id: id,
+            issue_question: @issue.issue_questions.find(id),
             member: @member,
           )
           answer.update!(
             answer_data.except(:images)
           )
-          answer.images.attach(answer_data[:images]) if answer_data[:images].present?
-        end
-        if params[:photo_ids_to_delete].present?
-          params[:photo_ids_to_delete].each do |id|
-            ActiveStorage::Blob.find(id).attachments.each(&:purge)
+          if answer_data[:images].present? && !answer.images.attach(answer_data[:images])
+            raise ActiveRecord::RecordInvalid, answer
           end
         end
+        purge_own_photos(photo_ids_to_delete) if photo_ids_to_delete.any?
       end
       redirect_to club_issues_url(@club), notice: "Answers were successfully created.", flash: { confetti: true }
     rescue ActiveRecord::RecordInvalid => exception
@@ -57,6 +55,20 @@ class AnswersController < ApplicationController
     @member = @club.membership(current_user)
     @issue = @club.issues.find(params[:issue_id])
     @answer = @issue.answers.find(params[:id]) if params[:id].present?
+  end
+
+  # The form sends attachment IDs. Purge only images on the current member's own answers to this issue.
+  def purge_own_photos(ids)
+    ActiveStorage::Attachment.where(
+      id: ids,
+      name: "images",
+      record_type: "Answer",
+      record_id: @issue.answers.where(member: @member).select(:id)
+    ).find_each(&:purge)
+  end
+
+  def photo_ids_to_delete
+    params.permit(photo_ids_to_delete: [])[:photo_ids_to_delete].to_a
   end
 
   def answer_params

@@ -1,0 +1,17 @@
+highlight:
+  prompt: What was the highlight of your week?
+  category: weekly
+  asked_by: System
+  priority: 1
+
+learned:
+  prompt: What is something new you learned recently?
+  category: growth
+  asked_by: System
+  priority: 1
+
+recommend:
+  prompt: What book or show would you recommend?
+  category: fun
+  asked_by: System
+  priority: 2

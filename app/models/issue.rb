@@ -6,6 +6,7 @@ class Issue < ApplicationRecord
   accepts_nested_attributes_for :issue_questions, allow_destroy: true, reject_if: :all_blank
 
   validates :title, presence: true
+  validates :title, length: { maximum: 60 }, safe_text: true, if: :will_save_change_to_title?
   validate :no_updates_after_sent, on: :update
 
   before_validation :set_defaults
@@ -117,7 +118,7 @@ class Issue < ApplicationRecord
   end
 
   def deliver(send_emails = true, notify_club = true)
-    return if sent?
+    return if sent? || club.inactive?
     remove_all_jobs_for_issue
 
     send_delivery_emails if send_emails
@@ -126,13 +127,15 @@ class Issue < ApplicationRecord
   end
 
   def send_delivery_emails
+    return if club.inactive?
+
     club.members.active.each do |member|
       IssueMailer.deliver_issue(member, self).deliver_later
     end
   end
 
   def send_reminder_emails
-    return unless in_progress?
+    return unless in_progress? && club.active?
 
     club.members.active.each do |member|
       unless answered_by?(member)

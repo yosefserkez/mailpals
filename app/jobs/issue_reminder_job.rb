@@ -3,7 +3,7 @@ class IssueReminderJob < ApplicationJob
 
   def perform(issue_id, interval)
     issue = Issue.find_by(id: issue_id)
-    return unless issue
+    return unless issue&.club&.active?
 
     issue.send_reminder_emails
   end

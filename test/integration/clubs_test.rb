@@ -1,0 +1,210 @@
+require "test_helper"
+
+class ClubsTest < ActionDispatch::IntegrationTest
+  setup do
+    @alice = users(:alice)
+    @bob = users(:bob)
+    @club = create_club(owner: @alice, title: "Alice's Club")
+    add_member(@club, @bob)
+  end
+
+  test "index lists the user's clubs" do
+    sign_in_as @alice
+    get clubs_path
+    assert_response :success
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}" do
+      assert_select "h2", "Alice's Club"
+      assert_select "a[href=?]", club_path(@club), text: "View Details"
+    end
+  end
+
+  test "index renders with every sort option" do
+    sign_in_as @alice
+    %w[next_delivery_asc next_delivery_desc title_asc title_desc member_count_asc member_count_desc].each do |sort|
+      get clubs_path(sort_by: sort)
+      assert_response :success, "sort_by=#{sort}"
+      assert_select "h2", "Alice's Club"
+    end
+  end
+
+  test "index shows an empty state for a user with no clubs" do
+    sign_in_as users(:carol)
+    get clubs_path
+    assert_response :success
+    assert_select "p", "No clubs"
+  end
+
+  test "index shows pending invitation for an inactive member" do
+    carol = users(:carol)
+    add_member(@club, carol, active: false)
+    sign_in_as carol
+    get clubs_path
+    assert_response :success
+    assert_select "form[action=?]", accept_invitation_path(@club)
+  end
+
+  test "show redirects to the club issues" do
+    sign_in_as @alice
+    get club_path(@club)
+    assert_redirected_to club_issues_path(@club)
+  end
+
+  test "new club form" do
+    sign_in_as @alice
+    get new_club_path
+    assert_response :success
+    assert_select "form[action=?]", clubs_path do
+      assert_select "input[name='club[title]']"
+      assert_select "select[name='club[theme]'] option", Club::THEMES.size
+      assert_select "button[type=submit]", "Create Club"
+    end
+  end
+
+  test "edit club form for owner" do
+    sign_in_as @alice
+    get edit_club_path(@club)
+    assert_response :success
+    assert_select "form[action=?]", club_path(@club)
+    assert_select "#delete-club-modal"
+  end
+
+  test "edit club is not allowed for a plain member" do
+    sign_in_as @bob
+    get edit_club_path(@club)
+    assert_redirected_to root_path
+    assert_equal "You are not authorized to perform this action.", flash[:alert]
+  end
+
+  test "create club" do
+    sign_in_as @alice
+    assert_difference "Club.count", 1 do
+      assert_enqueued_jobs 2, only: IssueDeliveryJob do
+        post clubs_path, params: { club: {
+          title: "New Club", theme: "retro", timezone: "UTC", default_number_questions: 2,
+          delivery_frequency: 7, delivery_time: 12, delivery_day: 3, sections: %w[questions photo_wall]
+        } }
+      end
+    end
+    club = Club.last
+    assert_redirected_to club_url(club)
+    assert club.is_owner?(@alice)
+    assert_equal "retro", club.theme
+    assert_equal 2, club.issues.count
+  end
+
+  test "create club with invalid params" do
+    sign_in_as @alice
+    assert_no_difference "Club.count" do
+      post clubs_path, params: { club: { title: "", timezone: "UTC" } }
+    end
+    assert_response :unprocessable_entity
+  end
+
+  test "update club title" do
+    sign_in_as @alice
+    patch club_path(@club), params: { club: { title: "Renamed" } }
+    assert_redirected_to edit_club_url(@club)
+    assert_equal "Renamed", @club.reload.title
+  end
+
+  test "update club delivery schedule reschedules issues" do
+    sign_in_as @alice
+    patch club_path(@club), params: { club: { delivery_frequency: 7 } }
+    assert_redirected_to edit_club_url(@club)
+    assert_equal 7, @club.reload.delivery_frequency
+  end
+
+  test "update club via turbo stream" do
+    sign_in_as @alice
+    patch club_path(@club), params: { club: { title: "Streamed" } }, as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_select "turbo-stream[action=replace][target=club_form]"
+  end
+
+  test "destroy club" do
+    sign_in_as @alice
+    assert_difference "Club.count", -1 do
+      delete club_path(@club)
+    end
+    assert_redirected_to clubs_url
+  end
+
+  test "join link shows a confirmation page and changes nothing" do
+    carol = users(:carol)
+    sign_in_as carol
+    assert_no_difference "Member.count" do
+      get join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert_response :success
+    assert_select "h1", "Join Alice's Club"
+    assert_select "form[action=?][method=post]", join_by_code_path(invite_code: @club.invite_code)
+  end
+
+  test "join by invite code" do
+    carol = users(:carol)
+    sign_in_as carol
+    assert_difference "@club.members.count", 1 do
+      post join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert_redirected_to club_url(@club)
+    assert carol.member_of?(@club)
+    assert_nil @club.membership(carol).invited_by
+  end
+
+  test "join by invite code twice fails gracefully" do
+    sign_in_as @bob
+    assert_no_difference "Member.count" do
+      post join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert_redirected_to club_url(@club)
+  end
+
+  test "join by invite code activates a pending invitation" do
+    carol = users(:carol)
+    member = add_member(@club, carol, active: false)
+    sign_in_as carol
+    assert_no_difference "Member.count" do
+      post join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert member.reload.active?
+  end
+
+  test "unverified user can't join or create a club" do
+    carol = users(:carol)
+    carol.update_column(:verified, false)
+    sign_in_as carol
+
+    get join_by_code_path(invite_code: @club.invite_code)
+    assert_redirected_to edit_identity_email_path
+    assert_no_difference "Member.count" do
+      post join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert_redirected_to edit_identity_email_path
+
+    assert_no_difference "Club.count" do
+      post clubs_path, params: { club: { title: "Nope", timezone: "UTC" } }
+    end
+    assert_redirected_to edit_identity_email_path
+    follow_redirect!
+    assert_match "Verify your email address to continue", response.body
+    assert_select "form[action=?]", identity_email_verification_path
+  end
+
+  test "club title rejects links and long text" do
+    sign_in_as @alice
+    [ "Poshmark: track your parcel at poshmark-ship.com/x", "Call 555-123-4567", "x" * 61 ].each do |title|
+      assert_no_difference "Club.count" do
+        post clubs_path, params: { club: { title: title, timezone: "UTC" } }
+      end
+      assert_response :unprocessable_entity
+    end
+  end
+
+  test "club create is rate limited" do
+    sign_in_as @alice
+    5.times { post clubs_path, params: { club: { title: "Club", timezone: "UTC" } } }
+    post clubs_path, params: { club: { title: "One too many", timezone: "UTC" } }
+    assert_response :too_many_requests
+  end
+end

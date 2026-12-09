@@ -1,6 +1,10 @@
 class CommentsController < ApplicationController
+  throttle only: :create, to: 30, within: 10.minutes, per: :user
+
   def create
-    @answer = Answer.find(params[:answer_id])
+    club = Club.find(params[:club_id])
+    authorize! club, to: :show?
+    @answer = club.issues.find(params[:issue_id]).answers.find(params[:answer_id])
     @comment = @answer.comments.build(comment_params)
     @comment.member = current_user.membership(@answer.club)
 
@@ -26,6 +30,6 @@ class CommentsController < ApplicationController
   private
     # Only allow a list of trusted parameters through.
     def comment_params
-      params.expect(comment: [ :content, :member_id, :answer_id ])
+      params.expect(comment: [ :content ])
     end
 end

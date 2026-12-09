@@ -1,15 +1,44 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
+require_relative "support/factory_helpers"
+require_relative "support/mailer_assertions"
+require_relative "support/solid_queue_schema"
+
+# Issue callbacks query SolidQueue::Job directly (Issue#jobs_for_issue). The test env
+# has no separate queue database, so load the Solid Queue tables into the test DB.
+SolidQueueSchema.load!
 
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
+    parallelize_setup do |_worker|
+      SolidQueueSchema.load!
+    end
+
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    include ActiveJob::TestHelper
+    include ActionMailer::TestHelper
+    include FactoryHelpers
+
+    # The cache backs rate_limit counters and abuse alert flags. Start each test clean.
+    setup { Rails.cache.clear }
+  end
+end
+
+module ActionDispatch
+  class IntegrationTest
+    TEST_PASSWORD = "password123".freeze
+
+    def sign_in_as(user, password: TEST_PASSWORD)
+      post sign_in_path, params: { email: user.email, password: password }
+      assert_response :redirect
+      assert cookies[:session_token].present?, "expected a session cookie after sign in"
+      user
+    end
   end
 end
