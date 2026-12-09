@@ -20,7 +20,7 @@ class IssueMailer < ApplicationMailer
     @answers = @issue.enabled_answers.where(member: @club.visible_members(@member))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     log_recipient @member.user
-    mail to: @member.email, subject: "#{@club.title}"
+    mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
   end
 
   private
