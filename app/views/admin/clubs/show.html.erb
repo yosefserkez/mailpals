@@ -1,0 +1,89 @@
+<% content_for :title, @club.title %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @club.title %></h1>
+    <p class="text-sm text-gray-500"><%= @club.active? ? "Active" : "Paused" %> · created <%= @club.created_at.strftime("%Y-%m-%d") %></p>
+  </div>
+  <div class="flex gap-2">
+    <%= link_to edit_admin_club_path(@club), class: "button outline inline-flex items-center gap-1" do %>
+      <%= icon "pencil", class: "w-4 h-4" %> Edit
+    <% end %>
+    <%= render "shared/modal",
+          modal_id: "delete-club-modal",
+          button_classes: "button danger",
+          button_text: "Delete club",
+          title: "Delete #{@club.title}",
+          required_input: @club.title,
+          required_input_message: "Type the club title to confirm",
+          confirm_button: button_to("Delete club", admin_club_path(@club), method: :delete, class: "button danger") do %>
+      <p>This deletes the club, its <%= pluralize(@club.issues.count, "issue") %>, its <%= pluralize(@club.members.count, "member") %> and all their answers and comments.</p>
+      <p class="text-[var(--danger-color)]">This can't be undone.</p>
+    <% end %>
+  </div>
+</div>
+
+<section class="bg-white border border-gray-200 rounded p-4 mb-6">
+  <h2 class="font-medium mb-3">Settings</h2>
+  <dl class="grid grid-cols-2 md:grid-cols-4 gap-y-2 text-sm">
+    <dt class="text-gray-500">Theme</dt><dd><%= @club.theme %></dd>
+    <dt class="text-gray-500">Timezone</dt><dd><%= @club.timezone %></dd>
+    <dt class="text-gray-500">Frequency</dt><dd><%= Club.delivery_frequencies.key(@club.delivery_frequency)&.to_s&.titleize || "#{@club.delivery_frequency} days" %></dd>
+    <dt class="text-gray-500">Delivery day</dt><dd><%= Club.delivery_days.key(@club.delivery_day)&.to_s&.titleize || @club.delivery_day %></dd>
+    <dt class="text-gray-500">Delivery time</dt><dd><%= @club.delivery_time %>:00</dd>
+    <dt class="text-gray-500">Invite code</dt><dd class="font-mono text-xs"><%= @club.invite_code %></dd>
+  </dl>
+  <% if @club.description.present? %>
+    <p class="text-sm mt-3"><%= @club.description %></p>
+  <% end %>
+</section>
+
+<h2 class="text-lg font-semibold mb-3">Members</h2>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded mb-6">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Name</th><th class="p-3">Email</th><th class="p-3">Status</th><th class="p-3">Role</th><th class="p-3"></th></tr>
+    </thead>
+    <tbody>
+      <% @members.each do |member| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3"><%= member.display_name %></td>
+          <td class="p-3"><%= member.user_email %></td>
+          <td class="p-3"><%= member.status %></td>
+          <td class="p-3">
+            <%= form_with model: member, url: admin_member_path(member), method: :patch, class: "flex gap-2" do |f| %>
+              <%= f.select :role, Member.roles.keys.map { |r| [ r.titleize, r ] }, {}, class: "input", aria: { label: "Role for #{member.display_name}" } %>
+              <%= f.submit "Save", class: "button outline" %>
+            <% end %>
+          </td>
+          <td class="p-3 text-right">
+            <%= button_to admin_member_path(member), method: :delete, class: "button minimal danger", aria: { label: "Remove #{member.display_name}" },
+                  data: { turbo_confirm: "Remove #{member.display_name} from #{@club.title}?" } do %>
+              <%= icon "trash-2", class: "w-4 h-4" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="text-lg font-semibold mb-3">Issues</h2>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Title</th><th class="p-3">Deliver at</th><th class="p-3">Sent</th></tr>
+    </thead>
+    <tbody>
+      <% @issues.each do |issue| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3"><%= link_to issue.title, admin_issue_path(issue), class: "hover:underline" %></td>
+          <td class="p-3 whitespace-nowrap"><%= issue.deliver_at&.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="p-3 whitespace-nowrap"><%= issue.sent_at&.strftime("%Y-%m-%d %H:%M") || "—" %></td>
+        </tr>
+      <% end %>
+      <% if @issues.empty? %>
+        <tr><td colspan="3" class="p-6 text-center text-gray-400">No issues.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
