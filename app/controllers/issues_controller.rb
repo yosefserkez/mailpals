@@ -2,6 +2,8 @@ class IssuesController < ApplicationController
   layout :resolve_layout
   before_action :set_issue, only: %i[ show edit update destroy deliver ]
 
+  before_action :authorize_club_manager, only: %i[ new create ]
+
   throttle only: :deliver, to: 5, within: 1.hour, per: :user
 
   # GET /issues or /issues.json
@@ -91,6 +93,9 @@ class IssuesController < ApplicationController
   end
 
   private
+    def authorize_club_manager
+      authorize! Club.find(params[:club_id]), to: :manage?
+    end
 
   def resolve_layout
     case action_name

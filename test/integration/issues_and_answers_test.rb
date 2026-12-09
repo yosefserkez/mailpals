@@ -228,6 +228,32 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "comment through another club's URL is rejected" do
+    answer = create_answer(@alice_member, @question, content: "Hi")
+    carol = users(:carol)
+    carol_club = create_club(owner: carol, title: "Carol's Club")
+    sign_in_as carol
+    assert_no_difference "Comment.count" do
+      post club_issue_answer_comments_path(carol_club, current_issue_for(carol_club), answer), params: { comment: { content: "Spam" } }
+    end
+    assert_response :not_found
+  end
+
+  test "outsider can't comment on a club's answer" do
+    answer = create_answer(@alice_member, @question, content: "Hi")
+    sign_in_as users(:carol)
+    assert_no_difference "Comment.count" do
+      post club_issue_answer_comments_path(@club, @issue, answer), params: { comment: { content: "Spam" } }
+    end
+    assert_redirected_to root_path
+  end
+
+  test "plain member can't open the new issue form" do
+    sign_in_as @bob
+    get new_club_issue_path(@club)
+    assert_redirected_to root_path
+  end
+
   private
 
   def photo_answer_for(member)
