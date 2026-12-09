@@ -87,8 +87,8 @@ class IssuesController < ApplicationController
     elsif @club.inactive?
       redirect_to club_issue_path(@issue.club, @issue), alert: "This club is inactive. Activate it to send issues."
     else
-      @issue.deliver
-      redirect_to club_issue_path(@issue.club, @issue), notice: "Issue delivery emails sent."
+      outcome = @issue.deliver
+      redirect_to club_issue_path(@issue.club, @issue), notice: Issue.delivery_notice(outcome)
     end
   end
 

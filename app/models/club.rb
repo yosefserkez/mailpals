@@ -8,6 +8,8 @@ class Club < ApplicationRecord
   THEMES = %w[base cute retro dark].freeze
   PAUSE_REASONS = %w[owner admin inactivity].freeze
   SCHEDULE_ATTRIBUTES = %w[delivery_frequency delivery_day delivery_time timezone].freeze
+  QUIET_ISSUES_BEFORE_PAUSE = 3
+  QUIET_DAYS_BEFORE_PAUSE = 14
   validates :theme, inclusion: { in: THEMES }
 
   validates :title, presence: true
@@ -171,6 +173,36 @@ class Club < ApplicationRecord
     update!(active: false, paused_reason: "inactivity")
   end
 
+  # Called when an issue goes out with no answers. Sends the nobody-answered note on the
+  # first quiet issue and on the last one before the pause, sends nothing in between, and
+  # pauses the club once it has been quiet for 3 issues and at least 14 days.
+  # Returns :quiet, :silent or :paused.
+  def handle_quiet_issue(issue)
+    self.empty_issue_count += 1
+    self.first_empty_issue_at = issue.deliver_at if empty_issue_count == 1
+    save!
+
+    if pause_point?(empty_issue_count, issue.deliver_at)
+      recipients = members.active.to_a
+      pause_for_inactivity!
+      recipients.each { |member| ClubActivityMailer.napping(member).deliver_later }
+      return :paused
+    end
+
+    issues_left = quiet_issues_left(issue)
+    return :silent unless empty_issue_count == 1 || issues_left == 1
+
+    next_issue = issues.unsent.order(:deliver_at).first
+    members.active.each do |member|
+      ClubActivityMailer.quiet_issue(member, issue, next_issue, issues_left).deliver_later
+    end
+    :quiet
+  end
+
+  def reset_countdown!
+    update_columns(empty_issue_count: 0, first_empty_issue_at: nil) if empty_issue_count.positive?
+  end
+
   # An admin suspension always wins over any earlier pause, and the new pause time
   # invalidates wake-up links sent for the earlier one.
   def suspend_by_admin
@@ -314,6 +346,22 @@ class Club < ApplicationRecord
         )
       end
     end
+  end
+
+  # Dates, not times, in the club's timezone: job lag and DST shifts must not move the
+  # pause by an issue.
+  def pause_point?(count, deliver_at)
+    count >= QUIET_ISSUES_BEFORE_PAUSE &&
+      local_date(deliver_at) >= local_date(first_empty_issue_at) + QUIET_DAYS_BEFORE_PAUSE
+  end
+
+  # How many more quiet issues, on the current schedule, until the club pauses.
+  def quiet_issues_left(issue)
+    (1..).find { |n| pause_point?(empty_issue_count + n, issue.deliver_at + (n * delivery_frequency).days) }
+  end
+
+  def local_date(time)
+    time.in_time_zone(timezone).to_date
   end
 
   def stamp_pause_state

@@ -36,6 +36,7 @@ class Admin::IssuesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to admin_issue_path(@issue)
     assert @issue.reload.sent?
+    assert_equal "quiet", AdminAction.where(action: "issue.deliver").last.details["outcome"], "an issue with no answers goes out as a nobody-answered note"
   end
 
   test "delivering a sent issue resends emails and keeps sent_at" do
