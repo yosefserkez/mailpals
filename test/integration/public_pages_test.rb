@@ -33,8 +33,8 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "legacy hosts redirect to the canonical domain" do
-    host! "www.mailpals.cc"
+  test "www host redirects to the canonical domain" do
+    host! "www.mailpals.net"
     get "/clubs?sort_by=title_asc"
     assert_response :moved_permanently
     assert_equal "https://mailpals.net/clubs?sort_by=title_asc", response.location

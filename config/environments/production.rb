@@ -83,8 +83,8 @@ Rails.application.configure do
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   # Keep in step with proxy.hosts in config/deploy.yml. The routes redirect the
-  # .cc and www hosts to mailpals.net, so they must pass host authorization too.
-  config.hosts = %w[mailpals.net www.mailpals.net mailpals.cc www.mailpals.cc]
+  # www host to mailpals.net, so it must pass host authorization too.
+  config.hosts = %w[mailpals.net www.mailpals.net]
 
   # kamal-proxy health checks hit /up by container IP, so skip host authorization there.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }

@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
-  # Canonical domain: permanently redirect legacy (.cc) and www hosts to
-  # https://mailpals.net, preserving the full path and query string.
-  constraints(host: /\A(mailpals\.cc|www\.mailpals\.cc|www\.mailpals\.net)\z/) do
+  # Canonical domain: permanently redirect the www host to https://mailpals.net,
+  # preserving the full path and query string.
+  constraints(host: "www.mailpals.net") do
     match "(*path)", via: :all, to: redirect(status: 301) { |_params, request|
       "https://mailpals.net#{request.fullpath}"
     }
