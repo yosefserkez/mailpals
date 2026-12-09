@@ -3,11 +3,11 @@
     <h1 class="my-1"><%= @answer.issue.club.title %></h1>
     <h3 class=""><%= @answer.issue.title %> | <%= @answer.issue.deliver_at.strftime("%B %d, %Y") %></h3>
     <hr class="my-1">
-    <p class="text-sm m-0 secondary-color">New Comment Notification</p>
+    <p class="text-sm m-0 secondary-color">💬 New comment</p>
 
     <p class="mt-5">Hello <%= @author.display_name %>,</p>
 
-    <p class="mt-5"><strong><%= @commenter.display_name %></strong> has commented on your answer to the question:</p>
+    <p class="mt-5"><strong><%= @commenter.display_name %></strong> commented on your answer to this question:</p>
 
     <div class="mt-5 p-5 border-l-2">
       <h3 class="font-semibold"><%= @answer.issue_question.prompt %></h3>
@@ -20,10 +20,8 @@
     </div>
 
     <div class="mt-5 text-center">
-      <%= link_to "View Conversation", club_issue_url(@answer.issue.club, @answer.issue, anchor: "comment_#{@comment.id}", params: { answer: @answer.id, comment: @comment.id }), class: "underline" %>
+      <%= link_to "View the conversation", club_issue_url(@answer.issue.club, @answer.issue, anchor: "comment_#{@comment.id}", params: { answer: @answer.id, comment: @comment.id }), class: "underline" %>
     </div>
-
-    <p class="mt-5">Thank you for being a part of <%= @answer.issue.club.title %>!</p>
 
     <div class="mt-10 text-center">
       <%= link_to root_url do %>

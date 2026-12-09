@@ -26,7 +26,7 @@ class IssuesController < ApplicationController
 
   # GET /issues/1/edit
   def edit
-    redirect_to club_issue_path(@issue.club, @issue), notice: "Cannot edit an issue that has already been sent" if @issue.sent?
+    redirect_to club_issue_path(@issue.club, @issue), notice: "This issue already went out, so you can't edit it." if @issue.sent?
     @club = Club.find(params[:club_id])
     @issue = @club.issues.find(params[:id])
   end
@@ -37,7 +37,7 @@ class IssuesController < ApplicationController
 
     respond_to do |format|
       if @issue.save
-        format.html { redirect_to issue_url(@issue), notice: "Issue was successfully created." }
+        format.html { redirect_to issue_url(@issue), notice: "Issue created." }
         format.json { render :show, status: :created, location: @issue }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -50,14 +50,14 @@ class IssuesController < ApplicationController
     respond_to do |format|
       if @issue.update(issue_params)
         format.turbo_stream do
-          flash.now[:notice] = "Issue was successfully updated."
+          flash.now[:notice] = "Issue updated."
           render turbo_stream: turbo_stream.replace(
             "issue_form",
             partial: "form",
             locals: { issue: @issue }
           )
         end
-        format.html { redirect_to edit_club_issue_path(@issue.club, @issue), notice: "Issue was successfully updated." }
+        format.html { redirect_to edit_club_issue_path(@issue.club, @issue), notice: "Issue updated." }
       else
         format.turbo_stream do
           render turbo_stream: turbo_stream.replace(
@@ -76,7 +76,7 @@ class IssuesController < ApplicationController
     @issue.destroy!
 
     respond_to do |format|
-      format.html { redirect_to issues_url, notice: "Issue was successfully destroyed." }
+      format.html { redirect_to issues_url, notice: "Issue deleted." }
       format.json { head :no_content }
     end
   end
@@ -85,7 +85,7 @@ class IssuesController < ApplicationController
     if @issue.sent?
       redirect_to club_issue_path(@issue.club, @issue), alert: "This issue was already sent. It can't be sent again."
     elsif @club.inactive?
-      redirect_to club_issue_path(@issue.club, @issue), alert: "This club is inactive. Activate it to send issues."
+      redirect_to club_issue_path(@issue.club, @issue), alert: "This club is paused. Activate it to send issues."
     else
       outcome = @issue.deliver
       redirect_to club_issue_path(@issue.club, @issue), notice: Issue.delivery_notice(outcome)

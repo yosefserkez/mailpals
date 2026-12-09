@@ -93,8 +93,8 @@
                   <tr>
                     <td align="center">
                       <p style="margin: 10px 0; color: #333333;">
-                        The next issue of <a href="<%= club_url(@issue.club) %>" style="color: #3366CC; font-style: italic; text-decoration: underline;"><%= @issue.club.title %></a> will be delivered
-                        on <strong><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %></strong>
+                        The next issue of <a href="<%= club_url(@issue.club) %>" style="color: #3366CC; font-style: italic; text-decoration: underline;"><%= @issue.club.title %></a> arrives
+                        on <strong><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %></strong>.
                       </p>
                     </td>
                   </tr>
@@ -107,8 +107,8 @@
                   <tr>
                     <td>
                       <p style="margin: 0; font-size: 12px; color: #999999;">
-                        If you don't want to be a part of the club, you can 
-                        <a href="<%= unsubscribe_club_url(token: @unsubscribe_token) %>" style="color: #3366CC; text-decoration: underline;">remove yourself by clicking here.</a>
+                        Don't want these emails? You can
+                        <a href="<%= unsubscribe_club_url(token: @unsubscribe_token) %>" style="color: #3366CC; text-decoration: underline;">leave the club</a>.
                       </p>
                     </td>
                   </tr>

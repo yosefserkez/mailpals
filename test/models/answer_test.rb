@@ -22,7 +22,7 @@ class AnswerTest < ActiveSupport::TestCase
     answer = create_answer(@member, @question)
     @issue.update_column(:sent_at, Time.current)
     assert_not answer.reload.update(content: "late")
-    assert_includes answer.errors[:base], "Cannot update answer after issue has been delivered"
+    assert_includes answer.errors[:base], "This issue already went out, so you can't change your answer."
   end
 
   test "unanswered? when blank without images" do

@@ -6,15 +6,13 @@
 
     <p class="mt-5">Hello <%= @member.display_name %>,</p>
 
-    <p class="mt-5">The latest issue of <%= @club.title %> is now open for replies. Don't miss out on sharing your thoughts!</p>
+    <p class="mt-5">The new issue of <%= @club.title %> is open for answers.</p>
 
     <div class="mt-5 text-center">
-      <%= link_to "Reply Now", club_issue_new_reply_url(@club, @issue), class: "underline" %>
+      <%= link_to "Answer now", club_issue_new_reply_url(@club, @issue), class: "underline" %>
     </div>
 
-    <p class="mt-5">The deadline for replies is <strong><%= (@issue.deliver_at - 1.minute).in_time_zone(@member.user.timezone).strftime("%A, %B %d at %I:%M %p %Z") %></strong>.</p>
-
-    <p class="mt-5">We look forward to reading your response!</p>
+    <p class="mt-5">Answer by <strong><%= (@issue.deliver_at - 1.minute).in_time_zone(@member.user.timezone).strftime("%A, %B %d at %I:%M %p %Z") %></strong>. Even a short answer counts.</p>
 
     <div class="mt-10 text-center">
       <%= link_to root_url do %>

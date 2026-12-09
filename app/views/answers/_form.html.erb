@@ -2,7 +2,7 @@
   <% error_count = @answers&.select { |answer| answer.errors.any? }&.sum { |answer| answer.errors.count } %>
   <% if error_count&.positive? %>
     <div id="error_explanation" class="text-red-500">
-      <h2><%= pluralize(error_count, "error") %> prohibited these answers from being saved:</h2>
+      <h2>Fix this and try again:</h2>
       <ul>
         <% @answers.each do |answer| %>
           <% answer.errors.full_messages.each do |message| %>
@@ -51,8 +51,8 @@
 
   <div class="mt-6">
     <div class="tw-grid grid-cols-3 gap-2">
-      <%= component 'submit_button', form: form, cancel_path: club_issues_path(@club) %>
+      <%= component 'submit_button', form: form, text: 'Save answers', cancel_path: club_issues_path(@club) %>
     </div>
-    <p class="text-sm text-gray-500 mt-1">You can always edit your reply before delivery!</p>
+    <p class="text-sm text-gray-500 mt-1">You can edit your answers until the issue goes out.</p>
   </div>
 <% end %>

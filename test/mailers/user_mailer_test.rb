@@ -33,7 +33,7 @@ class UserMailerTest < ActionMailer::TestCase
     member = add_member(club, invitee)
 
     message = deliver(UserMailer.with(inviter: club.membership(@alice), member: member, club: club).invitation_instructions)
-    assert_equal "You've been invited to a club on Mailpals", message.subject
+    assert_equal "You're invited to a club on MailPals", message.subject
     assert_equal [ "newpal@example.com" ], message.to
 
     html = assert_premailer_rendered(message)

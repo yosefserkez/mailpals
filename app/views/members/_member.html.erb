@@ -12,7 +12,7 @@
     <%= member.display_name %>
     <div class="text-xs text-gray-500 flex items-start items-center gap-1">
     <% if allowed_to?(:manage?, @club) && member.hidden_members.any? %>
-      <span class="text-gray-500">Don't show responses from:</span>
+      <span class="text-gray-500">Doesn't see answers from:</span>
       <div class="p-1 bg-gray-100">
         <%= member.hidden_members.map(&:display_name).join(', ') %>
       </div>
@@ -34,7 +34,7 @@
               title: 'Edit Member',
               content: render('form', member: member) %>
             <% if allowed_to?(:manage?, @club) && member.role != "owner" %>
-            <%= button_to "Remove member", club_member_path(@club, member), method: :delete, class: "pico-unset block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100", data: { turbo_confirm: "Are you sure you want to remove this member?" } %>
+            <%= button_to "Remove member", club_member_path(@club, member), method: :delete, class: "pico-unset block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100", data: { turbo_confirm: "Remove this member from the club?" } %>
           <% end %>
         </div>
       </div>

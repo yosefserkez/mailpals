@@ -20,5 +20,5 @@ Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
 <% end %>
 
 <% if @issue.club.upcoming_issue.present? %>
-The next issue of <%= @issue.club.title %> will be delivered on <%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %>
+The next issue of <%= @issue.club.title %> arrives on <%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %>.
 <% end %>

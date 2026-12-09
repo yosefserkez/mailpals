@@ -16,11 +16,11 @@ class ImpersonationExitsController < ApplicationController
       target_session.destroy
       cookies.signed.permanent[:session_token] = { value: admin_session.id, httponly: true }
       AdminAction.record!(admin: admin_session.user, action: "user.impersonate.stop", target: target_session.user, request: request)
-      redirect_to admin_user_path(target_session.user), notice: "Back to your own account"
+      redirect_to admin_user_path(target_session.user), notice: "Back to your own account."
     else
       target_session.destroy
       cookies.delete(:session_token)
-      redirect_to sign_in_path, notice: "Signed out"
+      redirect_to sign_in_path, notice: "Signed out."
     end
   end
 end

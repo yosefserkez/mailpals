@@ -20,7 +20,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "##{ActionView::RecordIdentifier.dom_id(@issue)}" do
       assert_select "h2", @issue.title
-      assert_select "a[href=?]", club_issue_new_reply_path(@club, @issue), text: "Reply Now"
+      assert_select "a[href=?]", club_issue_new_reply_path(@club, @issue), text: "Answer now"
     end
     assert_select "nav a[href=?]", club_members_path(@club)
   end
@@ -62,7 +62,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     get club_issue_new_reply_path(@club, @issue)
     assert_response :success
-    assert_select "h1", "Replying as Bob Member"
+    assert_select "h1", "Answering as Bob Member"
     assert_select "form[action=?]", club_issue_answers_path(@club, @issue) do
       assert_select "textarea[name=?]", "answers[#{@question.id}][content]"
     end
@@ -100,7 +100,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "late" } } }
     assert_response :unprocessable_entity
-    assert_match "Cannot update answer after issue has been delivered", response.body
+    assert_match "This issue already went out, so you can't change your answer.", response.body
   end
 
   test "answer show page" do

@@ -26,8 +26,8 @@
 
     <% if @issue.club.upcoming_issue.present? %>
       <div class="mt-10 text-center">
-        The next issue of <a href="<%= club_url(@issue.club) %>" class="italic underline underline-offset-2"><%= @issue.club.title %></a> will be delivered
-        on <strong><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %></strong>
+        The next issue of <a href="<%= club_url(@issue.club) %>" class="italic underline underline-offset-2"><%= @issue.club.title %></a> arrives
+        on <strong><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %></strong>.
       </div>
     <% end %>
     <div class="mt-10 text-center">

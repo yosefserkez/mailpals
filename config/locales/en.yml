@@ -39,7 +39,7 @@ en:
         description: "Choose a visual theme for your MailPals club."
       sections:
         title: "Sections"
-        description: "Choose which sections you want to include in your MailPals."
+        description: "Pick the sections for each issue."
       delivery_frequency:
         title: "Delivery Frequency"
         description: "How often do you want to receive your MailPals?"
@@ -54,14 +54,14 @@ en:
         description: "What timezone do you want to base your MailPals in?"
       default_number_questions:
             title: "Default number of generated questions (1-5)"
-            description: "Set the number of default questions that will be automatically suggested in each Issue of your MailPals. You can customize each Issue before it's sent out, and while it's live."
+            description: "How many questions I suggest for each issue. You can change the questions in any issue before it goes out."
       active:
         title: "Active"
-        description: "Pausing your MailPals will delete all existing issues and prevent new ones from being generated."
+        description: "Pausing the club deletes its unsent issues and stops new ones."
     sections:
       questions:
         title: "🤔 Questions"
-        description: "Answer the group questions."
+        description: "Answer the club's questions."
       photo_wall:
         title: "📸 Photo Wall"
         description: "Share a photo or video for everyone to see."
@@ -70,7 +70,7 @@ en:
         description: "Share something positive that recently happened."
       shout_outs:
         title: "📣 Shout-outs"
-        description: "Say thanks or congrats to someone in the group!"
+        description: "Say thanks or congrats to someone in the club!"
       phone_a_friend:
         title: "☎️ Phone a Friend"
         description: "Ask for help on anything, big or small."
@@ -79,4 +79,4 @@ en:
         description: "Got an article, video, or song you want to share?"
       announcements:
         title: "📢 Announcements"
-        description: "Share important information with the group."
+        description: "Share news with the club."

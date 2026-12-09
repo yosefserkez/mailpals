@@ -186,7 +186,7 @@ class MembersTest < ActionDispatch::IntegrationTest
       post club_members_path(@club), params: { member: { display_name: "Eve", user_email: "eve@example.com", role: "member" } }, as: :turbo_stream
     end
     assert_response :unprocessable_entity
-    assert_match "invitations that are not accepted yet", response.body
+    assert_match "open invitations", response.body
   end
 
   test "unverified owner can't invite" do
@@ -204,7 +204,7 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_emails do
       post resend_invitation_club_member_path(@club, carol_member)
     end
-    assert_equal "You are not authorized to perform this action.", flash[:alert]
+    assert_equal "You can't do that here. Ask the club owner if you need access.", flash[:alert]
   end
 
   test "resend only works for pending members, once per hour" do
@@ -219,7 +219,7 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_enqueued_emails 1 do
       post resend_invitation_club_member_path(@club, carol_member)
     end
-    assert_equal "Invitation was successfully resent.", flash[:notice]
+    assert_equal "Invitation resent.", flash[:notice]
 
     assert_no_enqueued_emails do
       post resend_invitation_club_member_path(@club, carol_member)

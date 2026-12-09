@@ -26,8 +26,8 @@
             concat "Add Comment"
           end
         end,
-        title: 'Add New Comment',
-        subtitle: "Add a comment to #{answer.member.display_name}'s response to '#{answer.issue_question.prompt}'",
+        title: 'Add a comment',
+        subtitle: "Comment on #{answer.member.display_name}'s answer to '#{answer.issue_question.prompt}'",
         content: render('comments/form', comment: Comment.new, answer: answer, question: answer.issue_question.prompt, response: answer.content),
         open_on_connect: params[:comment_on] == answer.id.to_s %>
     </div>

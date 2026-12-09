@@ -4,7 +4,7 @@
   <% @events.each do |event| %>
     <div id="<%= dom_id event %>">
       <p>
-        <strong>User Agent:</strong>
+        <strong>Browser:</strong>
         <%= event.user_agent %>
       </p>
 
@@ -14,12 +14,12 @@
       </p>
 
       <p>
-        <strong>Ip Address:</strong>
+        <strong>IP address:</strong>
         <%= event.ip_address %>
       </p>
 
       <p>
-        <strong>Created at:</strong>
+        <strong>When:</strong>
         <%= event.created_at %>
       </p>
     </div>

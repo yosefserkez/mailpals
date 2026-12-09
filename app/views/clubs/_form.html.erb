@@ -44,7 +44,7 @@
   <div class="mt-6 flex justify-between">
     <% if club.persisted? %>
       <% unless club.suspended_by_admin? %>
-      <%= button_tag @club.active? ? "Pause Club" : "Activate", 
+      <%= button_tag @club.active? ? "Pause Club" : "Activate Club", 
           type: "button", 
           class: "button outline #{@club.active? ? 'danger' : 'success'}", 
           onclick: "document.querySelector('[data-modal-target=\"toggle-club-status-modal\"]').click()"
@@ -72,8 +72,8 @@
             required_input_message: 'Type DELETE to confirm',
             data: { modal_target: "delete-club-modal" },
             confirm_button: link_to("Delete Club", @club, method: :delete, class: 'button danger', data: { turbo_method: :delete }) do %>
-    <p>Are you sure you want to delete this club?</p>
-    <p class="text-[var(--danger-color)]">This action cannot be undone.</p>
+    <p>Delete this club for every member?</p>
+    <p class="text-[var(--danger-color)]">You can't undo this.</p>
   <% end %>
 
   <% unless club.suspended_by_admin? %>
@@ -92,10 +92,10 @@
               params: { club: { active: !club.active } }
             ) do %>
     <% if @club.active? %>
-      <p>Are you sure you want to pause this club?</p>
-      <p class="text-[var(--warning-color)]">Current Issues will be deleted and no new issues will be generated while paused.</p>
+      <p>Pause this club?</p>
+      <p class="text-[var(--warning-color)]">Unsent issues get deleted, and no new issues go out while it's paused.</p>
     <% else %>
-      <p>Are you sure you want to activate this club? New issues will be generated.</p>
+      <p>Activate this club? New issues start again on the usual schedule.</p>
     <% end %>
   <% end %>
   <% end %>

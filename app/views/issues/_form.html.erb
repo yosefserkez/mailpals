@@ -1,8 +1,8 @@
 <%= turbo_frame_tag "issue_form" do %>
   <%= form_with(model: issue, url: club_issue_path(issue.club, issue), method: :patch, local: true, data: { turbo: false }) do |form| %>
     <div>
-      <h3>Issue Sections</h3>
-      <p class="subtitle">Select the sections you want to include in this issue. (Does not affect other issues)</p>
+      <h3>Sections</h3>
+      <p class="subtitle">Pick the sections for this issue. Other issues stay the same.</p>
 
       <%= form.collection_check_boxes :sections, section_options, :first, :last do |b| %>
         <p class="flex items-center">
@@ -16,21 +16,21 @@
     </div>
 
     <div class="mt-6">
-      <h3>Issue Opening</h3>
-      <p class="subtitle">Set the Opening Date for this issue.</p>
+      <h3>Opens</h3>
+      <p class="subtitle">When members can start to answer.</p>
       <%= form.datetime_local_field :open_at, class: "" %>
       <p class="text-sm text-gray-500 mt-1">Timezone: <%= Time.zone.name %></p>
     </div>
 
     <div class="mt-6">
-      <h3>Issue Delivery</h3>
-      <p class="subtitle">Set the delivery for this issue.</p>
+      <h3>Goes out</h3>
+      <p class="subtitle">When the issue lands in everyone's inbox.</p>
       <%= form.datetime_local_field :deliver_at, class: "" %>
       <p class="text-sm text-gray-500 mt-1">Timezone: <%= Time.zone.name %></p>
     </div>
 
     <div class="mt-6">
-      <%= component 'submit_button', form: form, text: "Update", cancel_path: club_issues_path(issue.club) %>
+      <%= component 'submit_button', form: form, text: "Save", cancel_path: club_issues_path(issue.club) %>
     </div>
   <% end %>
 <% end %>
