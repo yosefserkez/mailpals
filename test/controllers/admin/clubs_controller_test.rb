@@ -50,6 +50,36 @@ class Admin::ClubsControllerTest < ActionDispatch::IntegrationTest
     assert_empty @club.issues.unsent
   end
 
+  test "an admin pause is recorded as an admin suspension" do
+    sign_in_as @admin
+    patch admin_club_path(@club), params: { club: { active: "0" } }
+    assert_equal "admin", @club.reload.pause_reason
+  end
+
+  test "an admin save of an auto-paused club turns it into a suspension that members cannot undo" do
+    member = add_member(@club)
+    @club.pause_for_inactivity!
+    token = member.reload.generate_token_for(:club_wake)
+    sign_in_as @admin
+
+    travel 1.second
+    patch admin_club_path(@club), params: { club: { active: "0" } }
+    assert_equal "admin", @club.reload.pause_reason
+
+    post club_wakeup_path(token: token)
+    assert_response :unprocessable_entity
+    assert @club.reload.inactive?
+  end
+
+  test "the club list shows why each paused club is paused" do
+    sleepy = create_club(title: "Sleepy Club")
+    sleepy.pause_for_inactivity!
+    sign_in_as @admin
+
+    get admin_clubs_path(status: "paused")
+    assert_select "td", text: "Paused (inactivity)"
+  end
+
   test "deleting a club whose members have answers succeeds and writes an audit row" do
     member = add_member(@club)
     question = @club.issues.first.issue_questions.first

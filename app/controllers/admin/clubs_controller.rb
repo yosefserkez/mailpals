@@ -24,7 +24,9 @@ class Admin::ClubsController < AdminController
   end
 
   def update
-    if @club.update(club_params)
+    @club.assign_attributes(club_params)
+    @club.suspend_by_admin if @club.inactive?
+    if @club.save
       audit!("club.update", @club, @club.saved_changes.except("updated_at"))
       redirect_to admin_club_path(@club), notice: "Club updated."
     else

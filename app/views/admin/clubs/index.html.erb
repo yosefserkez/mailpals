@@ -16,7 +16,7 @@
       <% @clubs.each do |club| %>
         <tr class="border-t border-gray-100">
           <td class="p-3"><%= link_to club.title, admin_club_path(club), class: "font-medium hover:underline" %></td>
-          <td class="p-3"><%= club.active? ? "Active" : "Paused" %></td>
+          <td class="p-3"><%= club.active? ? "Active" : "Paused (#{club.pause_reason})" %></td>
           <td class="p-3"><%= @member_counts.fetch(club.id, 0) %></td>
           <td class="p-3 whitespace-nowrap"><%= @next_deliveries[club.id]&.strftime("%Y-%m-%d %H:%M") || "—" %></td>
           <td class="p-3 whitespace-nowrap text-gray-500"><%= club.created_at.strftime("%Y-%m-%d") %></td>
