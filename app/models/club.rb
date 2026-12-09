@@ -116,12 +116,18 @@ class Club < ApplicationRecord
     members.find_by(user: user)
   end
 
+  # Pending invitees (activated_at: nil) are not members yet. They can only accept or
+  # decline, so the policy helpers below look at active memberships only.
+  def active_membership(user)
+    active_members.find_by(user: user)
+  end
+
   def is_member?(user)
-    membership(user).present?
+    active_membership(user).present?
   end
 
   def is_owner?(user)
-    membership(user)&.owner?
+    active_membership(user)&.owner?
   end
 
   def owner_name
@@ -133,7 +139,7 @@ class Club < ApplicationRecord
   end
 
   def can_manage?(user)
-    member = membership(user)
+    member = active_membership(user)
     member&.admin? || member&.owner?
   end
 

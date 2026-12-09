@@ -61,4 +61,16 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.update(name: "a" * 51)
     assert user.update(name: "Alice Q. Owner")
   end
+
+  test "invitation token lets a new user set a password once" do
+    user = create_user(email: "invitee@example.com", verified: false)
+    token = user.generate_token_for(:invitation)
+    assert_equal user, User.find_by_token_for(:invitation, token)
+
+    travel 6.days do
+      assert_equal user, User.find_by_token_for(:invitation, token)
+    end
+    user.update!(password: "newpass123", password_confirmation: "newpass123")
+    assert_nil User.find_by_token_for(:invitation, token)
+  end
 end

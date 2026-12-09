@@ -37,25 +37,25 @@ class MembersController < ApplicationController
   # POST /members or /members.json
   def create
     authorize! @club, to: :manage?
-    @user = User.find_or_initialize_by(email: member_params[:user_email]) do |user|
-      user.name = member_params[:display_name]
-      user.password = SecureRandom.base58
-    end
-    # Defaulting to active so that the user is automatically begins receiving club communications. A growth decision. Opt-out rather than opt-in. This can safely be changed back to `activated_at: nil` and the user will need to accept the invitation.
-    @member = @club.members.build(user: @user, role: grantable_role(member_params[:role]), activated_at: DateTime.current)
+    # Invitees start pending and must accept (opt-in). MemberInvitation enforces InviteLimits.
+    @member = MemberInvitation.create(club: @club, inviter: current_user, email: member_params[:user_email],
+                                      display_name: member_params[:display_name], role: grantable_role(member_params[:role]))
 
     respond_to do |format|
-      if @member.save
-        send_invitation(@member, @club)
+      if @member.persisted?
         format.turbo_stream do
           render turbo_stream: [
             turbo_stream.append("members-table-body", partial: "members/member", locals: { member: @member })
           ]
         end
-        format.html { redirect_to club_members_url(@club), notice: "Member was successfully created." }
+        format.html { redirect_to club_members_url(@club), notice: "Invitation sent." }
       else
+        flash.now[:alert] = @member.errors.full_messages.join("\n")
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update("new_member_form", partial: "form", locals: { member: @member })
+          render turbo_stream: [
+            turbo_stream.update("new_member_form", partial: "form", locals: { member: @member }),
+            turbo_stream.update("flash", partial: "shared/toast")
+          ], status: :unprocessable_entity
         end
         format.html { render :new, status: :unprocessable_entity }
       end
@@ -93,8 +93,8 @@ class MembersController < ApplicationController
   end
 
   def accept
-    @member = Member.find_by(club_id: params[:club_id], user: current_user)
-    @member.accept_invitation
+    @member = Member.find_by!(club_id: params[:club_id], user: current_user)
+    @member.accept_invitation unless @member.active?
     redirect_to clubs_path, notice: "Invitation accepted"
   end
 
@@ -144,10 +144,16 @@ class MembersController < ApplicationController
   end
 
   def resend_invitation
+    authorize! @club, to: :manage?
     @member = @club.members.find(params[:id])
-    send_invitation(@member, @club)
-    respond_to do |format|
-      format.html { redirect_to club_members_path(@club), notice: "Invitation was successfully resent." }
+
+    if @member.active?
+      redirect_to club_members_path(@club), alert: "#{@member.display_name} has already joined."
+    elsif @member.invitation_sent_at&.after?(InviteLimits::RESEND_COOLDOWN.ago)
+      redirect_to club_members_path(@club), alert: "An invitation went out less than an hour ago. Try again later."
+    else
+      MemberInvitation.send_email(@member, inviter: current_user)
+      redirect_to club_members_path(@club), notice: "Invitation was successfully resent."
     end
   end
 
@@ -167,10 +173,5 @@ class MembersController < ApplicationController
 
   def set_club
     @club = Club.find(params[:club_id])
-  end
-
-  def send_invitation(member, club)
-    UserMailer.with(inviter: club.membership(current_user), member: member, club: club).invitation_instructions.deliver_later
-    member.update(invitation_sent_at: DateTime.current)
   end
 end

@@ -217,6 +217,17 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_not @issue.reload.sent?
   end
 
+
+  test "pending invitee can't read club issues" do
+    carol = users(:carol)
+    add_member(@club, carol, active: false)
+    sign_in_as carol
+    get club_issues_path(@club)
+    assert_redirected_to root_path
+    get club_issue_path(@club, @issue)
+    assert_redirected_to root_path
+  end
+
   private
 
   def photo_answer_for(member)

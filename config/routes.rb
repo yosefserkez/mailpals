@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   get  "sign_up", to: "registrations#new"
   post "sign_up", to: "registrations#create"
   get "join/:invite_code", to: "clubs#join_by_code", as: :join_by_code
+  post "join/:invite_code", to: "clubs#join"
   resources :sessions, only: [ :destroy ]
   resource  :password, only: [ :edit, :update ]
   namespace :identity do

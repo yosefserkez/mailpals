@@ -46,4 +46,48 @@ class MemberTest < ActiveSupport::TestCase
     assert_not member.valid?
     assert member.errors.of_kind?(:display_name, :too_long)
   end
+
+  test "a club can have at most 25 pending members" do
+    InviteLimits::MAX_PENDING_PER_CLUB.times { |i| add_member(@club, create_user(email: "pending#{i}@example.com"), active: false) }
+    member = @club.members.build(user: users(:bob))
+    assert_not member.valid?
+    assert_match "invitations that are not accepted yet", member.errors[:base].first
+
+    # Joining active (by invite link) isn't capped.
+    assert add_member(@club, users(:bob)).persisted?
+  end
+
+  test "a new account can invite 10 people per 24 hours" do
+    inviter = create_user(email: "fresh@example.com")
+    club = create_club(owner: inviter)
+    10.times { |i| club.members.create!(user: create_user(email: "f#{i}@example.com"), invited_by: inviter) }
+
+    member = club.members.build(user: users(:bob), invited_by: inviter)
+    assert_not member.valid?
+    assert_includes member.errors[:base], "You can send 10 invitations per 24 hours. Try again later."
+
+    travel 25.hours do
+      assert member.valid?
+    end
+  end
+
+  test "an established account can invite 50 people per 24 hours" do
+    inviter = users(:alice)
+    inviter.update_column(:created_at, 30.days.ago)
+    assert_equal 50, InviteLimits.max_per_inviter(inviter)
+    clubs = 3.times.map { |i| create_club(owner: inviter, title: "Club #{i}") }
+    50.times { |i| clubs[i % 3].members.create!(user: create_user(email: "e#{i}@example.com"), invited_by: inviter) }
+
+    member = @club.members.build(user: users(:bob), invited_by: inviter)
+    assert_not member.valid?
+    assert_includes member.errors[:base], "You can send 50 invitations per 24 hours. Try again later."
+  end
+
+  test "an unverified user can't invite" do
+    inviter = users(:alice)
+    inviter.update_column(:verified, false)
+    member = @club.members.build(user: users(:bob), invited_by: inviter.reload)
+    assert_not member.valid?
+    assert_includes member.errors[:base], "Verify your email address before you invite people."
+  end
 end

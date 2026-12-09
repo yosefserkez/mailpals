@@ -27,7 +27,7 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_select "input[readonly]", count: 0
   end
 
-  test "owner adds a member and an invitation is enqueued" do
+  test "owner invites a member who starts pending" do
     sign_in_as @alice
     assert_difference [ "User.count", "@club.members.count" ], 1 do
       assert_enqueued_emails 1 do
@@ -35,7 +35,12 @@ class MembersTest < ActionDispatch::IntegrationTest
       end
     end
     assert_redirected_to club_members_url(@club)
-    assert User.find_by(email: "eve@example.com").member_of?(@club)
+    eve = User.find_by(email: "eve@example.com")
+    member = @club.membership(eve)
+    assert_not member.active?
+    assert_not eve.member_of?(@club)
+    assert_equal @alice, member.invited_by
+    assert member.invitation_sent_at.present?
   end
 
   test "member updates their display name" do
@@ -159,6 +164,31 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_equal "member", @club.members.joins(:user).find_by!(users: { email: "odd@example.com" }).role
   end
 
+  test "invite error re-renders the form with the error" do
+    sign_in_as @alice
+    assert_no_difference [ "User.count", "Member.count" ] do
+      assert_no_enqueued_emails do
+        post club_members_path(@club), params: { member: { display_name: "Win at prize.com/now", user_email: "eve@example.com", role: "member" } },
+                                       as: :turbo_stream
+      end
+    end
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=update][target=new_member_form]" do
+      assert_select "template", /Display name can(&#39;|')t contain links/
+    end
+    assert_select "turbo-stream[target=flash]"
+  end
+
+  test "invite limit shows a clear error" do
+    sign_in_as @alice
+    InviteLimits::MAX_PENDING_PER_CLUB.times { |i| add_member(@club, create_user(email: "p#{i}@example.com"), active: false) }
+    assert_no_difference "Member.count" do
+      post club_members_path(@club), params: { member: { display_name: "Eve", user_email: "eve@example.com", role: "member" } }, as: :turbo_stream
+    end
+    assert_response :unprocessable_entity
+    assert_match "invitations that are not accepted yet", response.body
+  end
+
   test "unverified owner can't invite" do
     @alice.update_column(:verified, false)
     sign_in_as @alice
@@ -166,6 +196,50 @@ class MembersTest < ActionDispatch::IntegrationTest
       post club_members_path(@club), params: { member: { display_name: "Eve", user_email: "eve@example.com", role: "member" } }
     end
     assert_redirected_to edit_identity_email_path
+  end
+
+  test "plain member can't resend invitations" do
+    carol_member = add_member(@club, users(:carol), active: false)
+    sign_in_as @bob
+    assert_no_enqueued_emails do
+      post resend_invitation_club_member_path(@club, carol_member)
+    end
+    assert_equal "You are not authorized to perform this action.", flash[:alert]
+  end
+
+  test "resend only works for pending members, once per hour" do
+    carol_member = add_member(@club, users(:carol), active: false)
+    sign_in_as @alice
+
+    assert_no_enqueued_emails do
+      post resend_invitation_club_member_path(@club, @bob_member)
+    end
+    assert_match "already joined", flash[:alert]
+
+    assert_enqueued_emails 1 do
+      post resend_invitation_club_member_path(@club, carol_member)
+    end
+    assert_equal "Invitation was successfully resent.", flash[:notice]
+
+    assert_no_enqueued_emails do
+      post resend_invitation_club_member_path(@club, carol_member)
+    end
+    assert_match "less than an hour ago", flash[:alert]
+
+    travel 61.minutes do
+      sign_in_as @alice
+      assert_enqueued_emails 1 do
+        post resend_invitation_club_member_path(@club, carol_member)
+      end
+    end
+  end
+
+  test "pending admin invitee can't manage the club" do
+    carol = users(:carol)
+    add_member(@club, carol, role: :admin, active: false)
+    sign_in_as carol
+    get edit_club_path(@club)
+    assert_redirected_to root_path
   end
 
   test "unverified invitee must verify before accepting" do
@@ -176,5 +250,36 @@ class MembersTest < ActionDispatch::IntegrationTest
     post accept_invitation_path(@club)
     assert_redirected_to edit_identity_email_path
     assert_not member.reload.active?
+  end
+
+  test "accept without an invitation is not found" do
+    sign_in_as users(:carol)
+    post accept_invitation_path(@club)
+    assert_response :not_found
+  end
+
+  test "new invitee sets a password from the email, is verified, and accepts" do
+    sign_in_as @alice
+    post club_members_path(@club), params: { member: { display_name: "Eve New", user_email: "eve@example.com", role: "member" } }
+    delete session_path(@alice.sessions.last)
+
+    eve = User.find_by!(email: "eve@example.com")
+    assert_not eve.verified?
+    sid = eve.generate_token_for(:invitation)
+
+    travel 2.days do
+      get edit_identity_password_reset_path(sid: sid)
+      assert_response :success
+      patch identity_password_reset_path, params: { sid: sid, password: "evepass123", password_confirmation: "evepass123" }
+      assert_redirected_to sign_in_path
+    end
+    assert eve.reload.verified?
+
+    sign_in_as eve, password: "evepass123"
+    get clubs_path
+    assert_select "form[action=?]", accept_invitation_path(@club)
+
+    post accept_invitation_path(@club)
+    assert eve.member_of?(@club)
   end
 end

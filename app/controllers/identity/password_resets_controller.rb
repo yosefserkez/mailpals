@@ -29,7 +29,8 @@ class Identity::PasswordResetsController < ApplicationController
   private
 
   def set_user
-    @user = User.find_by_token_for!(:password_reset, params[:sid])
+    # Invitation emails carry a longer-lived :invitation token for the same set-password form.
+    @user = User.find_by_token_for(:password_reset, params[:sid]) || User.find_by_token_for!(:invitation, params[:sid])
   rescue StandardError
     redirect_to new_identity_password_reset_path, alert: "That password reset link is invalid"
   end

@@ -4,7 +4,8 @@ class ClubsController < ApplicationController
   # verify_authorized except: :random_question
 
   before_action :set_club, only: %i[ show edit update destroy ]
-  before_action :require_verified_email, only: %i[ new create join_by_code ]
+  before_action :require_verified_email, only: %i[ new create join_by_code join ]
+  before_action :set_club_by_invite_code, only: %i[ join_by_code join ]
 
   throttle only: :create, to: 5, within: 1.hour, per: :user
   throttle only: :create, to: 10, within: 1.hour, per: :ip
@@ -103,14 +104,26 @@ class ClubsController < ApplicationController
     end
   end
 
+  # GET /join/:invite_code shows a confirmation page. Joining changes state, so it is a POST.
   def join_by_code
-    @club = Club.find_by!(invite_code: params[:invite_code])
-    @club.members.build(user: current_user, role: :member, activated_at: Time.current)
+    render :join, layout: "application"
+  end
 
-    if @club.save
+  # POST /join/:invite_code. Joining by link is an explicit action, so the member is active at once.
+  def join
+    membership = @club.membership(current_user)
+    if membership&.active?
+      redirect_to club_url(@club), notice: "You are already a member of this club"
+    elsif membership
+      membership.accept_invitation
       redirect_to club_url(@club), notice: "You have joined the club"
     else
-      redirect_to clubs_url, alert: @club.errors.full_messages.join("<br/>")
+      member = @club.members.build(user: current_user, role: :member, activated_at: Time.current)
+      if member.save
+        redirect_to club_url(@club), notice: "You have joined the club"
+      else
+        redirect_to clubs_url, alert: member.errors.full_messages.join("<br/>")
+      end
     end
   end
 
@@ -119,6 +132,10 @@ class ClubsController < ApplicationController
     def set_club
       @club = Club.find(params[:id])
       authorize! @club
+    end
+
+    def set_club_by_invite_code
+      @club = Club.find_by!(invite_code: params[:invite_code])
     end
 
     # Only allow a list of trusted parameters through.

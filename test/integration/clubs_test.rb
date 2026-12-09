@@ -130,22 +130,65 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_redirected_to clubs_url
   end
 
+  test "join link shows a confirmation page and changes nothing" do
+    carol = users(:carol)
+    sign_in_as carol
+    assert_no_difference "Member.count" do
+      get join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert_response :success
+    assert_select "h1", "Join Alice's Club"
+    assert_select "form[action=?][method=post]", join_by_code_path(invite_code: @club.invite_code)
+  end
+
   test "join by invite code" do
     carol = users(:carol)
     sign_in_as carol
     assert_difference "@club.members.count", 1 do
-      get join_by_code_path(invite_code: @club.invite_code)
+      post join_by_code_path(invite_code: @club.invite_code)
     end
     assert_redirected_to club_url(@club)
     assert carol.member_of?(@club)
+    assert_nil @club.membership(carol).invited_by
   end
 
   test "join by invite code twice fails gracefully" do
     sign_in_as @bob
     assert_no_difference "Member.count" do
-      get join_by_code_path(invite_code: @club.invite_code)
+      post join_by_code_path(invite_code: @club.invite_code)
     end
-    assert_redirected_to clubs_url
+    assert_redirected_to club_url(@club)
+  end
+
+  test "join by invite code activates a pending invitation" do
+    carol = users(:carol)
+    member = add_member(@club, carol, active: false)
+    sign_in_as carol
+    assert_no_difference "Member.count" do
+      post join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert member.reload.active?
+  end
+
+  test "unverified user can't join or create a club" do
+    carol = users(:carol)
+    carol.update_column(:verified, false)
+    sign_in_as carol
+
+    get join_by_code_path(invite_code: @club.invite_code)
+    assert_redirected_to edit_identity_email_path
+    assert_no_difference "Member.count" do
+      post join_by_code_path(invite_code: @club.invite_code)
+    end
+    assert_redirected_to edit_identity_email_path
+
+    assert_no_difference "Club.count" do
+      post clubs_path, params: { club: { title: "Nope", timezone: "UTC" } }
+    end
+    assert_redirected_to edit_identity_email_path
+    follow_redirect!
+    assert_match "Verify your email address to continue", response.body
+    assert_select "form[action=?]", identity_email_verification_path
   end
 
   test "club title rejects links and long text" do

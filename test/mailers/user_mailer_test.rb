@@ -38,7 +38,10 @@ class UserMailerTest < ActionMailer::TestCase
 
     html = assert_premailer_rendered(message)
     assert_inlined html, "h1", "font-size"
-    assert html.at_css("a[href*='/identity/password_reset/edit?sid=']"), "expected set-password link"
+    link = html.at_css("a[href*='/identity/password_reset/edit?sid=']")
+    assert link, "expected set-password link"
+    sid = Rack::Utils.parse_query(URI(link["href"]).query)["sid"]
+    assert_equal invitee, User.find_by_token_for(:invitation, sid)
     assert html.at_css("a[href*='/unsubscribe/']"), "expected unsubscribe link"
     assert_match "Alice Owner", message.html_part.body.to_s
     assert_match "@alice", message.html_part.body.to_s
@@ -49,7 +52,7 @@ class UserMailerTest < ActionMailer::TestCase
     member = add_member(club, users(:bob))
     message = deliver(UserMailer.with(inviter: club.membership(@alice), member: member, club: club).invitation_instructions)
     html = assert_premailer_rendered(message)
-    assert html.at_css("a[href='http://example.com/clubs/#{club.id}']"), "expected view club link"
+    assert html.at_css("a[href='http://example.com/clubs']"), "expected link to the invitation on the clubs page"
   end
 
   test "invitation_instructions escapes member display names" do
