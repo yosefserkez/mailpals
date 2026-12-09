@@ -12,7 +12,9 @@ class KnownBugsTest < ActionDispatch::IntegrationTest
 
   # Questions are routed under clubs, but questions/index.html.erb calls the
   # non-nested `new_question_path`, which doesn't exist.
+  # Only the platform admin can open the question bank.
   test "questions index raises on a missing route helper" do
+    sign_in_as create_user(email: "yosefserkez@gmail.com")
     error = assert_raises(ActionView::Template::Error) { get club_questions_path(@club) }
     assert_match "new_question_path", error.message
   end
