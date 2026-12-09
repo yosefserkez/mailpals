@@ -29,6 +29,18 @@ class AnswerLinksTest < ActionDispatch::IntegrationTest
     assert_equal 1, AnalyticsEvent.where(name: "answer_link_saved", member_id: @bob.id).count
   end
 
+  test "an app user's link with a handoff token lands on the form and counts one open" do
+    handoff = users(:bob).generate_token_for(:app_handoff)
+    get answer_link_path(token: @token, h: handoff)
+    assert_redirected_to answer_link_path(token: @token)
+
+    follow_redirect!
+    assert_response :success
+    assert_select "#app-handoff-banner[data-app-handoff-path-value=?]", answer_link_path(token: @token)
+    assert_select "form[data-answer-draft-key-value=?]", "mailpals:answer-draft:#{users(:bob).id}:#{@issue.id}"
+    assert_equal 1, AnalyticsEvent.where(name: "answer_link_opened").count
+  end
+
   test "the page after a save does not count as another open" do
     post answer_link_path(token: @token), params: { answers: { @question.id => { content: "Great week" } } }
     follow_redirect!
