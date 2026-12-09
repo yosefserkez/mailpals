@@ -14,6 +14,9 @@ class User < ApplicationRecord
   generates_token_for :invitation, expires_in: 7.days do
     password_salt.last(10)
   end
+  # Rides on email links for members who use the app (see AppHandoff). It only lets a
+  # page tell the member's app where to open, so it signs nobody in.
+  generates_token_for :app_handoff, expires_in: 30.days
 
   has_many :members, dependent: :destroy
   has_many :clubs, through: :members
@@ -153,6 +156,18 @@ class User < ApplicationRecord
   # confirmed through the token link.
   def admin?
     admin_email? && email_confirmed_at.present?
+  end
+
+  # True once the member opened the installed app. Safari can't see the app on iOS,
+  # so the app reports in (AppHandoffsController#claim).
+  def uses_app?
+    app_last_opened_at.present?
+  end
+
+  def opened_app!
+    return if app_last_opened_at&.after?(1.hour.ago)
+
+    update_column(:app_last_opened_at, Time.current)
   end
 
   def marketing_opted_out?
