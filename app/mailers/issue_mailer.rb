@@ -7,6 +7,7 @@ class IssueMailer < ApplicationMailer
     @club = issue.club
     return unless deliverable?
 
+    @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     log_recipient @member.user
     mail to: @member.email, subject: "✏️ #{@club.title}: #{@issue.title} is open for answers"
   end

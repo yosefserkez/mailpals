@@ -25,6 +25,12 @@ class CommentMailerTest < ActionMailer::TestCase
     assert_match "Alice Owner", body
   end
 
+  test "new_comment_notification carries an unsubscribe link for the answer author" do
+    comment = create_comment(@alice_member, @answer, content: "Great point")
+    message = deliver(CommentMailer.new_comment_notification(comment))
+    assert_unsubscribe_link message, @bob_member
+  end
+
   test "new_comment_notification is skipped for your own answer" do
     comment = create_comment(@bob_member, @answer)
     assert_no_difference "ActionMailer::Base.deliveries.size" do
