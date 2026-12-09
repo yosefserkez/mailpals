@@ -116,7 +116,7 @@ class IssueDeliveryWindDownTest < ActiveJob::TestCase
   end
 
   def enqueued_mail
-    enqueued_jobs.select { |job| job["job_class"] == "ActionMailer::MailDeliveryJob" || job[:job] == ActionMailer::MailDeliveryJob }
+    enqueued_jobs.select { |job| job["job_class"] == "MailDeliveryJob" || job[:job] == MailDeliveryJob }
   end
 
   def last_issues_left

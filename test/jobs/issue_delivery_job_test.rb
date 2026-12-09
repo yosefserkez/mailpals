@@ -25,7 +25,7 @@ class IssueDeliveryJobTest < ActiveJob::TestCase
 
   test "delivered emails render" do
     create_answer(@club.membership(users(:bob)), question_for(@issue))
-    perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+    perform_enqueued_jobs(only: MailDeliveryJob) do
       IssueDeliveryJob.perform_now(@issue.id)
     end
     assert_equal %w[alice@example.com bob@example.com], ActionMailer::Base.deliveries.flat_map(&:to).sort

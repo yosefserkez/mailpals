@@ -1,16 +1,13 @@
 # Sends one broadcast copy. The row claim (pending -> sending) makes duplicate
-# jobs no-ops. Only rate-limit errors are retried: Resend accepted nothing, so
-# the row goes back to pending. Any other error may mean Resend accepted the
-# message, so the row is marked failed and never retried.
+# jobs no-ops. Only 429 errors (rate limit or quota) are retried, with the
+# waits in ResendLimitRetry: Resend accepted nothing, so the row goes back to
+# pending. Any other error may mean Resend accepted the message, so the row is
+# marked failed and never retried.
 class BroadcastRecipientJob < ApplicationJob
-  MAX_ATTEMPTS = 5
+  include ResendLimitRetry
 
   queue_as :default
   limits_concurrency to: 2, key: ->(*) { "resend-broadcast" }
-
-  retry_on Resend::Error::RateLimitExceededError, wait: :polynomially_longer, attempts: MAX_ATTEMPTS do |job, error|
-    job.give_up(error)
-  end
 
   def perform(recipient_id)
     recipient = BroadcastRecipient.find_by(id: recipient_id)
@@ -21,15 +18,15 @@ class BroadcastRecipientJob < ApplicationJob
     recipient&.broadcast&.finalize!
   end
 
-  def give_up(error)
+  private
+
+  def resend_limit_exhausted(error)
     recipient = BroadcastRecipient.find_by(id: arguments.first)
     return unless recipient
 
     recipient.mark_failed!(error.message, from: "pending")
     recipient.broadcast.finalize!
   end
-
-  private
 
   def deliver(recipient)
     if recipient.user.marketing_opted_out?

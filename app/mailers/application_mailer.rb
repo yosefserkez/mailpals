@@ -10,6 +10,9 @@ class ApplicationMailer < ActionMailer::Base
   default from: "MailPals <mail@mail.mailpals.net>", reply_to: "MailPals <hi@mailpals.net>"
   layout "mailer"
 
+  # Retries sends that Resend refuses for a rate limit or quota.
+  self.delivery_job = MailDeliveryJob
+
   helper MailerHelper
 
   after_action :tag_sent_email

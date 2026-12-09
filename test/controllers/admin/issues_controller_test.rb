@@ -29,7 +29,7 @@ class Admin::IssuesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "delivering an unsent issue sets sent_at and enqueues mail to active members" do
-    assert_enqueued_jobs 2, only: ActionMailer::MailDeliveryJob do
+    assert_enqueued_jobs 2, only: MailDeliveryJob do
       assert_difference -> { AdminAction.where(action: "issue.deliver").count }, 1 do
         post deliver_admin_issue_path(@issue)
       end
@@ -43,7 +43,7 @@ class Admin::IssuesControllerTest < ActionDispatch::IntegrationTest
     sent_at = 2.days.ago.change(usec: 0)
     @issue.update_column(:sent_at, sent_at)
 
-    assert_enqueued_jobs 2, only: ActionMailer::MailDeliveryJob do
+    assert_enqueued_jobs 2, only: MailDeliveryJob do
       assert_difference -> { AdminAction.where(action: "issue.resend").count }, 1 do
         post deliver_admin_issue_path(@issue), params: { intent: "resend" }
       end
@@ -55,7 +55,7 @@ class Admin::IssuesControllerTest < ActionDispatch::IntegrationTest
   test "a deliver click from a stale page does not resend a delivered issue" do
     @issue.update_column(:sent_at, 1.minute.ago)
 
-    assert_no_enqueued_jobs only: ActionMailer::MailDeliveryJob do
+    assert_no_enqueued_jobs only: MailDeliveryJob do
       post deliver_admin_issue_path(@issue), params: { intent: "deliver" }
     end
     assert_redirected_to admin_issue_path(@issue)
