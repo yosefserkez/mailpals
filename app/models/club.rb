@@ -6,6 +6,8 @@ class Club < ApplicationRecord
 
 
   THEMES = %w[base cute retro dark].freeze
+  PAUSE_REASONS = %w[owner admin inactivity].freeze
+  SCHEDULE_ATTRIBUTES = %w[delivery_frequency delivery_day delivery_time timezone].freeze
   validates :theme, inclusion: { in: THEMES }
 
   validates :title, presence: true
@@ -13,10 +15,13 @@ class Club < ApplicationRecord
   validates :invite_code, presence: true, uniqueness: true
   validates :default_number_questions, presence: true, numericality: { greater_than: 0, less_than: 5 }
   validates :timezone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }
+  validates :paused_reason, inclusion: { in: PAUSE_REASONS }, allow_nil: true
 
   after_initialize :set_defaults, if: :new_record?
   after_initialize :generate_invite_code, if: :new_record?
 
+  before_save :stamp_pause_state, if: :will_save_change_to_active?
+  before_save :reset_countdown, if: :schedule_changing?
   after_create :generate_issues
   after_update :update_live_issue, if: :saved_change_to_sections?
   after_update :handle_active_change, if: :saved_change_to_active?
@@ -149,6 +154,28 @@ class Club < ApplicationRecord
 
   def inactive?
     !active
+  end
+
+  # Why the club is paused, or nil while it is active. Clubs paused before reasons were
+  # recorded have no stored reason; treat those as an owner's choice.
+  def pause_reason
+    return nil if active?
+    paused_reason.presence || "owner"
+  end
+
+  def paused_for_inactivity?
+    pause_reason == "inactivity"
+  end
+
+  def pause_for_inactivity!
+    update!(active: false, paused_reason: "inactivity")
+  end
+
+  # An admin suspension always wins over any earlier pause, and the new pause time
+  # invalidates wake-up links sent for the earlier one.
+  def suspend_by_admin
+    self.paused_reason = "admin"
+    self.paused_at = Time.current
   end
 
   def current_issue
@@ -287,6 +314,26 @@ class Club < ApplicationRecord
         )
       end
     end
+  end
+
+  def stamp_pause_state
+    if active?
+      self.paused_reason = nil
+      self.paused_at = nil
+      reset_countdown
+    else
+      self.paused_reason ||= "owner"
+      self.paused_at = Time.current
+    end
+  end
+
+  def schedule_changing?
+    persisted? && SCHEDULE_ATTRIBUTES.any? { |attr| will_save_change_to_attribute?(attr) }
+  end
+
+  def reset_countdown
+    self.empty_issue_count = 0
+    self.first_empty_issue_at = nil
   end
 
   def handle_active_change

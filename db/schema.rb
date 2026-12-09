@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_150300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_200000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -112,6 +112,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150300) do
     t.datetime "updated_at", null: false
     t.string "timezone"
     t.string "theme", default: "base"
+    t.integer "empty_issue_count", default: 0, null: false
+    t.datetime "first_empty_issue_at"
+    t.string "paused_reason"
+    t.datetime "paused_at"
   end
 
   create_table "comments", force: :cascade do |t|

@@ -85,4 +85,56 @@ class ClubTest < ActiveSupport::TestCase
     assert Club.with_next_delivery.find(club.id).next_delivery.present?
     assert_equal 2, Club.by_next_delivery(:desc).to_a.size
   end
+
+  test "a new club starts with no countdown and no pause reason" do
+    club = create_club(owner: @alice)
+    assert_equal 0, club.empty_issue_count
+    assert_nil club.first_empty_issue_at
+    assert_nil club.pause_reason
+  end
+
+  test "pausing with no reason records an owner pause" do
+    club = create_club(owner: @alice)
+    freeze_time do
+      club.update!(active: false)
+      assert_equal "owner", club.reload.pause_reason
+      assert_equal Time.current, club.paused_at
+    end
+  end
+
+  test "an inactivity pause keeps its reason" do
+    club = create_club(owner: @alice)
+    club.pause_for_inactivity!
+    assert_equal "inactivity", club.reload.pause_reason
+    assert club.paused_for_inactivity?
+    assert_equal 0, club.issues.unsent.count
+  end
+
+  test "an inactive club with no stored reason reads as an owner pause" do
+    club = create_club(owner: @alice)
+    club.update_columns(active: false, paused_reason: nil)
+    assert_equal "owner", club.reload.pause_reason
+    assert_not club.paused_for_inactivity?
+  end
+
+  test "activating clears the pause and the countdown" do
+    club = create_club(owner: @alice)
+    club.update_columns(empty_issue_count: 2, first_empty_issue_at: 1.week.ago)
+    club.pause_for_inactivity!
+    club.update!(active: true)
+    club.reload
+    assert_nil club.pause_reason
+    assert_nil club.paused_at
+    assert_equal 0, club.empty_issue_count
+    assert_nil club.first_empty_issue_at
+    assert_equal 2, club.issues.unsent.count
+  end
+
+  test "a schedule change resets the countdown" do
+    club = create_club(owner: @alice)
+    club.update_columns(empty_issue_count: 2, first_empty_issue_at: 1.week.ago)
+    club.update!(delivery_frequency: 28)
+    assert_equal 0, club.reload.empty_issue_count
+    assert_nil club.first_empty_issue_at
+  end
 end
