@@ -1,6 +1,9 @@
 require "test_helper"
 
 class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
+  # PNG magic bytes, so Active Storage identifies the upload as image/png.
+  PNG_BYTES = "\x89PNG\r\n\x1A\n".b + ("\0" * 32)
+
   setup do
     @alice = users(:alice)
     @bob = users(:bob)
@@ -144,5 +147,62 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to club_issue_path(@club, @issue)
     assert @issue.reload.sent?
+  end
+
+  test "reply to another club's question is rejected" do
+    other_club = create_club(owner: users(:carol), title: "Carol's Club")
+    other_question = question_for(current_issue_for(other_club))
+    sign_in_as @bob
+    assert_no_difference "Answer.count" do
+      post club_issue_reply_path(@club, @issue), params: { answers: { other_question.id => { content: "Sneaky" } } }
+    end
+    assert_response :not_found
+  end
+
+  test "member deletes a photo from their own answer" do
+    photo = photo_answer_for(@bob_member).images.first
+    sign_in_as @bob
+    post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "Hi" } }, photo_ids_to_delete: [ photo.id ] }
+    assert_redirected_to club_issues_url(@club)
+    assert_not ActiveStorage::Attachment.exists?(photo.id)
+  end
+
+  test "member can't delete another member's photo" do
+    photo = photo_answer_for(@alice_member).images.first
+    sign_in_as @bob
+    post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "Hi" } }, photo_ids_to_delete: [ photo.id, photo.blob_id ] }
+    assert_redirected_to club_issues_url(@club)
+    assert ActiveStorage::Attachment.exists?(photo.id)
+    assert ActiveStorage::Blob.exists?(photo.blob_id)
+  end
+
+  test "reply with a non-image upload is rejected" do
+    photo_question = @issue.issue_questions.find_by!(section: "photo_wall")
+    file = Rack::Test::UploadedFile.new(StringIO.new("#!/bin/sh\necho hi\n"), "text/plain", original_filename: "evil.txt")
+    sign_in_as @bob
+    assert_no_difference "ActiveStorage::Attachment.count" do
+      post club_issue_reply_path(@club, @issue), params: { answers: { photo_question.id => { content: "", images: [ file ] } } }
+    end
+    assert_response :unprocessable_entity
+    assert_match "must be JPEG, PNG, WebP, GIF or HEIC files", response.body
+  end
+
+  test "reply with a photo attaches it" do
+    photo_question = @issue.issue_questions.find_by!(section: "photo_wall")
+    file = Rack::Test::UploadedFile.new(StringIO.new(PNG_BYTES), "image/png", original_filename: "photo.png")
+    sign_in_as @bob
+    assert_difference "ActiveStorage::Attachment.count", 1 do
+      post club_issue_reply_path(@club, @issue), params: { answers: { photo_question.id => { content: "", images: [ file ] } } }
+    end
+    assert_redirected_to club_issues_url(@club)
+  end
+
+  private
+
+  def photo_answer_for(member)
+    photo_question = @issue.issue_questions.find_by!(section: "photo_wall")
+    answer = create_answer(member, photo_question, content: "")
+    answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "photo.png", content_type: "image/png")
+    answer
   end
 end
