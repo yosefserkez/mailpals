@@ -111,7 +111,7 @@
               <%= image_tag 'summit-640.webp',
                     srcset: { image_path('summit-640.webp') => '640w', image_path('summit-1200.webp') => '1200w' },
                     sizes: '(min-width: 672px) 590px, 90vw',
-                    width: 640, height: 427, loading: 'lazy', decoding: 'async',
+                    width: 640, height: 427, fetchpriority: 'low', decoding: 'async',
                     alt: 'Two hikers sit on a mountain summit and look out at a snowy peak',
                     class: 'block w-full h-auto' %>
               <p class="rounded-t-none bg-amber-50 px-5 py-2 text-sm"><strong>Sam</strong> Made it to the top. Legs are still filing a complaint.</p>
