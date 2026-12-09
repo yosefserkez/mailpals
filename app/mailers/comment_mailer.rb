@@ -6,6 +6,7 @@ class CommentMailer < ApplicationMailer
     @commenter = comment.member
 
     return if @author == @commenter
+    return unless deliverable?
 
     @unsubscribe_token = @author.generate_token_for(:club_unsubscribe)
     log_recipient @author.user
@@ -13,5 +14,12 @@ class CommentMailer < ApplicationMailer
       to: @author.user.email,
       subject: "💬 #{@answer.issue.club.title}: new comment on your answer"
     )
+  end
+
+  private
+
+  # The job can run after the club was paused or the author left.
+  def deliverable?
+    @author.present? && @author.active? && @author.club.active?
   end
 end

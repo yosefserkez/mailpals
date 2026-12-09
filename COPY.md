@@ -31,7 +31,7 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 - **Subject lines:** emoji, club name, then a short hook. "🦗 Book Club: crickets", "😴 Book Club is taking a nap".
 - **Lead with what happened.** Then what it means. Then the one thing to do, as a button or a link.
 - **Owner-only advice goes in its own block** ("🛠️ For the club owner"), so members are not lectured.
-- **Every member email ends with a way out.** "Don't want these emails? You can unsubscribe."
+- **Every member email ends with a way out.** "Don't want these emails? You can leave this club." Use that exact link text in every member email.
 
 ## Words
 

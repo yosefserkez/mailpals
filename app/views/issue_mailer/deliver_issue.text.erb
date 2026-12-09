@@ -24,5 +24,5 @@ The next issue of <%= @issue.club.title %> arrives on <%= @issue.club.upcoming_i
 <% end %>
 <% if @unsubscribe_token.present? %>
 
-Don't want these emails? You can leave the club: <%= unsubscribe_club_url(token: @unsubscribe_token) %>
+Don't want these emails? You can leave this club: <%= unsubscribe_club_url(token: @unsubscribe_token) %>
 <% end %>
