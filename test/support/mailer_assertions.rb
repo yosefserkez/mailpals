@@ -26,4 +26,14 @@ module MailerAssertions
     assert node, "expected #{selector} in mail HTML"
     assert_includes node["style"].to_s, property, "expected inlined #{property} on #{selector}"
   end
+
+  # The HTML and text parts both carry a working leave-club link for this member.
+  def assert_unsubscribe_link(message, member)
+    link = Nokogiri::HTML(message.html_part.body.to_s).at_css("a[href*='/unsubscribe/']")
+    assert link, "expected an unsubscribe link in the HTML part"
+    url = link["href"]
+    token = URI(url).path.delete_prefix("/unsubscribe/")
+    assert_equal member, Member.find_by_token_for(:club_unsubscribe, token), "expected a token for #{member.email}"
+    assert_includes message.text_part.body.to_s, url, "expected the unsubscribe link in the text part"
+  end
 end

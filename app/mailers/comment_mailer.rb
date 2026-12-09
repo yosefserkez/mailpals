@@ -7,6 +7,7 @@ class CommentMailer < ApplicationMailer
 
     return if @author == @commenter
 
+    @unsubscribe_token = @author.generate_token_for(:club_unsubscribe)
     log_recipient @author.user
     mail(
       to: @author.user.email,

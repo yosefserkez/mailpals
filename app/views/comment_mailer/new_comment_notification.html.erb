@@ -23,6 +23,8 @@
       <%= link_to "View the conversation", club_issue_url(@answer.issue.club, @answer.issue, anchor: "comment_#{@comment.id}", params: { answer: @answer.id, comment: @comment.id }), class: "underline" %>
     </div>
 
+    <p class="mt-10 text-sm">Don't want these emails? You can <%= link_to "leave this club", unsubscribe_club_url(@unsubscribe_token), class: "underline" %>.</p>
+
     <div class="mt-10 text-center">
       <%= link_to root_url do %>
         <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto' %>

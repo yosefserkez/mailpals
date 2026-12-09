@@ -22,6 +22,16 @@ class IssueMailerTest < ActionMailer::TestCase
     assert_match "Hello Bob Member", message.html_part.body.to_s
   end
 
+  test "reply_reminder carries an unsubscribe link for the member" do
+    message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
+    assert_unsubscribe_link message, @bob_member
+  end
+
+  test "deliver_issue carries an unsubscribe link for the member in both parts" do
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    assert_unsubscribe_link message, @bob_member
+  end
+
   test "deliver_issue includes answers from visible members" do
     create_answer(@bob_member, @question, content: "Bob answered this")
     create_answer(@alice_member, @question, content: "Alice answered too")
