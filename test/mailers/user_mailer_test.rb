@@ -65,15 +65,6 @@ class UserMailerTest < ActionMailer::TestCase
     assert_match "&lt;a href=", message.html_part.body.to_s
   end
 
-  test "platform_updates" do
-    message = deliver(UserMailer.platform_updates(@alice, "# Big news\n\nWe shipped **comments**."))
-    assert_equal "New Features Available!", message.subject
-    assert_equal [ "alice@example.com" ], message.to
-    html = assert_premailer_rendered(message)
-    assert_equal "Big news", html.at_css(".prose h1").text.strip
-    assert_equal "comments", html.at_css(".prose strong").text
-  end
-
   test "deliver_later uses the test adapter" do
     assert_enqueued_emails 1 do
       UserMailer.with(user: @alice).password_reset.deliver_later

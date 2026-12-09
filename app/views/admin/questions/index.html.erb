@@ -1,0 +1,43 @@
+<% content_for :title, "Questions" %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-semibold">Question bank</h1>
+  <%= link_to new_admin_question_path, class: "button inline-flex items-center gap-1" do %>
+    <%= icon "plus", class: "w-4 h-4" %> New question
+  <% end %>
+</div>
+<%= form_with url: admin_questions_path, method: :get, class: "flex flex-wrap gap-2 mb-4 text-sm" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Search prompts", class: "input" %>
+  <%= f.select :category, options_for_select(@categories, params[:category]), { include_blank: "All categories" }, class: "input" %>
+  <%= f.submit "Filter", class: "button" %>
+<% end %>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Prompt</th><th class="p-3">Category</th><th class="p-3">Asked by</th><th class="p-3"></th></tr>
+    </thead>
+    <tbody>
+      <% @questions.each do |question| %>
+        <tr class="border-t border-gray-100 align-top">
+          <td class="p-3"><%= question.prompt %></td>
+          <td class="p-3"><%= question.category %></td>
+          <td class="p-3 text-gray-500"><%= question.asked_by %></td>
+          <td class="p-3">
+            <div class="flex justify-end gap-2">
+              <%= link_to edit_admin_question_path(question), class: "button minimal", aria: { label: "Edit" } do %>
+                <%= icon "pencil", class: "w-4 h-4" %>
+              <% end %>
+              <%= button_to admin_question_path(question), method: :delete, class: "button minimal danger", aria: { label: "Delete" },
+                    data: { turbo_confirm: "Delete this question from the bank?" } do %>
+                <%= icon "trash-2", class: "w-4 h-4" %>
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+      <% if @questions.empty? %>
+        <tr><td colspan="4" class="p-6 text-center text-gray-400">No questions found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<%= render "admin/shared/pagination" %>

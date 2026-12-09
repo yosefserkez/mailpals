@@ -1,6 +1,8 @@
 require "test_helper"
 
 class InviteAbuseMonitorTest < ActiveSupport::TestCase
+  admin_emails "admin@example.com"
+
   setup do
     @alice = users(:alice)
     @alice.update_column(:created_at, 30.days.ago)
@@ -42,13 +44,13 @@ class InviteAbuseMonitorTest < ActiveSupport::TestCase
     assert_equal 2, admin_alerts.size
 
     perform_enqueued_jobs
-    assert_equal 2, ActionMailer::Base.deliveries.count { |m| m.to == [ Rails.configuration.x.admin_email ] }
+    assert_equal 2, ActionMailer::Base.deliveries.count { |m| m.to == [ "admin@example.com" ] }
   end
 
-  test "alert email goes to the configured admin" do
+  test "alert email goes to the ADMIN_EMAILS admins" do
     message = AdminMailer.invite_abuse_alert(subject_type: "Club", subject_id: @club.id, count: 16,
                                              details: { club_title: @club.title }).deliver_now
-    assert_equal [ Rails.configuration.x.admin_email ], message.to
+    assert_equal [ "admin@example.com" ], message.to
     assert_match "Club ##{@club.id} sent 16 invites", message.subject
     assert_match "club_title: Book Club", message.body.to_s
   end

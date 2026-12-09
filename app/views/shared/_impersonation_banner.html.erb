@@ -1,0 +1,4 @@
+<div id="impersonation-banner" class="mb-4 rounded border border-[var(--warning-color)] bg-orange-50 p-3 text-sm flex items-center justify-between gap-2">
+  <span>You are signed in as <strong><%= Current.user.email %></strong></span>
+  <%= button_to "Return to admin", impersonation_exit_path, method: :delete, class: "button warning", form: { data: { turbo: false } } %>
+</div>

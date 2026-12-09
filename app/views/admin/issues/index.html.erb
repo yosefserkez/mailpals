@@ -1,0 +1,29 @@
+<% content_for :title, "Issues" %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-semibold">Issues</h1>
+  <div class="flex gap-2 text-sm">
+    <%= link_to "Upcoming", admin_issues_path(status: "upcoming"), class: "button #{'outline' unless @status == 'upcoming'}" %>
+    <%= link_to "Sent", admin_issues_path(status: "sent"), class: "button #{'outline' unless @status == 'sent'}" %>
+  </div>
+</div>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Issue</th><th class="p-3">Club</th><th class="p-3">Deliver at</th><th class="p-3">Sent</th></tr>
+    </thead>
+    <tbody>
+      <% @issues.each do |issue| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3"><%= link_to issue.title, admin_issue_path(issue), class: "font-medium hover:underline" %></td>
+          <td class="p-3"><%= link_to issue.club.title, admin_club_path(issue.club), class: "hover:underline" %></td>
+          <td class="p-3 whitespace-nowrap"><%= issue.deliver_at&.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="p-3 whitespace-nowrap"><%= issue.sent_at&.strftime("%Y-%m-%d %H:%M") || "—" %></td>
+        </tr>
+      <% end %>
+      <% if @issues.empty? %>
+        <tr><td colspan="4" class="p-6 text-center text-gray-400">No issues.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<%= render "admin/shared/pagination" %>

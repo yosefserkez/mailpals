@@ -1,0 +1,4 @@
+<%# locals: (count:) %>
+<turbo-frame id="recipient_count">
+  <span class="text-sm text-gray-600"><%= number_with_delimiter(count) %> <%= "recipient".pluralize(count) %></span>
+</turbo-frame>

@@ -1,0 +1,110 @@
+<% content_for :title, @broadcast.subject %>
+<% if @broadcast.sending? %>
+  <meta http-equiv="refresh" content="5">
+<% end %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @broadcast.subject %></h1>
+    <p class="text-sm text-gray-500 mt-1">
+      <%= render "status", status: @broadcast.status %>
+      · <%= @broadcast.segment_label %>
+      <% if @broadcast.created_by %>· by <%= @broadcast.created_by.email %><% end %>
+    </p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to preview_admin_broadcast_path(@broadcast), class: "button outline" do %>
+      <%= icon "eye", class: "w-4 h-4" %> Preview
+    <% end %>
+    <% if @broadcast.draft? %>
+      <%= button_to test_send_admin_broadcast_path(@broadcast), class: "button outline" do %>
+        <%= icon "mail-check", class: "w-4 h-4" %> Send test to me
+      <% end %>
+      <%= link_to edit_admin_broadcast_path(@broadcast), class: "button outline" do %>
+        <%= icon "pencil", class: "w-4 h-4" %> Edit
+      <% end %>
+      <%= button_to admin_broadcast_path(@broadcast), method: :delete, class: "button danger", data: { turbo_confirm: "Delete this draft?" } do %>
+        <%= icon "trash-2", class: "w-4 h-4" %> Delete
+      <% end %>
+    <% end %>
+    <% if @broadcast.resumable? %>
+      <%= button_to resume_admin_broadcast_path(@broadcast), class: "button warning", data: { turbo_confirm: "Resume and send to the recipients still pending?" } do %>
+        <%= icon "play", class: "w-4 h-4" %> Resume
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<% if @broadcast.draft? %>
+  <div class="bg-white border border-gray-200 rounded p-4 mb-6 max-w-3xl">
+    <h2 class="font-medium mb-2">Send</h2>
+    <p class="text-sm mb-3">
+      This sends to <strong><%= number_with_delimiter(@recipient_count) %> <%= "recipient".pluralize(@recipient_count) %></strong>
+      (<%= @broadcast.segment_label %>, opted-out users excluded). It cannot be undone.
+    </p>
+    <%= form_with url: deliver_admin_broadcast_path(@broadcast), method: :post, class: "flex flex-wrap items-center gap-2" do |f| %>
+      <%= f.hidden_field :expected_count, value: @recipient_count %>
+      <%= f.text_field :confirmation, placeholder: "Type #{Admin::BroadcastsController::CONFIRMATION_WORD} to confirm", autocomplete: "off", class: "input", required: true %>
+      <%= f.button class: "button danger" do %>
+        <%= icon "send", class: "w-4 h-4" %> Send broadcast
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <% [ [ "Recipients", @broadcast.recipients_count ], [ "Sent", @broadcast.sent_count ], [ "Failed", @broadcast.failed_count ],
+         [ "Pending", @status_counts.fetch("pending", 0) + @status_counts.fetch("sending", 0) ] ].each do |label, value| %>
+      <div class="bg-white border border-gray-200 rounded p-4">
+        <div class="text-xs uppercase tracking-wide text-gray-500"><%= label %></div>
+        <div class="text-2xl font-semibold mt-1"><%= number_with_delimiter(value) %></div>
+      </div>
+    <% end %>
+  </div>
+  <p class="text-sm text-gray-500 mb-6">
+    <% if @status_counts["skipped"].to_i > 0 %><%= @status_counts["skipped"] %> skipped (opted out after the send started). <% end %>
+    <% if @status_counts["unknown"].to_i > 0 %><%= @status_counts["unknown"] %> unknown (stalled mid-send, not resent). <% end %>
+    <% if @broadcast.started_at %>Started <%= @broadcast.started_at.strftime("%Y-%m-%d %H:%M") %>.<% end %>
+    <% if @broadcast.finished_at %>Finished <%= @broadcast.finished_at.strftime("%Y-%m-%d %H:%M") %>.<% end %>
+  </p>
+<% end %>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <section>
+    <h2 class="font-medium mb-2">Body</h2>
+    <div class="bg-white border border-gray-200 rounded p-4 prose max-w-none">
+      <%= broadcast_body_html(@broadcast.body) %>
+    </div>
+  </section>
+
+  <% unless @broadcast.draft? %>
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-medium">Recipients</h2>
+        <%= form_with url: admin_broadcast_path(@broadcast), method: :get, class: "flex gap-2 text-sm" do |f| %>
+          <%= f.select :status, options_for_select(BroadcastRecipient::STATUSES, params[:status]), { include_blank: "All statuses" }, class: "input" %>
+          <%= f.submit "Filter", class: "button outline" %>
+        <% end %>
+      </div>
+      <div class="overflow-x-auto bg-white border border-gray-200 rounded">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-50 text-left text-gray-500">
+            <tr><th class="p-3">Recipient</th><th class="p-3">Status</th><th class="p-3">Sent</th><th class="p-3">Error</th></tr>
+          </thead>
+          <tbody>
+            <% @recipients.each do |r| %>
+              <tr class="border-t border-gray-100 align-top">
+                <td class="p-3"><%= r.user.email %></td>
+                <td class="p-3"><%= render "status", status: r.status %></td>
+                <td class="p-3 whitespace-nowrap"><%= r.sent_at&.strftime("%Y-%m-%d %H:%M") %></td>
+                <td class="p-3 text-xs text-red-700 break-all"><%= r.error %></td>
+              </tr>
+            <% end %>
+            <% if @recipients.empty? %>
+              <tr><td colspan="4" class="p-6 text-center text-gray-400">No recipients match.</td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <%= render "admin/shared/pagination" %>
+    </section>
+  <% end %>
+</div>

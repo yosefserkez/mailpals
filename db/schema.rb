@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_144631) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_150300) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,6 +39,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_144631) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "admin_actions", force: :cascade do |t|
+    t.integer "admin_user_id", null: false
+    t.string "admin_email", null: false
+    t.string "action", null: false
+    t.string "target_type"
+    t.integer "target_id"
+    t.json "details", default: {}, null: false
+    t.string "ip_address"
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.index ["action"], name: "index_admin_actions_on_action"
+    t.index ["admin_user_id"], name: "index_admin_actions_on_admin_user_id"
+    t.index ["created_at"], name: "index_admin_actions_on_created_at"
+    t.index ["target_type", "target_id"], name: "index_admin_actions_on_target"
+  end
+
   create_table "answers", force: :cascade do |t|
     t.integer "member_id", null: false
     t.integer "issue_question_id", null: false
@@ -47,6 +63,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_144631) do
     t.datetime "updated_at", null: false
     t.index ["issue_question_id"], name: "index_answers_on_issue_question_id"
     t.index ["member_id"], name: "index_answers_on_member_id"
+  end
+
+  create_table "broadcast_recipients", force: :cascade do |t|
+    t.integer "broadcast_id", null: false
+    t.integer "user_id", null: false
+    t.string "status", default: "pending", null: false
+    t.text "error"
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["broadcast_id", "status"], name: "index_broadcast_recipients_on_broadcast_id_and_status"
+    t.index ["broadcast_id", "user_id"], name: "index_broadcast_recipients_on_broadcast_id_and_user_id", unique: true
+    t.index ["broadcast_id"], name: "index_broadcast_recipients_on_broadcast_id"
+    t.index ["user_id"], name: "index_broadcast_recipients_on_user_id"
+  end
+
+  create_table "broadcasts", force: :cascade do |t|
+    t.string "subject", null: false
+    t.text "body", null: false
+    t.string "segment", default: "all", null: false
+    t.integer "segment_days"
+    t.string "status", default: "draft", null: false
+    t.integer "created_by_id"
+    t.integer "recipients_count", default: 0, null: false
+    t.integer "sent_count", default: 0, null: false
+    t.integer "failed_count", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "recipients_built_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_broadcasts_on_created_by_id"
+    t.index ["status"], name: "index_broadcasts_on_status"
   end
 
   create_table "clubs", force: :cascade do |t|
@@ -146,6 +195,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_144631) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "sent_emails", force: :cascade do |t|
+    t.string "mailer", null: false
+    t.string "action"
+    t.string "to", null: false
+    t.string "subject"
+    t.integer "user_id"
+    t.integer "broadcast_id"
+    t.string "message_id"
+    t.datetime "created_at", null: false
+    t.index ["broadcast_id"], name: "index_sent_emails_on_broadcast_id"
+    t.index ["created_at"], name: "index_sent_emails_on_created_at"
+    t.index ["mailer"], name: "index_sent_emails_on_mailer"
+    t.index ["user_id"], name: "index_sent_emails_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "user_agent"
@@ -166,6 +230,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_144631) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "timezone"
+    t.datetime "email_confirmed_at"
+    t.datetime "marketing_opted_out_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
@@ -174,6 +240,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_144631) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "answers", "issue_questions"
   add_foreign_key "answers", "members"
+  add_foreign_key "broadcast_recipients", "broadcasts", on_delete: :cascade
+  add_foreign_key "broadcast_recipients", "users", on_delete: :cascade
+  add_foreign_key "broadcasts", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "comments", "answers"
   add_foreign_key "comments", "members"
   add_foreign_key "events", "users"
@@ -184,5 +253,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_144631) do
   add_foreign_key "members", "clubs"
   add_foreign_key "members", "users"
   add_foreign_key "members", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "sent_emails", "users", on_delete: :nullify
   add_foreign_key "sessions", "users"
 end

@@ -1,0 +1,8 @@
+<%# locals: (label:, stat:) %>
+<div class="bg-white border border-gray-200 rounded p-4">
+  <div class="text-xs uppercase tracking-wide text-gray-500"><%= label %></div>
+  <div class="text-2xl font-semibold mt-1"><%= number_with_delimiter(stat[:total]) %></div>
+  <div class="text-xs text-gray-500 mt-1">
+    +<%= number_with_delimiter(stat[:last_7]) %> in 7 days · +<%= number_with_delimiter(stat[:last_30]) %> in 30 days
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<% content_for :title, "Edit #{@club.title_was}" %>
+<%
+  # Keep a stored value that is not in the option list, so saving other fields does not change it.
+  choices = ->(map, current) {
+    options = map.map { |name, value| [ name.to_s.titleize, value ] }
+    options.any? { |_, value| value == current } || current.nil? ? options : [ [ "Current (#{current})", current ], *options ]
+  }
+%>
+<h1 class="text-2xl font-semibold mb-6">Edit <%= @club.title_was %></h1>
+<%= form_with model: [ :admin, @club ], class: "bg-white border border-gray-200 rounded p-4 space-y-4 max-w-2xl" do |f| %>
+  <% if @club.errors.any? %>
+    <div class="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+      <ul class="list-disc pl-5">
+        <% @club.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <div>
+    <%= f.label :title, class: "block text-sm font-medium mb-1" %>
+    <%= f.text_field :title, class: "input w-full" %>
+  </div>
+  <div>
+    <%= f.label :description, class: "block text-sm font-medium mb-1" %>
+    <%= f.text_area :description, rows: 3, class: "input w-full" %>
+  </div>
+  <div class="flex items-center gap-2">
+    <%= f.check_box :active %>
+    <%= f.label :active, "Active (pausing deletes unsent issues)", class: "text-sm" %>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div>
+      <%= f.label :theme, class: "block text-sm font-medium mb-1" %>
+      <%= f.select :theme, Club::THEMES.map { |t| [ t.titleize, t ] }, {}, class: "input w-full" %>
+    </div>
+    <div>
+      <%= f.label :timezone, class: "block text-sm font-medium mb-1" %>
+      <%= f.time_zone_select :timezone, nil, {}, class: "input w-full" %>
+    </div>
+    <div>
+      <%= f.label :delivery_frequency, class: "block text-sm font-medium mb-1" %>
+      <%= f.select :delivery_frequency, choices.call(Club.delivery_frequencies, @club.delivery_frequency), {}, class: "input w-full" %>
+    </div>
+    <div>
+      <%= f.label :delivery_day, class: "block text-sm font-medium mb-1" %>
+      <%= f.select :delivery_day, choices.call(Club.delivery_days, @club.delivery_day), {}, class: "input w-full" %>
+    </div>
+    <div>
+      <%= f.label :delivery_time, class: "block text-sm font-medium mb-1" %>
+      <%= f.select :delivery_time, choices.call(Club.delivery_times, @club.delivery_time), {}, class: "input w-full" %>
+    </div>
+  </div>
+  <div class="flex gap-2">
+    <%= f.submit "Save", class: "button" %>
+    <%= link_to "Cancel", admin_club_path(@club), class: "button outline" %>
+  </div>
+<% end %>

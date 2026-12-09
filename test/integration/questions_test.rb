@@ -1,7 +1,9 @@
 require "test_helper"
 
-# The question bank is global, so only the platform admin may change it.
+# The question bank is global, so only a platform admin may change it, from /admin.
 class QuestionsTest < ActionDispatch::IntegrationTest
+  admin_emails "admin@example.com"
+
   setup do
     @alice = users(:alice)
     @club = create_club(owner: @alice)
@@ -10,37 +12,39 @@ class QuestionsTest < ActionDispatch::IntegrationTest
 
   test "club owner can't change or remove bank questions" do
     sign_in_as @alice
-    patch club_question_path(@club, @question), params: { question: { asked_by: "Hacker" } }
-    assert_redirected_to "/sign_in"
+    patch "/admin/questions/#{@question.id}", params: { question: { asked_by: "Hacker" } }
+    assert_redirected_to "/"
     assert_no_difference "Question.count" do
-      delete club_question_path(@club, @question)
+      delete "/admin/questions/#{@question.id}"
     end
-    assert_redirected_to "/sign_in"
+    assert_redirected_to "/"
     assert_not_equal "Hacker", @question.reload.asked_by
   end
 
-  test "club owner can't read or add bank questions" do
+  test "club owner can't add bank questions" do
+    sign_in_as @alice
+    assert_no_difference "Question.count" do
+      post "/admin/questions", params: { question: { prompt: "Hacked?", asked_by: "Hacker" } }
+    end
+    assert_redirected_to "/"
+  end
+
+  test "old club question links send people to the admin bank" do
     sign_in_as @alice
     get club_question_path(@club, @question)
-    assert_redirected_to "/sign_in"
-    assert_no_difference "Question.count" do
-      post club_questions_path(@club), params: { question: { asked_by: "Hacker" } }
-    end
-    assert_redirected_to "/sign_in"
+    assert_redirected_to "/admin/questions"
   end
 
   test "signed out visitor is sent to sign in" do
-    delete club_question_path(@club, @question)
+    delete "/admin/questions/#{@question.id}"
     assert_redirected_to "/sign_in"
     assert Question.exists?(@question.id)
   end
 
-  # The HTML views are broken (see known_bugs_test.rb), so use the JSON format here.
   test "platform admin can remove a bank question" do
-    sign_in_as create_user(email: "yosefserkez@gmail.com")
+    sign_in_as create_admin
     assert_difference "Question.count", -1 do
-      delete club_question_path(@club, @question), as: :json
+      delete "/admin/questions/#{@question.id}"
     end
-    assert_response :no_content
   end
 end

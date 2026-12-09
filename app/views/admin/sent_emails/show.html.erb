@@ -1,0 +1,21 @@
+<% content_for :title, "Email" %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-semibold"><%= @sent_email.subject.presence || "(no subject)" %></h1>
+  <%= button_to refresh_status_admin_sent_email_path(@sent_email), class: "button outline", disabled: @sent_email.message_id.blank? do %>
+    <%= icon "refresh-cw", class: "w-4 h-4" %> Fetch Resend status
+  <% end %>
+</div>
+
+<dl class="bg-white border border-gray-200 rounded p-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+  <dt class="text-gray-500">Sent</dt><dd><%= @sent_email.created_at.strftime("%Y-%m-%d %H:%M:%S %Z") %></dd>
+  <dt class="text-gray-500">Mailer</dt><dd class="font-mono text-xs"><%= @sent_email.mailer %>#<%= @sent_email.action %></dd>
+  <dt class="text-gray-500">Recipient</dt><dd><%= @sent_email.to %></dd>
+  <dt class="text-gray-500">User</dt>
+  <dd><%= @sent_email.user ? link_to(@sent_email.user.email, admin_user_path(@sent_email.user), class: "underline") : "-" %></dd>
+  <% if @sent_email.broadcast_id %>
+    <dt class="text-gray-500">Broadcast</dt><dd><%= link_to "Broadcast ##{@sent_email.broadcast_id}", admin_broadcast_path(@sent_email.broadcast_id), class: "underline" %></dd>
+  <% end %>
+  <dt class="text-gray-500">Message ID</dt><dd class="font-mono text-xs break-all"><%= @sent_email.message_id.presence || "-" %></dd>
+</dl>
+
+<p class="mt-4"><%= link_to "Back to emails", admin_sent_emails_path, class: "button minimal" %></p>

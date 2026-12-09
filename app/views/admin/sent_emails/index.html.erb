@@ -1,0 +1,54 @@
+<% content_for :title, "Emails" %>
+<h1 class="text-2xl font-semibold mb-6">Sent emails</h1>
+
+<%= form_with url: admin_sent_emails_path, method: :get, class: "flex flex-wrap items-end gap-2 mb-6 text-sm" do |f| %>
+  <%= f.select :mailer, options_for_select(@mailers, params[:mailer]), { include_blank: "All mailers" }, class: "input" %>
+  <%= f.search_field :recipient, value: params[:recipient], placeholder: "Recipient", class: "input" %>
+  <label class="flex flex-col text-xs text-gray-500">From <%= f.date_field :from, value: params[:from], class: "input" %></label>
+  <label class="flex flex-col text-xs text-gray-500">To <%= f.date_field :to, value: params[:to], class: "input" %></label>
+  <%= f.submit "Filter", class: "button" %>
+  <%= link_to "Clear", admin_sent_emails_path, class: "button minimal" %>
+<% end %>
+
+<div class="grid lg:grid-cols-3 gap-4 mb-6">
+  <div class="lg:col-span-2">
+    <%= render "admin/shared/bar_chart", title: "Emails per day (last 30 days)", points: @daily %>
+  </div>
+  <div class="bg-white border border-gray-200 rounded p-4 text-sm">
+    <div class="font-medium mb-2">By mailer</div>
+    <% if @counts_by_mailer.empty? %>
+      <p class="text-gray-400">No emails match.</p>
+    <% else %>
+      <ul class="space-y-1">
+        <% @counts_by_mailer.each do |mailer, count| %>
+          <li class="flex justify-between" data-mailer-count="<%= mailer %>">
+            <span><%= mailer %></span><span class="font-mono"><%= number_with_delimiter(count) %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>
+
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Sent</th><th class="p-3">Mailer</th><th class="p-3">Recipient</th><th class="p-3">Subject</th><th class="p-3">User</th></tr>
+    </thead>
+    <tbody>
+      <% @sent_emails.each do |email| %>
+        <tr class="border-t border-gray-100 align-top">
+          <td class="p-3 whitespace-nowrap"><%= link_to email.created_at.strftime("%Y-%m-%d %H:%M"), admin_sent_email_path(email), class: "underline" %></td>
+          <td class="p-3 font-mono text-xs"><%= email.mailer %>#<%= email.action %></td>
+          <td class="p-3"><%= email.to %></td>
+          <td class="p-3"><%= email.subject %></td>
+          <td class="p-3"><%= email.user ? link_to(email.user.name.presence || email.user.email, admin_user_path(email.user), class: "underline") : "-" %></td>
+        </tr>
+      <% end %>
+      <% if @sent_emails.empty? %>
+        <tr><td colspan="5" class="p-6 text-center text-gray-400">No emails recorded.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<%= render "admin/shared/pagination" %>

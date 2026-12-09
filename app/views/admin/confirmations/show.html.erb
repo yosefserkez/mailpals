@@ -1,0 +1,9 @@
+<% content_for :title, "Confirm your email" %>
+<div class="max-w-lg frame p-6 space-y-4">
+  <h2 class="text-xl font-semibold">Confirm your email to open the admin console</h2>
+  <p class="subtitle">
+    <%= current_admin.email %> is on the admin list. Admin access also needs proof that you own this address.
+    We send a confirmation link to it. Open the link, then come back here.
+  </p>
+  <%= button_to "Send confirmation link", identity_email_verification_path, class: "button" %>
+</div>

@@ -48,7 +48,7 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
   test "mission control jobs dashboard is admin only" do
     sign_in_as users(:alice)
     get "/jobs"
-    assert_redirected_to "/sign_in"
+    assert_redirected_to "/"
   end
 
   test "omniauth failure redirects to sign in with a fixed message" do

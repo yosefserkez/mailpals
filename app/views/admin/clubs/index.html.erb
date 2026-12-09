@@ -1,0 +1,31 @@
+<% content_for :title, "Clubs" %>
+<h1 class="text-2xl font-semibold mb-6">Clubs</h1>
+<%= form_with url: admin_clubs_path, method: :get, class: "flex flex-wrap gap-2 mb-4 text-sm" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Search titles", class: "input" %>
+  <%= f.select :status, options_for_select([ [ "Active", "active" ], [ "Paused", "paused" ] ], params[:status]), { include_blank: "All clubs" }, class: "input" %>
+  <%= f.select :sort, options_for_select([ [ "Newest", "created" ], [ "Title", "title" ] ], sort_column), {}, class: "input" %>
+  <%= f.select :direction, options_for_select([ [ "Descending", "desc" ], [ "Ascending", "asc" ] ], sort_direction), {}, class: "input" %>
+  <%= f.submit "Filter", class: "button" %>
+<% end %>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Title</th><th class="p-3">Status</th><th class="p-3">Active members</th><th class="p-3">Next delivery</th><th class="p-3">Created</th></tr>
+    </thead>
+    <tbody>
+      <% @clubs.each do |club| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3"><%= link_to club.title, admin_club_path(club), class: "font-medium hover:underline" %></td>
+          <td class="p-3"><%= club.active? ? "Active" : "Paused" %></td>
+          <td class="p-3"><%= @member_counts.fetch(club.id, 0) %></td>
+          <td class="p-3 whitespace-nowrap"><%= @next_deliveries[club.id]&.strftime("%Y-%m-%d %H:%M") || "—" %></td>
+          <td class="p-3 whitespace-nowrap text-gray-500"><%= club.created_at.strftime("%Y-%m-%d") %></td>
+        </tr>
+      <% end %>
+      <% if @clubs.empty? %>
+        <tr><td colspan="5" class="p-6 text-center text-gray-400">No clubs found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<%= render "admin/shared/pagination" %>

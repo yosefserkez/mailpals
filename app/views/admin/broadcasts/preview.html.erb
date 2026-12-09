@@ -1,0 +1,7 @@
+<% content_for :title, "Preview" %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+  <h1 class="text-2xl font-semibold">Preview: <%= @broadcast.subject %></h1>
+  <%= link_to "Back to broadcast", admin_broadcast_path(@broadcast), class: "button minimal" %>
+</div>
+<p class="text-sm text-gray-500 mb-4">Rendered for <%= current_admin.email %>.</p>
+<%= tag.iframe srcdoc: @html, sandbox: "", title: "Email preview", class: "w-full h-[70vh] bg-white border border-gray-200 rounded" %>

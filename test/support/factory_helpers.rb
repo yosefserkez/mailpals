@@ -7,15 +7,20 @@ module FactoryHelpers
                  timezone: "Eastern Time (US & Canada)", **attrs)
   end
 
+  # A listed admin still needs a confirmed email to pass the admin gate.
+  def create_admin(email: "admin@example.com")
+    create_user(email: email, name: "Admin", email_confirmed_at: Time.current)
+  end
+
   # Mirrors ClubsController#create.
-  def create_club(owner:, title: "Book Club", **attrs)
+  def create_club(owner: create_user, title: "Book Club", **attrs)
     club = Club.new(title: title, timezone: "Eastern Time (US & Canada)", **attrs)
     club.members.build(user: owner, role: :owner, activated_at: Time.current, display_name: owner.name)
     club.save!
     club
   end
 
-  def add_member(club, user, role: :member, active: true)
+  def add_member(club, user = create_user, role: :member, active: true)
     club.members.create!(user: user, role: role, display_name: user.name,
                          activated_at: (Time.current if active))
   end

@@ -1,0 +1,45 @@
+<% content_for :title, "Edit #{@user.email}" %>
+<%= link_to admin_user_path(@user), class: "text-sm text-gray-500 inline-flex items-center gap-1 mb-4" do %>
+  <%= icon "arrow-left", class: "w-4 h-4" %> Back to user
+<% end %>
+<h1 class="text-2xl font-semibold mb-6">Edit <%= @user.email %></h1>
+
+<%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "bg-white border border-gray-200 rounded p-4 space-y-4 max-w-xl text-sm" do |f| %>
+  <% if @user.errors.any? %>
+    <ul class="text-[var(--danger-color)] list-disc pl-5">
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= f.label :name, class: "block font-medium mb-1" %>
+    <%= f.text_field :name, class: "input w-full" %>
+  </div>
+  <div>
+    <%= f.label :email, class: "block font-medium mb-1" %>
+    <%= f.email_field :email, class: "input w-full" %>
+    <p class="text-gray-500 mt-1">Changing the email clears verification and admin confirmation.</p>
+  </div>
+  <div>
+    <%= f.label :username, class: "block font-medium mb-1" %>
+    <%= f.text_field :username, class: "input w-full" %>
+  </div>
+  <div>
+    <%= f.label :timezone, class: "block font-medium mb-1" %>
+    <%= f.time_zone_select :timezone, nil, { include_blank: true }, class: "input w-full" %>
+  </div>
+  <label class="flex items-center gap-2">
+    <%= f.check_box :verified %> Verified
+  </label>
+  <label class="flex items-center gap-2">
+    <%= hidden_field_tag "user[marketing_opted_out]", "0", id: nil %>
+    <%= check_box_tag "user[marketing_opted_out]", "1", @user.marketing_opted_out?, id: "user_marketing_opted_out" %> Opted out of marketing email
+  </label>
+
+  <div class="flex gap-2">
+    <%= f.submit "Save", class: "button" %>
+    <%= link_to "Cancel", admin_user_path(@user), class: "button outline" %>
+  </div>
+<% end %>

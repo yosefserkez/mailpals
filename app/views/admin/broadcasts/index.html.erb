@@ -1,0 +1,31 @@
+<% content_for :title, "Broadcasts" %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-semibold">Broadcasts</h1>
+  <%= link_to new_admin_broadcast_path, class: "button" do %>
+    <%= icon "plus", class: "w-4 h-4" %> New broadcast
+  <% end %>
+</div>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Subject</th><th class="p-3">Status</th><th class="p-3">Segment</th><th class="p-3 text-right">Recipients</th><th class="p-3 text-right">Sent</th><th class="p-3 text-right">Failed</th><th class="p-3">Created</th></tr>
+    </thead>
+    <tbody>
+      <% @broadcasts.each do |b| %>
+        <tr class="border-t border-gray-100 align-top">
+          <td class="p-3"><%= link_to b.subject, admin_broadcast_path(b), class: "underline" %></td>
+          <td class="p-3"><%= render "status", status: b.status %></td>
+          <td class="p-3"><%= b.segment_label %></td>
+          <td class="p-3 text-right"><%= b.recipients_count %></td>
+          <td class="p-3 text-right"><%= b.sent_count %></td>
+          <td class="p-3 text-right"><%= b.failed_count %></td>
+          <td class="p-3 whitespace-nowrap"><%= b.created_at.strftime("%Y-%m-%d %H:%M") %><% if b.created_by %><br><span class="text-gray-500"><%= b.created_by.email %></span><% end %></td>
+        </tr>
+      <% end %>
+      <% if @broadcasts.empty? %>
+        <tr><td colspan="7" class="p-6 text-center text-gray-400">No broadcasts yet.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<%= render "admin/shared/pagination" %>

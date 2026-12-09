@@ -7,6 +7,8 @@ class User < ApplicationRecord
   generates_token_for :password_reset, expires_in: 20.minutes do
     password_salt.last(10)
   end
+  # No expiry: one-click unsubscribe links in old emails must keep working.
+  generates_token_for :marketing_unsubscribe
   # Sent in invitation emails so a new invitee can set a password. It lasts longer than
   # a reset link, and setting the password uses it up (the salt changes).
   generates_token_for :invitation, expires_in: 7.days do
@@ -19,8 +21,9 @@ class User < ApplicationRecord
   has_many :answers, through: :members
   has_many :sessions, dependent: :destroy
   has_many :events, dependent: :destroy
+  has_many :sent_emails
 
-  before_validation :generate_username
+  before_validation :generate_username, if: -> { username.blank? }
   before_save :downcase_email
   before_save :downcase_username
 
@@ -32,10 +35,13 @@ class User < ApplicationRecord
 
   before_create :set_default_timezone
 
+  scope :marketable, -> { where(marketing_opted_out_at: nil) }
+
   normalizes :email, with: -> { _1.strip.downcase }
 
   before_validation if: :email_changed?, on: :update do
     self.verified = false
+    self.email_confirmed_at = nil
   end
 
   after_update if: :password_digest_previously_changed? do
@@ -115,8 +121,24 @@ class User < ApplicationRecord
     end
   end
 
-  def super_admin?
-    email == Rails.configuration.x.admin_email
+  # Platform admins are listed in the ADMIN_EMAILS env var (comma-separated).
+  # Read on every call so a changed env takes effect without a reboot.
+  def self.admin_emails
+    ENV.fetch("ADMIN_EMAILS", "").split(",").map { |e| e.strip.downcase }.reject(&:blank?)
+  end
+
+  def admin_email?
+    self.class.admin_emails.include?(email.to_s.downcase)
+  end
+
+  # Signup does not prove email ownership, so admin access also needs an email
+  # confirmed through the token link.
+  def admin?
+    admin_email? && email_confirmed_at.present?
+  end
+
+  def marketing_opted_out?
+    marketing_opted_out_at.present?
   end
 
   private

@@ -5,8 +5,9 @@ class AdminMailer < ApplicationMailer
     @subject_id = subject_id
     @count = count
     @details = details
+    return if User.admin_emails.empty?
 
-    mail to: Rails.configuration.x.admin_email,
+    mail to: User.admin_emails,
          subject: "[Mailpals] Invite abuse alert: #{subject_type} ##{subject_id} sent #{count} invites in 1 hour"
   end
 end
