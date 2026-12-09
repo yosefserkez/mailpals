@@ -1,0 +1,30 @@
+<% content_for :title, "Users" %>
+<h1 class="text-2xl font-semibold mb-6">Users</h1>
+<%= form_with url: admin_users_path, method: :get, class: "flex flex-wrap gap-2 mb-4 text-sm" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Name, email or username", class: "input" %>
+  <%= f.select :sort, options_for_select([ [ "Newest", "created_at" ], [ "Email", "email" ], [ "Name", "name" ] ], sort_column), {}, class: "input" %>
+  <%= f.select :direction, options_for_select([ [ "Descending", "desc" ], [ "Ascending", "asc" ] ], sort_direction.to_s), {}, class: "input" %>
+  <%= f.submit "Search", class: "button" %>
+<% end %>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Name</th><th class="p-3">Email</th><th class="p-3">Username</th><th class="p-3">Verified</th><th class="p-3">Joined</th></tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3"><%= link_to user.name.presence || "(no name)", admin_user_path(user), class: "underline" %></td>
+          <td class="p-3"><%= user.email %></td>
+          <td class="p-3 text-gray-500"><%= user.username %></td>
+          <td class="p-3"><%= user.verified? ? "Yes" : "No" %></td>
+          <td class="p-3 whitespace-nowrap"><%= user.created_at.strftime("%Y-%m-%d") %></td>
+        </tr>
+      <% end %>
+      <% if @users.empty? %>
+        <tr><td colspan="5" class="p-6 text-center text-gray-400">No users found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<%= render "admin/shared/pagination" %>

@@ -1,0 +1,163 @@
+<% content_for :title, @user.email %>
+<%= link_to admin_users_path, class: "text-sm text-gray-500 inline-flex items-center gap-1 mb-4" do %>
+  <%= icon "arrow-left", class: "w-4 h-4" %> Users
+<% end %>
+
+<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @user.name.presence || @user.email %></h1>
+    <p class="text-sm text-gray-500"><%= @user.email %> · @<%= @user.username %></p>
+  </div>
+  <div class="flex flex-wrap gap-2 text-sm">
+    <%= link_to "Edit", edit_admin_user_path(@user), class: "button outline" %>
+    <%= button_to "Send password reset", send_password_reset_admin_user_path(@user), class: "button outline",
+          data: { turbo_confirm: "Send a password reset email to #{@user.email}?" } %>
+    <% unless @user == current_admin %>
+      <%= button_to "Impersonate", admin_user_impersonation_path(@user), class: "button warning", form: { data: { turbo: false } } %>
+      <%= render "shared/modal",
+            modal_id: "delete-user-modal",
+            button_classes: "button danger",
+            button_text: "Delete",
+            title: "Delete user",
+            required_input: @user.email,
+            required_input_message: "Type #{@user.email} to confirm",
+            confirm_button: button_to("Delete user", admin_user_path(@user), method: :delete, class: "button danger") do %>
+        <p class="text-left">This deletes <%= @user.email %> with their memberships, answers, comments and sessions.</p>
+        <p class="text-left text-[var(--danger-color)]">This action cannot be undone.</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<% if @sole_owned_clubs.any? %>
+  <div class="mb-6 rounded border border-[var(--warning-color)] bg-orange-50 p-4 text-sm">
+    Only owner of:
+    <% @sole_owned_clubs.each_with_index do |club, i| %><%= ", " if i > 0 %><%= link_to club.title, admin_club_path(club), class: "underline" %><% end %>.
+    Give each club another owner or delete it before you delete this user.
+  </div>
+<% end %>
+
+<section class="bg-white border border-gray-200 rounded p-4 mb-6 text-sm">
+  <h2 class="font-semibold mb-3">Profile</h2>
+  <dl class="grid grid-cols-2 md:grid-cols-3 gap-3">
+    <div><dt class="text-gray-500">Joined</dt><dd><%= @user.created_at.strftime("%Y-%m-%d %H:%M") %></dd></div>
+    <div><dt class="text-gray-500">Timezone</dt><dd><%= @user.timezone.presence || "-" %></dd></div>
+    <div><dt class="text-gray-500">Verified</dt><dd><%= @user.verified? ? "Yes" : "No" %></dd></div>
+    <div><dt class="text-gray-500">Email confirmed</dt><dd><%= @user.email_confirmed_at&.strftime("%Y-%m-%d %H:%M") || "No" %></dd></div>
+    <div><dt class="text-gray-500">Sign-in provider</dt><dd><%= @user.provider.presence || "Password" %></dd></div>
+    <div><dt class="text-gray-500">Marketing email</dt><dd><%= @user.marketing_opted_out? ? "Opted out #{@user.marketing_opted_out_at.strftime("%Y-%m-%d")}" : "Subscribed" %></dd></div>
+  </dl>
+</section>
+
+<section class="bg-white border border-gray-200 rounded mb-6 text-sm overflow-x-auto">
+  <h2 class="font-semibold p-4 pb-2">Memberships</h2>
+  <table class="min-w-full">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Club</th><th class="p-3">Role</th><th class="p-3">Status</th><th class="p-3">Since</th></tr>
+    </thead>
+    <tbody>
+      <% @memberships.each do |member| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3"><%= link_to member.club.title, admin_club_path(member.club), class: "underline" %></td>
+          <td class="p-3"><%= member.role %></td>
+          <td class="p-3"><%= member.status %></td>
+          <td class="p-3 whitespace-nowrap"><%= member.created_at.strftime("%Y-%m-%d") %></td>
+        </tr>
+      <% end %>
+      <% if @memberships.empty? %>
+        <tr><td colspan="4" class="p-6 text-center text-gray-400">No memberships.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="bg-white border border-gray-200 rounded mb-6 text-sm overflow-x-auto">
+  <div class="flex items-center justify-between p-4 pb-2">
+    <h2 class="font-semibold">Sessions</h2>
+    <% if @sessions.any? %>
+      <%= button_to "Revoke all sessions", admin_user_sessions_path(@user), method: :delete, class: "button outline",
+            data: { turbo_confirm: "Sign #{@user.email} out of every device?" } %>
+    <% end %>
+  </div>
+  <table class="min-w-full">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">Started</th><th class="p-3">IP</th><th class="p-3">User agent</th></tr>
+    </thead>
+    <tbody>
+      <% @sessions.each do |s| %>
+        <tr class="border-t border-gray-100 align-top">
+          <td class="p-3 whitespace-nowrap"><%= s.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="p-3"><%= s.ip_address %></td>
+          <td class="p-3 text-gray-500 break-all"><%= s.user_agent %></td>
+        </tr>
+      <% end %>
+      <% if @sessions.empty? %>
+        <tr><td colspan="3" class="p-6 text-center text-gray-400">No active sessions.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="bg-white border border-gray-200 rounded mb-6 text-sm overflow-x-auto">
+  <h2 class="font-semibold p-4 pb-2">Recent auth events</h2>
+  <table class="min-w-full">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">When</th><th class="p-3">Event</th><th class="p-3">IP</th></tr>
+    </thead>
+    <tbody>
+      <% @events.each do |event| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3 whitespace-nowrap"><%= event.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="p-3 font-mono text-xs"><%= event.action %></td>
+          <td class="p-3 text-gray-500"><%= event.ip_address %></td>
+        </tr>
+      <% end %>
+      <% if @events.empty? %>
+        <tr><td colspan="3" class="p-6 text-center text-gray-400">No events.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="bg-white border border-gray-200 rounded mb-6 text-sm overflow-x-auto">
+  <h2 class="font-semibold p-4 pb-2">Emails sent (last 50)</h2>
+  <table class="min-w-full">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">When</th><th class="p-3">Mailer</th><th class="p-3">Subject</th></tr>
+    </thead>
+    <tbody>
+      <% @sent_emails.each do |email| %>
+        <tr class="border-t border-gray-100">
+          <td class="p-3 whitespace-nowrap"><%= email.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="p-3 font-mono text-xs"><%= email.mailer %>#<%= email.action %></td>
+          <td class="p-3"><%= email.subject %></td>
+        </tr>
+      <% end %>
+      <% if @sent_emails.empty? %>
+        <tr><td colspan="3" class="p-6 text-center text-gray-400">No emails sent.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="bg-white border border-gray-200 rounded mb-6 text-sm overflow-x-auto">
+  <h2 class="font-semibold p-4 pb-2">Admin history</h2>
+  <table class="min-w-full">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">When</th><th class="p-3">Admin</th><th class="p-3">Action</th><th class="p-3">Details</th></tr>
+    </thead>
+    <tbody>
+      <% @audit_rows.each do |a| %>
+        <tr class="border-t border-gray-100 align-top">
+          <td class="p-3 whitespace-nowrap"><%= a.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="p-3"><%= a.admin_email %></td>
+          <td class="p-3 font-mono text-xs"><%= a.action %></td>
+          <td class="p-3 font-mono text-xs break-all"><%= a.details.except("target_label").to_json if a.details.except("target_label").any? %></td>
+        </tr>
+      <% end %>
+      <% if @audit_rows.empty? %>
+        <tr><td colspan="4" class="p-6 text-center text-gray-400">No admin actions on this user.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
