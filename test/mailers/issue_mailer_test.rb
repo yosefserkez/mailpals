@@ -20,7 +20,7 @@ class IssueMailerTest < ActionMailer::TestCase
     assert_inlined html, "h1", "font-size"
     link = html.at_css("a[href^='http://example.com/answer/']")
     assert link, "expected a no-sign-in answer link"
-    resolved = AnswerLink.resolve(link["href"].split("/answer/").last)
+    resolved = AnswerLink.resolve(URI(link["href"]).path.split("/answer/").last)
     assert_equal [ @bob_member, @issue ], [ resolved.member, resolved.issue ]
     assert html.at_css("a[href*='/unsubscribe/']"), "expected unsubscribe link"
     assert_match "Hello Bob Member", message.html_part.body.to_s
@@ -155,7 +155,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
     link = block.at_css("a[href^='http://example.com/answer/']")
     assert link, "expected an answer link for the next issue"
-    resolved = AnswerLink.resolve(link["href"].split("/answer/").last)
+    resolved = AnswerLink.resolve(URI(link["href"]).path.split("/answer/").last)
     assert_equal [ @bob_member, upcoming ], [ resolved.member, resolved.issue ]
 
     text = message.text_part.body.to_s
@@ -203,7 +203,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
     users(:bob).opened_app!
     html = deliver(IssueMailer.reply_reminder(@bob_member.reload, @issue)).html_part.body.to_s
-    token = html[%r{/answer/[^"?]+\?h=([^"&]+)}, 1]
+    token = html[%r{/answer/[^"?]+\?(?:[^"]*?&(?:amp;)?)?h=([^"&]+)}, 1]
     assert token, "expected the answer link to carry a handoff token"
     assert_equal users(:bob), User.find_by_token_for(:app_handoff, CGI.unescape(token))
   end

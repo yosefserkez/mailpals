@@ -5,6 +5,7 @@ class ApplicationMailer < ActionMailer::Base
   ACTION_HEADER = "X-Mailpals-Action".freeze
   USER_HEADER = "X-Mailpals-User-Id".freeze
   BROADCAST_HEADER = "X-Mailpals-Broadcast-Id".freeze
+  CLICK_HEADER = "X-Mailpals-Click-Token".freeze
 
   default from: "MailPals <mail@mail.mailpals.net>", reply_to: "MailPals <hi@mailpals.net>"
   layout "mailer"
@@ -13,11 +14,14 @@ class ApplicationMailer < ActionMailer::Base
 
   after_action :tag_sent_email
 
-  # Members who use the app get a handoff token on every link in their email
-  # (?h=...). On iOS the link opens in Safari, which then points the app at the same
-  # page (AppHandoff). Everyone else gets clean links.
+  # Every link in an email carries a click token (?e=...). ApplicationController
+  # records the first click on the sent_emails row and drops it from the address bar.
+  # Links stay on mailpals.net, so Android still opens them in the installed app.
+  #
+  # Members who use the app also get a handoff token (?h=...). On iOS the link opens
+  # in Safari, which then points the app at the same page (AppHandoff).
   def url_options
-    options = super
+    options = super.merge(e: click_token)
     return options unless @recipient&.uses_app?
 
     options.merge(h: (@app_handoff_token ||= @recipient.generate_token_for(:app_handoff)))
@@ -28,6 +32,11 @@ class ApplicationMailer < ActionMailer::Base
   def tag_sent_email
     headers[MAILER_HEADER] = self.class.name
     headers[ACTION_HEADER] = action_name.to_s
+    headers[CLICK_HEADER] = @click_token if @click_token
+  end
+
+  def click_token
+    @click_token ||= SecureRandom.base58(20)
   end
 
   # Links the sent-email log entry to the user who receives the message.

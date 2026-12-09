@@ -5,7 +5,7 @@ class BroadcastMailer < ApplicationMailer
   def broadcast
     @broadcast = params[:broadcast]
     @user = params[:user]
-    @unsubscribe_url = marketing_unsubscribe_url(@user.generate_token_for(:marketing_unsubscribe))
+    @unsubscribe_url = marketing_unsubscribe_url(@user.generate_token_for(:marketing_unsubscribe), e: nil)
 
     log_recipient @user
     # A test copy is not one of the broadcast's recipients.

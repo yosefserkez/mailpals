@@ -9,7 +9,8 @@ class SentEmailObserver
       subject: message.subject,
       user_id: header(message, ApplicationMailer::USER_HEADER),
       broadcast_id: header(message, ApplicationMailer::BROADCAST_HEADER),
-      message_id: message.message_id
+      message_id: message.message_id,
+      click_token: header(message, ApplicationMailer::CLICK_HEADER)
     }
     Array(message.to).each { |to| SentEmail.create!(attributes.merge(to: to)) }
   rescue StandardError => e

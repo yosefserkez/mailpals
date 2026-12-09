@@ -2,6 +2,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   # allow_browser versions: :modern
   before_action :set_current_request_details
+  before_action :record_email_click, if: -> { params[:e].present? && request.get? && request.format.html? }
   before_action :capture_app_handoff, if: -> { params[:h].present? && request.get? && request.format.html? }
   before_action :authenticate
   before_action :record_push_tap, if: -> { params[:push].present? && request.get? && request.format.html? && current_user }
@@ -43,10 +44,20 @@ class ApplicationController < ActionController::Base
   # server: GET requests never change state, and mail scanners open links.
   def capture_app_handoff
     path = request.path
-    query = request.query_parameters.except("h").to_query
+    query = request.query_parameters.except("h", "e").to_query
     path = "#{path}?#{query}" if query.present?
     session[:app_handoff] = { "token" => params[:h].to_s.first(500), "path" => path }
     redirect_to path
+  end
+
+  # A click on a link in an email (see ApplicationMailer#url_options). Count it, then
+  # drop ?e= from the address bar. A handoff link (?h=) redirects next and drops both.
+  def record_email_click
+    SentEmail.record_click(params[:e])
+    return if params[:h].present?
+
+    query = request.query_parameters.except("e").to_query
+    redirect_to query.present? ? "#{request.path}?#{query}" : request.path
   end
 
   # A tap on a phone nudge (see PushNotification). Count it once, then drop ?push= from

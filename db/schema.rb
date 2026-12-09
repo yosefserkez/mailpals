@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -237,7 +237,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
     t.datetime "clicked_at"
     t.datetime "bounced_at"
     t.datetime "complained_at"
+    t.string "click_token"
     t.index ["broadcast_id"], name: "index_sent_emails_on_broadcast_id"
+    t.index ["click_token"], name: "index_sent_emails_on_click_token"
     t.index ["created_at"], name: "index_sent_emails_on_created_at"
     t.index ["mailer"], name: "index_sent_emails_on_mailer"
     t.index ["message_id"], name: "index_sent_emails_on_message_id"
