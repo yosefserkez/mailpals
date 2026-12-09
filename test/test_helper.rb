@@ -26,7 +26,12 @@ module ActiveSupport
     include FactoryHelpers
 
     # The cache backs rate_limit counters and abuse alert flags. Start each test clean.
-    setup { Rails.cache.clear }
+    # Only mailer and integration tests clear sent mail by default, so clear it here too:
+    # a deliver_now in one test otherwise leaks into later tests in the same worker.
+    setup do
+      Rails.cache.clear
+      ActionMailer::Base.deliveries.clear
+    end
   end
 end
 
