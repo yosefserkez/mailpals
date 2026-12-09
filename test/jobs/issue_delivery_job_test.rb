@@ -31,6 +31,14 @@ class IssueDeliveryJobTest < ActiveJob::TestCase
     assert_equal %w[alice@example.com bob@example.com], ActionMailer::Base.deliveries.flat_map(&:to).sort
   end
 
+  test "a newsletter that fails partway stays unsent so the job can run again" do
+    create_answer(@club.membership(users(:bob)), question_for(@issue))
+    stub_method(IssueMailer, :deliver_issue, ->(*) { raise "mail queue down" }) do
+      assert_raises(RuntimeError) { IssueDeliveryJob.perform_now(@issue.id) }
+    end
+    assert_not @issue.reload.sent?, "mark the issue sent only after its emails are queued"
+  end
+
   test "is a no-op for an already sent issue" do
     @issue.update_column(:sent_at, 1.hour.ago)
     assert_no_enqueued_emails do
