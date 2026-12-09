@@ -32,4 +32,25 @@ class IssueReminderJobTest < ActiveJob::TestCase
       IssueReminderJob.perform_now(@issue.id, 1.day)
     end
   end
+
+  test "still reminds a member who saved the form blank" do
+    create_answer(@bob_member, question_for(@issue), content: "  ")
+    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @bob_member, @issue, { final: true } ] do
+      IssueReminderJob.perform_now(@issue.id, 1.day)
+    end
+  end
+
+  test "nudges the phones of members who have not answered" do
+    subscribe_device(users(:bob))
+    subscribe_device(users(:alice))
+    create_answer(@club.membership(users(:alice)), question_for(@issue))
+
+    with_web_push do
+      IssueReminderJob.perform_now(@issue.id, 1.day)
+    end
+
+    push_jobs = enqueued_jobs.select { |job| job[:job] == PushDeliveryJob }
+    assert_equal 1, push_jobs.size
+    assert_match "/issues/#{@issue.id}/reply", push_jobs.first[:args].last.dig("notification", "navigate")
+  end
 end

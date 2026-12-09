@@ -6,6 +6,7 @@ require_relative "support/factory_helpers"
 require_relative "support/mailer_assertions"
 require_relative "support/solid_queue_schema"
 require_relative "support/stub_helpers"
+require_relative "support/web_push_test_helper"
 
 # Issue callbacks query SolidQueue::Job directly (Issue#jobs_for_issue). The test env
 # has no separate queue database, so load the Solid Queue tables into the test DB.
@@ -28,6 +29,7 @@ module ActiveSupport
     include FactoryHelpers
     include AdminEmailsTestHelper
     include StubHelpers
+    include WebPushTestHelper
 
     # The cache backs rate_limit counters and abuse alert flags. Start each test clean.
     # Only mailer and integration tests clear sent mail by default, so clear it here too:

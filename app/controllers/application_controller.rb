@@ -2,6 +2,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   # allow_browser versions: :modern
   before_action :set_current_request_details
+  before_action :capture_app_handoff, if: -> { params[:h].present? && request.get? && request.format.html? }
   before_action :authenticate
   around_action :set_time_zone, if: :current_user
 
@@ -35,6 +36,17 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  # An email link with a handoff token (see AppHandoff). Keep it in the session cookie
+  # for the page to use, and drop it from the address bar. Nothing is stored on the
+  # server: GET requests never change state, and mail scanners open links.
+  def capture_app_handoff
+    path = request.path
+    query = request.query_parameters.except("h").to_query
+    path = "#{path}?#{query}" if query.present?
+    session[:app_handoff] = { "token" => params[:h].to_s.first(500), "path" => path }
+    redirect_to path
+  end
 
   def render_too_many_requests
     render plain: "Too many requests. Wait a few minutes and try again.", status: :too_many_requests

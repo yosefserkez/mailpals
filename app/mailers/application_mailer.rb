@@ -13,6 +13,16 @@ class ApplicationMailer < ActionMailer::Base
 
   after_action :tag_sent_email
 
+  # Members who use the app get a handoff token on every link in their email
+  # (?h=...). On iOS the link opens in Safari, which then points the app at the same
+  # page (AppHandoff). Everyone else gets clean links.
+  def url_options
+    options = super
+    return options unless @recipient&.uses_app?
+
+    options.merge(h: (@app_handoff_token ||= @recipient.generate_token_for(:app_handoff)))
+  end
+
   private
 
   def tag_sent_email
@@ -23,5 +33,6 @@ class ApplicationMailer < ActionMailer::Base
   # Links the sent-email log entry to the user who receives the message.
   def log_recipient(user)
     headers[USER_HEADER] = user.id.to_s if user
+    @recipient = user
   end
 end

@@ -18,6 +18,8 @@ jobs:
       KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       ADMIN_EMAILS: ${{ vars.ADMIN_EMAILS }}
 
     steps:
@@ -49,6 +51,8 @@ jobs:
           {
             printf 'KAMAL_REGISTRY_PASSWORD=%s\n' "$KAMAL_REGISTRY_PASSWORD"
             printf 'RESEND_API_KEY=%s\n'          "$RESEND_API_KEY"
+            printf 'VAPID_PUBLIC_KEY=%s\n'        "$VAPID_PUBLIC_KEY"
+            printf 'VAPID_PRIVATE_KEY=%s\n'       "$VAPID_PRIVATE_KEY"
           } > .env
 
       # A Kamal upgrade can require a newer kamal-proxy than the server runs, and

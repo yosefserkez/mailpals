@@ -99,8 +99,9 @@ class Issue < ApplicationRecord
     in_progress? && !answered_by?(member)
   end
 
+  # A saved blank form does not count. Reminders and the "Answer now" button use this.
   def answered_by?(member)
-    answers.where(member: member).any?
+    answers.where(member: member).merge(Answer.answered).exists?
   end
 
   def section_enabled?(section)
@@ -167,8 +168,9 @@ class Issue < ApplicationRecord
   def send_delivery_emails
     return if club.inactive?
 
-    club.members.active.each do |member|
+    club.members.active.includes(:user).each do |member|
       IssueMailer.deliver_issue(member, self).deliver_later
+      PushNotification.issue_delivered(member, self).deliver_later
     end
   end
 
@@ -177,10 +179,11 @@ class Issue < ApplicationRecord
     return unless in_progress? && club.active?
 
     final = interval.present? && interval <= 1.day
-    club.members.active.each do |member|
-      unless answered_by?(member)
-        IssueMailer.reply_reminder(member, self, final: final).deliver_later
-      end
+    club.members.active.includes(:user).each do |member|
+      next if answered_by?(member)
+
+      IssueMailer.reply_reminder(member, self, final: final).deliver_later
+      PushNotification.answer_reminder(member, self).deliver_later
     end
   end
 

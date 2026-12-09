@@ -5,14 +5,14 @@ class IssueMailer < ApplicationMailer
     @member = member
     @issue = issue
     @club = issue.club
-    return unless deliverable?
+    return unless deliverable? && still_unanswered?
 
+    log_recipient @member.user
     @final = final
     @sections = @issue.sections_questions_answers(@member)
     @answered_names = answered_names
     @answer_url = answer_link_url(token: AnswerLink.token_for(@member, @issue))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
-    log_recipient @member.user
     hook = final ? "⏰ #{@club.title}: last day to answer" : "✏️ #{@club.title}: new questions are open"
     mail to: @member.email, subject: hook
   end
@@ -23,10 +23,10 @@ class IssueMailer < ApplicationMailer
     @club = issue.club
     return unless deliverable?
 
+    log_recipient @member.user
     @answers = @issue.enabled_answers.where(member: @club.visible_members(@member))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     set_next_issue
-    log_recipient @member.user
     mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
   end
 
@@ -56,5 +56,10 @@ class IssueMailer < ApplicationMailer
   # The job can run after the club was paused or the member left or never accepted.
   def deliverable?
     @club.active? && @member.active? && @member.club_id == @club.id
+  end
+
+  # A reminder waits in the queue. Skip it if the member answered in the meantime.
+  def still_unanswered?
+    @issue.in_progress? && !@issue.answered_by?(@member)
   end
 end

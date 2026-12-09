@@ -186,4 +186,25 @@ class IssueMailerTest < ActionMailer::TestCase
     body = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s
     assert_match(/Made by[^<]*#{@bob_member.display_name}/, body)
   end
+
+  test "reply_reminder sends nothing once the member has answered" do
+    create_answer(@bob_member, @question)
+    assert_nil IssueMailer.reply_reminder(@bob_member, @issue).message.to
+  end
+
+  test "reply_reminder ignores a blank saved form" do
+    create_answer(@bob_member, @question, content: "")
+    assert_equal [ "bob@example.com" ], IssueMailer.reply_reminder(@bob_member, @issue).message.to
+  end
+
+  test "links carry an app handoff token only for members who use the app" do
+    plain = deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s
+    assert_no_match(/[?&]h=/, plain)
+
+    users(:bob).opened_app!
+    html = deliver(IssueMailer.reply_reminder(@bob_member.reload, @issue)).html_part.body.to_s
+    token = html[%r{/answer/[^"?]+\?h=([^"&]+)}, 1]
+    assert token, "expected the answer link to carry a handoff token"
+    assert_equal users(:bob), User.find_by_token_for(:app_handoff, CGI.unescape(token))
+  end
 end

@@ -39,6 +39,8 @@ test:
 production:
   primary:
     <<: *default
+    # Puma threads and Solid Queue threads share this pool in one process.
+    pool: 10
     database: storage/production.sqlite3
   cache:
     <<: *default
@@ -46,6 +48,8 @@ production:
     migrations_paths: db/cache_migrate
   queue:
     <<: *default
+    # Puma threads and Solid Queue threads share this pool in one process.
+    pool: 10
     database: storage/production_queue.sqlite3
     migrations_paths: db/queue_migrate
   cable:

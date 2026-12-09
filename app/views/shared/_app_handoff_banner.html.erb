@@ -1,0 +1,14 @@
+<%# After an email link opens in Safari on iOS. app_handoff_controller.js tells the
+    app where to open, then shows this. It stays hidden everywhere else. %>
+<aside id="app-handoff-banner" class="frame p-4 mb-4 flex flex-col gap-3"
+       data-controller="app-handoff"
+       data-app-handoff-url-value="<%= app_handoff_path %>"
+       data-app-handoff-token-value="<%= handoff["token"] %>"
+       data-app-handoff-path-value="<%= handoff["path"] %>"
+       hidden>
+  <div>
+    <p class="font-bold">📲 You have the MailPals app</p>
+    <p class="text-sm text-[var(--secondary-color)]">Open it from your home screen and you'll land right here.</p>
+  </div>
+  <button type="button" class="button minimal self-end" data-action="app-handoff#dismiss">Stay here</button>
+</aside>

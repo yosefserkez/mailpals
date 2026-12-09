@@ -14,6 +14,9 @@ class User < ApplicationRecord
   generates_token_for :invitation, expires_in: 7.days do
     password_salt.last(10)
   end
+  # Rides on email links for members who use the app (see AppHandoff). It only lets a
+  # page tell the member's app where to open, so it signs nobody in.
+  generates_token_for :app_handoff, expires_in: 30.days
 
   has_many :members, dependent: :destroy
   has_many :clubs, through: :members
@@ -22,6 +25,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :events, dependent: :destroy
   has_many :sent_emails
+  has_many :push_subscriptions, dependent: :delete_all
 
   before_validation :generate_username, if: -> { username.blank? }
   before_save :downcase_email
@@ -58,6 +62,23 @@ class User < ApplicationRecord
 
   after_update if: [ :verified_previously_changed?, :verified? ] do
     events.create! action: "email_verified"
+  end
+
+  # Issues open for answers in the clubs the user is an active member of.
+  def open_issues
+    Issue.in_progress
+         .joins(:club).merge(Club.active)
+         .where(club_id: members.active.select(:club_id))
+         .includes(:club)
+         .order(:deliver_at)
+  end
+
+  # Open issues that still wait for a real answer from the user.
+  def issues_awaiting_answer
+    answered_issue_ids = IssueQuestion.joins(:answers)
+                                      .merge(Answer.answered.where(member_id: members.active.select(:id)))
+                                      .select(:issue_id)
+    open_issues.where.not(id: answered_issue_ids)
   end
 
   def membership(club)
@@ -135,6 +156,18 @@ class User < ApplicationRecord
   # confirmed through the token link.
   def admin?
     admin_email? && email_confirmed_at.present?
+  end
+
+  # True once the member opened the installed app. Safari can't see the app on iOS,
+  # so the app reports in (AppHandoffsController#claim).
+  def uses_app?
+    app_last_opened_at.present?
+  end
+
+  def opened_app!
+    return if app_last_opened_at&.after?(1.hour.ago)
+
+    update_column(:app_last_opened_at, Time.current)
   end
 
   def marketing_opted_out?

@@ -25,6 +25,18 @@ class CommentMailerTest < ActionMailer::TestCase
     assert_match "Alice Owner", body
   end
 
+  test "new_comment_notification skips an author who is no longer active" do
+    comment = create_comment(@alice_member, @answer, content: "Great point")
+    @bob_member.update!(activated_at: nil)
+    assert_no_emails { CommentMailer.new_comment_notification(comment).deliver_now }
+  end
+
+  test "new_comment_notification skips a paused club" do
+    comment = create_comment(@alice_member, @answer, content: "Great point")
+    @club.update!(active: false)
+    assert_no_emails { CommentMailer.new_comment_notification(comment).deliver_now }
+  end
+
   test "new_comment_notification carries an unsubscribe link for the answer author" do
     comment = create_comment(@alice_member, @answer, content: "Great point")
     message = deliver(CommentMailer.new_comment_notification(comment))

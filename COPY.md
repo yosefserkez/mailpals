@@ -6,7 +6,7 @@ How MailPals sounds. This applies to every email, page, button, flash message an
 
 MailPals sounds like a friend who runs the group newsletter. It is warm, a little nostalgic, and dry. It is never corporate and never needy.
 
-- **First person, singular.** "I'll pause the club", not "MailPals will pause your club". Update posts are from Yosef.
+- **First person only in personal marketing emails.** Broadcasts and update posts come from Yosef and say "I". Elsewhere, write about MailPals in the third person ("MailPals suggests a few questions") or speak to the reader directly.
 - **Plain and short.** Short sentences. One idea each. Say what happened and what the reader can do.
 - **Dry humor, in small doses.** One light joke per email is enough. The joke sits next to the facts and never replaces them.
 - **Self-deprecating, never at the reader's expense.** Laugh at MailPals ("Turns out switching servers without shutting down the old one does that. Lesson learned! 😅"), not at the members.
@@ -31,7 +31,7 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 - **Subject lines:** emoji, club name, then a short hook. "🦗 Book Club: crickets", "😴 Book Club is taking a nap".
 - **Lead with what happened.** Then what it means. Then the one thing to do, as a button or a link.
 - **Owner-only advice goes in its own block** ("🛠️ For the club owner"), so members are not lectured.
-- **Every member email ends with a way out.** "Don't want these emails? You can unsubscribe."
+- **Every member email ends with a way out.** "Don't want these emails? You can leave this club." Use that exact link text in every member email.
 
 ## Words
 
@@ -41,6 +41,8 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 | pause, nap, wake up | deactivate, suspend, reactivate |
 | invite | onboard, add users |
 | inbox, email, note | notification, message center |
+| nudge (a phone alert) | push notification, alert |
+| home screen, the app | PWA, web app |
 | "Something went wrong. Try again." | "An error has occurred." |
 
 Exception: admin screens and audit logs may use plain technical words ("Paused (inactivity)").

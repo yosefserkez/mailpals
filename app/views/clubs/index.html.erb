@@ -1,3 +1,6 @@
+<%= render "shared/push_toggle" %>
+<%= render "awaiting_answer" %>
+
  <%= turbo_frame_tag "clubs" do %>
   <div class="mb-4 flex flex-col md:grid md:grid-cols-2 md:flex-row md:items-center justify-between gap-8 md:gap-4">
     <%= link_to new_club_path, class: "frame button outline p-4 flex flex-grow flex-col items-center justify-center", data: { turbo_frame: "_top" } do %>
