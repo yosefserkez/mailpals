@@ -1,5 +1,3 @@
-# Emails about a club's activity rather than an issue's content: the notes that replace
-# an empty newsletter, the auto-pause notice, and the "someone woke it up" note.
 class ClubActivityMailer < ApplicationMailer
   def quiet_issue(member, issue, next_issue, issues_left)
     @member = member

@@ -23,11 +23,11 @@ class Club < ApplicationRecord
   after_initialize :generate_invite_code, if: :new_record?
 
   before_save :stamp_pause_state, if: :will_save_change_to_active?
-  before_save :reset_countdown, if: :schedule_changing?
+  before_save :clear_countdown, if: :schedule_changing?
   after_create :generate_issues
   after_update :update_live_issue, if: :saved_change_to_sections?
   after_update :handle_active_change, if: :saved_change_to_active?
-  after_update :recalculate_issue_dates, if: -> { saved_change_to_delivery_frequency? || saved_change_to_delivery_time? || saved_change_to_delivery_day? || saved_change_to_timezone? }
+  after_update :recalculate_issue_dates, if: -> { SCHEDULE_ATTRIBUTES.any? { |attr| saved_change_to_attribute?(attr) } }
   accepts_nested_attributes_for :members, allow_destroy: true, reject_if: :all_blank
 
   scope :active, -> { where(active: true) }
@@ -169,13 +169,14 @@ class Club < ApplicationRecord
     pause_reason == "inactivity"
   end
 
+  def suspended_by_admin?
+    pause_reason == "admin"
+  end
+
   def pause_for_inactivity!
     update!(active: false, paused_reason: "inactivity")
   end
 
-  # Called when an issue goes out with no answers. Sends the nobody-answered note on the
-  # first quiet issue and on the last one before the pause, sends nothing in between, and
-  # pauses the club once it has been quiet for 3 issues and at least 14 days.
   # Returns :quiet, :silent or :paused.
   def handle_quiet_issue(issue)
     self.empty_issue_count += 1
@@ -197,6 +198,13 @@ class Club < ApplicationRecord
       ClubActivityMailer.quiet_issue(member, issue, next_issue, issues_left).deliver_later
     end
     :quiet
+  end
+
+  def wake_by(member)
+    update!(active: true)
+    members.active.select(&:can_manage?).each do |manager|
+      ClubActivityMailer.woken(manager, member).deliver_later
+    end
   end
 
   def reset_countdown!
@@ -368,7 +376,7 @@ class Club < ApplicationRecord
     if active?
       self.paused_reason = nil
       self.paused_at = nil
-      reset_countdown
+      clear_countdown
     else
       self.paused_reason ||= "owner"
       self.paused_at = Time.current
@@ -379,7 +387,7 @@ class Club < ApplicationRecord
     persisted? && SCHEDULE_ATTRIBUTES.any? { |attr| will_save_change_to_attribute?(attr) }
   end
 
-  def reset_countdown
+  def clear_countdown
     self.empty_issue_count = 0
     self.first_empty_issue_at = nil
   end

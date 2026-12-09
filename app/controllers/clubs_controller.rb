@@ -71,8 +71,10 @@ class ClubsController < ApplicationController
 
   # PATCH/PUT /clubs/1 or /clubs/1.json
   def update
+    @club.assign_attributes(club_params)
+    saved = keep_admin_suspension && @club.save
     respond_to do |format|
-      if @club.update(club_params)
+      if saved
         format.html { redirect_to edit_club_url(@club), notice: "Club was successfully updated." }
         format.json { render :show, status: :ok, location: @club }
         format.turbo_stream {
@@ -128,6 +130,15 @@ class ClubsController < ApplicationController
   end
 
   private
+
+  # Only an admin can lift an admin suspension.
+  def keep_admin_suspension
+    return true unless @club.active? && @club.paused_reason_was == "admin"
+
+    @club.active = false
+    @club.errors.add(:base, "MailPals paused this club. Get in touch with us to restart it.")
+    false
+  end
     # Use callbacks to share common setup or constraints between actions.
     def set_club
       @club = Club.find(params[:id])

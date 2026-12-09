@@ -135,21 +135,26 @@ class Issue < ApplicationRecord
     return if sent? || club.inactive?
     remove_all_jobs_for_issue
 
+    if send_emails && !empty?
+      send_delivery_emails
+      mark_sent(notify_club)
+      club.reset_countdown!
+      return :newsletter
+    end
+
     # Mark sent and queue the next issue first: an inactivity pause deletes unsent issues,
     # and the nobody-answered note links to the next one.
-    quiet = empty?
-    update(sent_at: Time.current)
-    club.notify_club_of_delivery(self) if notify_club
+    mark_sent(notify_club)
     return :sent unless send_emails
 
-    if quiet
-      club.handle_quiet_issue(self)
-    else
-      send_delivery_emails
-      club.reset_countdown!
-      :newsletter
-    end
+    club.handle_quiet_issue(self)
   end
+
+  def mark_sent(notify_club)
+    update!(sent_at: Time.current)
+    club.notify_club_of_delivery(self) if notify_club
+  end
+  private :mark_sent
 
   # True when no answer has words or a picture. The answer form saves a row for every
   # question, blank ones included, so rows alone don't count.

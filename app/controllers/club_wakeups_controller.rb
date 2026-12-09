@@ -9,10 +9,7 @@ class ClubWakeupsController < ApplicationController
   end
 
   def create
-    @club.update!(active: true)
-    @club.members.active.select(&:can_manage?).each do |manager|
-      ClubActivityMailer.woken(manager, @member).deliver_later
-    end
+    @club.wake_by(@member)
     redirect_to root_path, notice: "☀️ #{@club.title} is awake! A new issue is open."
   end
 
