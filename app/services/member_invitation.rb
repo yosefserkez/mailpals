@@ -32,6 +32,7 @@ class MemberInvitation
       member.save!
     end
     self.class.send_email(member, inviter: @inviter)
+    InviteAbuseMonitor.track(member)
     member
   end
 

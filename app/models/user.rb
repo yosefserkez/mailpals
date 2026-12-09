@@ -116,7 +116,7 @@ class User < ApplicationRecord
   end
 
   def super_admin?
-    email == "yosefserkez@gmail.com"
+    email == Rails.configuration.x.admin_email
   end
 
   private
