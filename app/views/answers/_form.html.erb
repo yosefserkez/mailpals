@@ -1,4 +1,11 @@
-<%= form_with(url: club_issue_answers_path(@club, @issue), class: "") do |form| %>
+<%= form_with(url: club_issue_answers_path(@club, @issue), class: "",
+              data: { controller: "answer-draft",
+                      answer_draft_key_value: "mailpals:answer-draft:#{current_user.id}:#{@issue.id}",
+                      action: "input->answer-draft#save change->answer-draft#save turbo:submit-end->answer-draft#submitted" }) do |form| %>
+  <div id="answer-draft-notice" class="frame p-3 mb-4 flex flex-col gap-2 text-sm" data-answer-draft-target="notice" hidden>
+    <p>📝 I kept your unsaved draft from <span data-answer-draft-target="savedAt">earlier</span>. Save it when you're ready.</p>
+    <button type="button" class="button minimal self-end" data-action="answer-draft#discard">Discard draft</button>
+  </div>
   <% error_count = @answers&.select { |answer| answer.errors.any? }&.sum { |answer| answer.errors.count } %>
   <% if error_count&.positive? %>
     <div id="error_explanation" class="text-red-500">
@@ -53,6 +60,6 @@
     <div class="tw-grid grid-cols-3 gap-2">
       <%= component 'submit_button', form: form, text: 'Save answers', cancel_path: club_issues_path(@club) %>
     </div>
-    <p class="text-sm text-gray-500 mt-1">You can edit your answers until the issue goes out.</p>
+    <p class="text-sm text-gray-500 mt-1">You can edit your answers until the issue goes out. I keep a draft on this device until you save.</p>
   </div>
 <% end %>

@@ -76,4 +76,14 @@ class IssueMailerTest < ActionMailer::TestCase
       IssueMailer.deliver_issue(carol, @issue).deliver_now
     end
   end
+
+  test "reply_reminder sends nothing once the member has answered" do
+    create_answer(@bob_member, @question)
+    assert_nil IssueMailer.reply_reminder(@bob_member, @issue).message.to
+  end
+
+  test "reply_reminder ignores a blank saved form" do
+    create_answer(@bob_member, @question, content: "")
+    assert_equal [ "bob@example.com" ], IssueMailer.reply_reminder(@bob_member, @issue).message.to
+  end
 end

@@ -1,0 +1,23 @@
+<%# Phone nudges for this device. push_controller.js shows it only where Web Push works:
+    on iOS that means the installed app. %>
+<% if PushSubscription.enabled? %>
+  <section id="push-toggle" class="frame p-4 mb-4 flex flex-col gap-2"
+           data-controller="push"
+           data-push-public-key-value="<%= PushSubscription.public_key %>"
+           data-push-url-value="<%= push_subscription_path %>"
+           hidden>
+    <div data-push-target="off" class="flex flex-col gap-2" hidden>
+      <p class="font-bold">🔔 Get phone nudges</p>
+      <p class="text-sm text-[var(--secondary-color)]">I'll nudge this phone when an issue needs your answer, when it goes out, and when someone comments on your answer.</p>
+      <button type="button" class="button self-end" data-action="push#enable">Turn on nudges</button>
+    </div>
+    <div data-push-target="on" class="flex items-center justify-between gap-2" hidden>
+      <p class="text-sm">🔔 Nudges are on for this phone.</p>
+      <button type="button" class="button minimal" data-action="push#disable">Turn off</button>
+    </div>
+    <p data-push-target="blocked" class="text-sm text-[var(--secondary-color)]" hidden>
+      🔕 Nudges are blocked for MailPals on this phone. Allow them in your phone's settings, then come back.
+    </p>
+    <p data-push-target="error" class="text-sm text-[var(--danger-color)]" hidden>Something went wrong. Try again.</p>
+  </section>
+<% end %>

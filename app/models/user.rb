@@ -22,6 +22,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :events, dependent: :destroy
   has_many :sent_emails
+  has_many :push_subscriptions, dependent: :delete_all
 
   before_validation :generate_username, if: -> { username.blank? }
   before_save :downcase_email
@@ -58,6 +59,23 @@ class User < ApplicationRecord
 
   after_update if: [ :verified_previously_changed?, :verified? ] do
     events.create! action: "email_verified"
+  end
+
+  # Issues open for answers in the clubs the user is an active member of.
+  def open_issues
+    Issue.in_progress
+         .joins(:club).merge(Club.active)
+         .where(club_id: members.active.select(:club_id))
+         .includes(:club)
+         .order(:deliver_at)
+  end
+
+  # Open issues that still wait for a real answer from the user.
+  def issues_awaiting_answer
+    answered_issue_ids = IssueQuestion.joins(:answers)
+                                      .merge(Answer.answered.where(member_id: members.active.select(:id)))
+                                      .select(:issue_id)
+    open_issues.where.not(id: answered_issue_ids)
   end
 
   def membership(club)

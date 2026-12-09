@@ -1,0 +1,48 @@
+<% content_for :title, "Share to MailPals" %>
+
+<section id="share" class="grid gap-4">
+  <% if @staged.nil? %>
+    <div class="frame p-4 text-center">
+      <p class="font-bold">📎 Nothing to share right now</p>
+      <p class="text-sm text-[var(--secondary-color)] mt-2">Share a photo or some text from another app, and pick MailPals.</p>
+      <%= link_to "Back to my clubs", clubs_path, class: "button outline mt-4 inline-block" %>
+    </div>
+  <% else %>
+    <div class="frame p-4 grid gap-3">
+      <p class="font-bold">📎 Add this to an answer</p>
+      <% if @blobs.any? %>
+        <div class="flex gap-2 overflow-x-auto">
+          <% @blobs.each do |blob| %>
+            <%= image_tag rails_blob_path(blob, only_path: true), alt: blob.filename.to_s, class: "h-24 w-24 object-cover rounded" %>
+          <% end %>
+        </div>
+      <% end %>
+      <% if @staged["text"].present? %>
+        <p class="text-sm whitespace-pre-line border-l-2 border-gray-300 pl-2"><%= @staged["text"].truncate(500) %></p>
+      <% end %>
+    </div>
+
+    <% if @choices.empty? %>
+      <div class="frame p-4">
+        <p>No open issue has a question for this right now.</p>
+        <p class="text-sm text-[var(--secondary-color)] mt-1">
+          <%= @blobs.any? ? "Photos go in a photo question. Your clubs don't have one open." : "Your clubs don't have an issue open for answers." %>
+        </p>
+      </div>
+    <% else %>
+      <% @choices.each do |issue, questions| %>
+        <div class="frame p-4 grid gap-2" id="<%= dom_id(issue, :share) %>">
+          <p class="font-bold"><%= issue.club.title %> · <%= issue.title %></p>
+          <% questions.each do |question| %>
+            <%= button_to share_path, method: :patch, params: { issue_question_id: question.id },
+                          class: "button outline w-full text-left", form_class: "w-full" do %>
+              <%= [ question.title, question.prompt ].compact_blank.join(" · ").truncate(140) %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <%= button_to "Discard", share_path, method: :delete, class: "button minimal danger", form_class: "text-center" %>
+  <% end %>
+</section>

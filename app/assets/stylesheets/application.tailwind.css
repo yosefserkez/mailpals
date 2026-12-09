@@ -2,6 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The hidden attribute wins over display utilities like .flex, so Stimulus can toggle it. */
+[hidden] {
+  display: none !important;
+}
+
+/* Turbo page changes cross-fade (view-transition meta tag). Quick, and off for reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /*
 
 @layer components {

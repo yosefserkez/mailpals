@@ -238,4 +238,28 @@ class ClubsTest < ActionDispatch::IntegrationTest
     post clubs_path, params: { club: { title: "One too many", timezone: "UTC" } }
     assert_response :too_many_requests
   end
+
+  test "index lists open issues waiting for your answer" do
+    issue = current_issue_for(@club)
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#awaiting-answer a[href=?]", club_issue_new_reply_path(@club, issue), text: "Answer now"
+    assert_select "[data-controller='app-badge'][data-app-badge-count-value='1']"
+    assert_select "#install-banner[hidden]"
+
+    create_answer(@club.membership(@bob), question_for(issue))
+    get clubs_path
+    assert_select "#awaiting-answer", count: 0
+  end
+
+  test "index shows the nudge toggle only when push is on" do
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#push-toggle", count: 0
+
+    with_web_push do
+      get clubs_path
+      assert_select "#push-toggle[data-push-public-key-value=?]", PushSubscription.public_key
+    end
+  end
 end

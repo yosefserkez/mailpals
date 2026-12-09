@@ -70,4 +70,15 @@ class AnswerTest < ActiveSupport::TestCase
   def photo_answer
     create_answer(@member, @issue.issue_questions.find_by!(section: "photo_wall"), content: "")
   end
+
+  test "answered scope matches unanswered? for text, blanks and photos" do
+    other = @question.issue.issue_questions.where.not(id: @question.id).first
+    blank = create_answer(@member, @question, content: " \n ")
+    photo = Answer.create!(member: @member, issue_question: other, content: "")
+    photo.images.attach(io: StringIO.new(PNG_BYTES), filename: "a.png", content_type: "image/png")
+
+    assert_equal [ photo.id ], Answer.where(id: [ blank.id, photo.id ]).answered.pluck(:id)
+    assert blank.unanswered?
+    assert_not photo.reload.unanswered?
+  end
 end

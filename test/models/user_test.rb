@@ -73,4 +73,27 @@ class UserTest < ActiveSupport::TestCase
     user.update!(password: "newpass123", password_confirmation: "newpass123")
     assert_nil User.find_by_token_for(:invitation, token)
   end
+
+  test "issues_awaiting_answer lists open issues without a real answer" do
+    club = create_club(owner: users(:alice), title: "Waiting Club")
+    member = add_member(club, users(:bob))
+    issue = current_issue_for(club)
+
+    assert_includes users(:bob).issues_awaiting_answer, issue
+    create_answer(member, question_for(issue), content: "")
+    assert_includes users(:bob).issues_awaiting_answer, issue, "a blank form is not an answer"
+
+    create_answer(member, issue.issue_questions.where.not(id: question_for(issue).id).first)
+    assert_not_includes users(:bob).issues_awaiting_answer, issue
+  end
+
+  test "issues_awaiting_answer skips paused clubs and pending invitations" do
+    paused = create_club(owner: users(:alice), title: "Paused")
+    add_member(paused, users(:bob))
+    pending = create_club(owner: users(:alice), title: "Pending")
+    add_member(pending, users(:bob), active: false)
+    paused.update_column(:active, false)
+
+    assert_empty users(:bob).issues_awaiting_answer.where(club: [ paused, pending ])
+  end
 end
