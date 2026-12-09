@@ -65,8 +65,15 @@ class ApplicationController < ActionController::Base
       Current.session
     else
       session[:redirect_path] = request.fullpath unless session_path?
+      record_answer_sign_in_wall
       redirect_to sign_in_path
     end
+  end
+
+  def record_answer_sign_in_wall
+    return unless controller_name == "answers" && action_name.in?(%w[new edit])
+
+    AnalyticsEvent.record("answer_sign_in_wall", issue: Issue.find_by(id: params[:issue_id]))
   end
 
   def set_session

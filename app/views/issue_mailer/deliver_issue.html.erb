@@ -87,15 +87,24 @@
                 </table>
               <% end %>
 
-              <!-- Upcoming issue -->
-              <% if @issue.club.upcoming_issue.present? %>
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 30px;">
+              <!-- Next issue -->
+              <% if @next_issue %>
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 30px;" data-next-issue>
                   <tr>
-                    <td align="center">
-                      <p style="margin: 10px 0; color: #333333;">
-                        The next issue of <a href="<%= club_url(@issue.club) %>" style="color: #3366CC; font-style: italic; text-decoration: underline;"><%= @issue.club.title %></a> arrives
-                        on <strong><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %></strong>.
-                      </p>
+                    <td>
+                      <hr style="border: 0; height: 1px; background-color: #e2e2e2; margin: 5px 0 15px;">
+                      <h3 style="font-size: 18px; font-weight: 600; margin: 10px 0; color: #333333;">Next up: <%= @next_issue.title %></h3>
+                      <% if @next_answer_url %>
+                        <p style="margin: 10px 0; color: #333333;">It's open now and goes out on <strong><%= @next_issue.deliver_at.strftime("%B %d, %Y") %></strong>. Here are the questions:</p>
+                      <% else %>
+                        <p style="margin: 10px 0; color: #333333;">Answers open on <strong><%= @next_opens_on %></strong>. Here are the questions, so you can think it over:</p>
+                      <% end %>
+                      <%= render "issue_mailer/questions", sections: @next_sections %>
+                      <% if @next_answer_url %>
+                        <p style="margin: 20px 0 0; text-align: center;">
+                          <a href="<%= @next_answer_url %>" style="color: #3366CC; text-decoration: underline;">Answer now</a>
+                        </p>
+                      <% end %>
                     </td>
                   </tr>
                 </table>

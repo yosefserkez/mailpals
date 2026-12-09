@@ -1,15 +1,20 @@
 class IssueMailer < ApplicationMailer
   helper IssuesHelper
 
-  def reply_reminder(member, issue)
+  def reply_reminder(member, issue, final: false)
     @member = member
     @issue = issue
     @club = issue.club
     return unless deliverable? && still_unanswered?
 
-    @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     log_recipient @member.user
-    mail to: @member.email, subject: "✏️ #{@club.title}: #{@issue.title} is open for answers"
+    @final = final
+    @sections = @issue.sections_questions_answers(@member)
+    @answered_names = answered_names
+    @answer_url = answer_link_url(token: AnswerLink.token_for(@member, @issue))
+    @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
+    hook = final ? "⏰ #{@club.title}: last day to answer" : "✏️ #{@club.title}: new questions are open"
+    mail to: @member.email, subject: hook
   end
 
   def deliver_issue(member, issue)
@@ -18,13 +23,35 @@ class IssueMailer < ApplicationMailer
     @club = issue.club
     return unless deliverable?
 
+    log_recipient @member.user
     @answers = @issue.enabled_answers.where(member: @club.visible_members(@member))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
-    log_recipient @member.user
+    set_next_issue
     mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
   end
 
   private
+
+  # The next issue's questions end the newsletter. When it is already open (the default
+  # schedule opens it at this delivery), its answer link follows them.
+  def set_next_issue
+    @next_issue = @club.issues.unsent.where.not(id: @issue.id).order(:deliver_at).first
+    return unless @next_issue
+
+    @next_sections = @next_issue.sections_questions_answers(@member)
+    @next_opens_on = @next_issue.open_at.in_time_zone(@member.user.timezone).strftime("%A, %B %-d")
+    return if @next_issue.upcoming?
+
+    @next_answer_url = answer_link_url(token: AnswerLink.token_for(@member, @next_issue))
+  end
+
+  # Who already answered, as the recipient can see them. Names only, never a count.
+  def answered_names
+    ids = @issue.answered_member_ids
+    @club.visible_members(@member)
+         .select { |m| m.active? && m.id != @member.id && ids.include?(m.id) }
+         .map(&:display_name)
+  end
 
   # The job can run after the club was paused or the member left or never accepted.
   def deliverable?

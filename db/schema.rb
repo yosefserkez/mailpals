@@ -55,6 +55,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
     t.index ["target_type", "target_id"], name: "index_admin_actions_on_target"
   end
 
+  create_table "analytics_events", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "user_id"
+    t.integer "member_id"
+    t.integer "club_id"
+    t.integer "issue_id"
+    t.datetime "created_at", null: false
+    t.index ["issue_id"], name: "index_analytics_events_on_issue_id"
+    t.index ["name", "created_at"], name: "index_analytics_events_on_name_and_created_at"
+  end
+
   create_table "answers", force: :cascade do |t|
     t.integer "member_id", null: false
     t.integer "issue_question_id", null: false

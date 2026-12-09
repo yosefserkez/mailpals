@@ -1,0 +1,4 @@
+<div class="mb-6">
+  <h1 class="text-lg">Answering as <%= @member.display_name %></h1>
+  <%= render "answers/form", url: answer_link_path(token: params[:token]), cancel_path: root_path %>
+</div>

@@ -74,4 +74,23 @@ class IssueTest < ActiveSupport::TestCase
       @issue.send_reminder_emails
     end
   end
+
+  test "the one-day reminder uses the final copy and earlier ones don't" do
+    add_member(@club, users(:bob))
+
+    perform_enqueued_jobs { IssueReminderJob.perform_now(@issue.id, 1.day) }
+    assert_equal [ "⏰" ], ActionMailer::Base.deliveries.map { |m| m.subject[0] }.uniq
+
+    ActionMailer::Base.deliveries.clear
+    perform_enqueued_jobs { IssueReminderJob.perform_now(@issue.id, 3.days) }
+    assert_equal [ "✏️" ], ActionMailer::Base.deliveries.map { |m| m.subject.split(" ").first }.uniq
+  end
+
+  test "reminders skip members who already answered" do
+    bob = add_member(@club, users(:bob))
+    create_answer(bob, question_for(@issue))
+    assert_enqueued_emails 1 do
+      @issue.send_reminder_emails
+    end
+  end
 end

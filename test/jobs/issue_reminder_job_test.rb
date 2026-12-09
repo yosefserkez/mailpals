@@ -9,7 +9,7 @@ class IssueReminderJobTest < ActiveJob::TestCase
 
   test "reminds active members who have not answered" do
     create_answer(@bob_member, question_for(@issue))
-    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @club.membership(users(:alice)), @issue ] do
+    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @club.membership(users(:alice)), @issue, { final: true } ] do
       IssueReminderJob.perform_now(@issue.id, 1.day)
     end
     assert_enqueued_emails 1
@@ -35,7 +35,7 @@ class IssueReminderJobTest < ActiveJob::TestCase
 
   test "still reminds a member who saved the form blank" do
     create_answer(@bob_member, question_for(@issue), content: "  ")
-    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @bob_member, @issue ] do
+    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @bob_member, @issue, { final: true } ] do
       IssueReminderJob.perform_now(@issue.id, 1.day)
     end
   end

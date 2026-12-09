@@ -1,4 +1,4 @@
-<%# locals: (title:, points:) %>
+<%# locals: (title:, points:, unit: nil) %>
 <%
   max = points.map(&:last).max.to_i
   width = 600
@@ -8,12 +8,16 @@
 <figure class="bg-white border border-gray-200 rounded p-4">
   <figcaption class="flex justify-between text-sm mb-2">
     <span class="font-medium"><%= title %></span>
-    <span class="text-gray-500"><%= number_with_delimiter(points.sum(&:last)) %> total · peak <%= max %></span>
+    <% if unit %>
+      <span class="text-gray-500">latest <%= points.last&.last %><%= unit %> · peak <%= max %><%= unit %></span>
+    <% else %>
+      <span class="text-gray-500"><%= number_with_delimiter(points.sum(&:last)) %> total · peak <%= max %></span>
+    <% end %>
   </figcaption>
   <% if max.zero? %>
     <p class="text-sm text-gray-400 py-8 text-center">Nothing in this window yet.</p>
   <% else %>
-    <svg viewBox="0 0 <%= width %> <%= height %>" class="w-full h-28" preserveAspectRatio="none" role="img" aria-label="<%= title %> per day">
+    <svg viewBox="0 0 <%= width %> <%= height %>" class="w-full h-28" preserveAspectRatio="none" role="img" aria-label="<%= title %>">
       <% points.each_with_index do |(day, count), i| %>
         <% h = (count.to_f / max * (height - 2)).round(2) %>
         <rect x="<%= (i * bar_w).round(2) %>" y="<%= height - h %>" width="<%= [bar_w - 1, 0.5].max.round(2) %>" height="<%= h %>" class="fill-gray-800">

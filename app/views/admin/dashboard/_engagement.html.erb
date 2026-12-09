@@ -1,0 +1,58 @@
+<%# locals: (engagement:) %>
+<section class="mt-10">
+  <h2 class="text-xl font-semibold mb-1">Answering</h2>
+  <% baseline = engagement.baseline %>
+  <p class="text-sm text-gray-500 mb-4">
+    Baseline (<%= Admin::Engagement::BASELINE_DAYS %> days to <%= baseline[:until].strftime("%b %-d, %Y") %>, <%= pluralize(baseline[:issues], "issue") %> with answers):
+    <strong><%= baseline[:answer_rate] %>%</strong> of members answer,
+    <strong><%= baseline[:thin_share] %>%</strong> of issues have only 1–2 answerers.
+    <%= engagement.launched_at ? "Answer links launched #{engagement.launched_at.to_date.strftime('%b %-d')}." : "Answer links haven't been opened yet." %>
+  </p>
+
+  <div class="grid lg:grid-cols-2 gap-4">
+    <%= render "admin/shared/bar_chart", title: "Members who answer (issues with answers), by week", points: engagement.answer_rate_weekly, unit: "%" %>
+    <%= render "admin/shared/bar_chart", title: "Issues with only 1–2 answerers, by week", points: engagement.thin_share_weekly, unit: "%" %>
+    <%= render "admin/shared/bar_chart", title: "Issues nobody answered, by week", points: engagement.empty_issues_weekly %>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-4 mt-4">
+    <figure class="bg-white border border-gray-200 rounded p-4">
+      <figcaption class="text-sm font-medium mb-2">When first answers land</figcaption>
+      <table class="w-full text-sm">
+        <% labels = { before_reminder: "Before the first reminder", after_reminder: "After a reminder", last_24_hours: "Last 24 hours", after_delivery: "After delivery" } %>
+        <% engagement.answer_timing.each do |bucket, count| %>
+          <tr class="border-t border-gray-100"><td class="py-1"><%= labels[bucket] %></td><td class="py-1 text-right"><%= count %></td></tr>
+        <% end %>
+      </table>
+    </figure>
+
+    <figure class="bg-white border border-gray-200 rounded p-4">
+      <figcaption class="text-sm font-medium mb-2">Answer links in this window</figcaption>
+      <table class="w-full text-sm">
+        <% labels = { "answer_link_opened" => "Opened (includes mail scanners)", "answer_link_saved" => "Saved answers", "answer_link_dead" => "Dead link opened", "answer_sign_in_wall" => "Old reply link hit sign-in" } %>
+        <% engagement.link_events_weekly.each do |name, points| %>
+          <tr class="border-t border-gray-100"><td class="py-1"><%= labels.fetch(name, name) %></td><td class="py-1 text-right"><%= points.sum(&:last) %></td></tr>
+        <% end %>
+      </table>
+    </figure>
+  </div>
+
+  <% thin = engagement.thin_clubs %>
+  <figure class="bg-white border border-gray-200 rounded p-4 mt-4">
+    <figcaption class="text-sm font-medium mb-2">Thin clubs (last <%= Admin::Engagement::THIN_CLUB_ISSUES %> issues average 1–2 answerers)</figcaption>
+    <% if thin.empty? %>
+      <p class="text-sm text-gray-400">None right now.</p>
+    <% else %>
+      <table class="w-full text-sm">
+        <tr class="text-left text-gray-500"><th class="py-1">Club</th><th class="py-1 text-right">Members</th><th class="py-1 text-right">Avg answerers</th></tr>
+        <% thin.each do |row| %>
+          <tr class="border-t border-gray-100">
+            <td class="py-1"><%= link_to row[:club].title, admin_club_path(row[:club]), class: "underline" %></td>
+            <td class="py-1 text-right"><%= row[:members] %></td>
+            <td class="py-1 text-right"><%= row[:average] %></td>
+          </tr>
+        <% end %>
+      </table>
+    <% end %>
+  </figure>
+</section>

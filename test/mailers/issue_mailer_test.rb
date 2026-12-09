@@ -13,12 +13,16 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "reply_reminder" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
-    assert_equal "✏️ Mail Club: #{@issue.title} is open for answers", message.subject
+    assert_equal "✏️ Mail Club: new questions are open", message.subject
     assert_equal [ "bob@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
     assert_inlined html, "h1", "font-size"
-    assert html.at_css("a[href='http://example.com/clubs/#{@club.id}/issues/#{@issue.id}/reply']"), "expected reply link"
+    link = html.at_css("a[href^='http://example.com/answer/']")
+    assert link, "expected a no-sign-in answer link"
+    resolved = AnswerLink.resolve(link["href"].split("/answer/").last)
+    assert_equal [ @bob_member, @issue ], [ resolved.member, resolved.issue ]
+    assert html.at_css("a[href*='/unsubscribe/']"), "expected unsubscribe link"
     assert_match "Hello Bob Member", message.html_part.body.to_s
   end
 
@@ -30,6 +34,64 @@ class IssueMailerTest < ActionMailer::TestCase
   test "deliver_issue carries an unsubscribe link for the member in both parts" do
     message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
     assert_unsubscribe_link message, @bob_member
+  end
+
+  test "reply_reminder lists every question of the issue" do
+    body = deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s
+    @issue.questions.each { |q| assert_includes body, ERB::Util.html_escape(q.prompt) }
+  end
+
+  test "reply_reminder names who answered, with no count and no non-answerers" do
+    carol = add_member(@club, users(:carol))
+    dan = add_member(@club, create_user(name: "Dan Quiet"))
+    create_answer(@alice_member, @question, content: "Alice was here")
+    create_answer(carol, @question, content: "Carol too")
+
+    body = deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s
+    names_line = Nokogiri::HTML(body).at_css("[data-answered]").text
+    assert_match @alice_member.display_name, names_line
+    assert_match carol.display_name, names_line
+    assert_no_match(/\d/, names_line)
+    assert_no_match dan.display_name, body
+    assert_no_match @bob_member.display_name, names_line
+  end
+
+  test "reply_reminder names every answerer" do
+    others = 4.times.map { |i| add_member(@club, create_user(name: "Pal #{%w[One Two Three Four][i]}")) }
+    (others + [ @alice_member ]).each { |m| create_answer(m, @question, content: "hi") }
+
+    names_line = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s).at_css("[data-answered]").text
+    others.each { |m| assert_match m.display_name, names_line }
+    assert_match @alice_member.display_name, names_line
+  end
+
+  test "reply_reminder leaves out members the recipient hides" do
+    create_answer(@alice_member, @question, content: "Hidden answer")
+    HiddenMember.create!(hider: @bob_member, hidden: @alice_member)
+
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+    assert_nil html.at_css("[data-answered]")
+  end
+
+  test "reply_reminder has no names line when nobody answered or answers are blank" do
+    create_answer(@alice_member, @question, content: "")
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+    assert_nil html.at_css("[data-answered]")
+  end
+
+  test "reply_reminder leaves admin-only sections out for plain members" do
+    admin_section = Club.admin_only_sections.first || skip("no admin-only sections")
+    @issue.update!(sections: (@issue.sections + [ admin_section.to_s ]).uniq)
+    title = I18n.t("clubs.sections.#{admin_section}.title")
+
+    assert_no_match title, deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s
+    assert_match title, deliver(IssueMailer.reply_reminder(@alice_member, @issue)).html_part.body.to_s
+  end
+
+  test "the final reminder says it is the last one" do
+    message = deliver(IssueMailer.reply_reminder(@bob_member, @issue, final: true))
+    assert_equal "⏰ Mail Club: last day to answer", message.subject
+    assert_match "last reminder", message.html_part.body.to_s
   end
 
   test "deliver_issue includes answers from visible members" do
@@ -77,6 +139,54 @@ class IssueMailerTest < ActionMailer::TestCase
     end
   end
 
+  def next_issue
+    @club.issues.unsent.where.not(id: @issue.id).order(:deliver_at).first
+  end
+
+  test "deliver_issue shows the next issue's questions and an answer link when it is open" do
+    upcoming = next_issue
+    upcoming.update_columns(open_at: 1.hour.ago)
+
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    html = Nokogiri::HTML(message.html_part.body.to_s)
+    block = html.at_css("[data-next-issue]")
+    assert block, "expected a next-issue block"
+    upcoming.questions.each { |q| assert_includes block.text, q.prompt }
+
+    link = block.at_css("a[href^='http://example.com/answer/']")
+    assert link, "expected an answer link for the next issue"
+    resolved = AnswerLink.resolve(link["href"].split("/answer/").last)
+    assert_equal [ @bob_member, upcoming ], [ resolved.member, resolved.issue ]
+
+    text = message.text_part.body.to_s
+    upcoming.questions.each { |q| assert_includes text, q.prompt }
+  end
+
+  test "deliver_issue shows the next questions and open date, with no link, before it opens" do
+    upcoming = next_issue
+    upcoming.update_columns(open_at: 3.weeks.from_now)
+
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    block = Nokogiri::HTML(message.html_part.body.to_s).at_css("[data-next-issue]")
+    upcoming.questions.each { |q| assert_includes block.text, q.prompt }
+    assert_nil block.at_css("a[href*='/answer/']")
+    opens = upcoming.open_at.in_time_zone(@bob_member.user.timezone).strftime("%B %-d")
+    assert_includes block.text, opens
+    upcoming.questions.each { |q| assert_includes message.text_part.body.to_s, q.prompt }
+  end
+
+  test "deliver_issue has no next-issue block when no issue follows" do
+    next_issue.destroy!
+    html = Nokogiri::HTML(deliver(IssueMailer.deliver_issue(@bob_member, @issue)).html_part.body.to_s)
+    assert_nil html.at_css("[data-next-issue]")
+  end
+
+  test "deliver_issue keeps every active member in Made by" do
+    create_answer(@alice_member, @question, content: "Only Alice answered")
+    body = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s
+    assert_match(/Made by[^<]*#{@bob_member.display_name}/, body)
+  end
+
   test "reply_reminder sends nothing once the member has answered" do
     create_answer(@bob_member, @question)
     assert_nil IssueMailer.reply_reminder(@bob_member, @issue).message.to
@@ -93,8 +203,8 @@ class IssueMailerTest < ActionMailer::TestCase
 
     users(:bob).opened_app!
     html = deliver(IssueMailer.reply_reminder(@bob_member.reload, @issue)).html_part.body.to_s
-    token = html[/reply\?h=([^"&]+)/, 1]
-    assert token, "expected the reply link to carry a handoff token"
+    token = html[%r{/answer/[^"?]+\?h=([^"&]+)}, 1]
+    assert token, "expected the answer link to carry a handoff token"
     assert_equal users(:bob), User.find_by_token_for(:app_handoff, CGI.unescape(token))
   end
 end

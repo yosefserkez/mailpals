@@ -1,16 +1,23 @@
 # Preview all emails at http://localhost:3000/rails/mailers/issue_mailer
+# The two previews differ in the next-issue block: with an open next issue it ends in an
+# answer link; with a next issue that opens later it shows the open date instead.
 class IssueMailerPreview < ActionMailer::Preview
-    def deliver_issue
-        create_fixtures
-        IssueMailer.deliver_issue(@member, @issue)
-    end
+  def deliver_issue_next_open
+    preview_for { |next_issue| next_issue.open_at <= Time.current }
+  end
 
-    private
+  def deliver_issue_next_not_open
+    preview_for { |next_issue| next_issue.open_at > Time.current }
+  end
 
-    def create_fixtures
-        @issue = Issue.find(58)
-        @club = @issue.club
-        @member = @club.members.first
-        @user = @member.user
+  private
+
+  def preview_for
+    issue = Issue.sent.find do |sent|
+      next_issue = sent.club.issues.unsent.order(:deliver_at).first
+      next_issue && yield(next_issue)
     end
+    issue ||= Issue.where.not(sent_at: nil).last || Issue.last
+    IssueMailer.deliver_issue(issue.club.members.active.first, issue)
+  end
 end
