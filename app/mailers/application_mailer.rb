@@ -6,7 +6,7 @@ class ApplicationMailer < ActionMailer::Base
   USER_HEADER = "X-Mailpals-User-Id".freeze
   BROADCAST_HEADER = "X-Mailpals-Broadcast-Id".freeze
 
-  default from: "MailPals <mail@mail.mailpals.net>"
+  default from: "MailPals <mail@mail.mailpals.net>", reply_to: "MailPals <hi@mailpals.net>"
   layout "mailer"
 
   helper MailerHelper

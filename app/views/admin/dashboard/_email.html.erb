@@ -1,0 +1,47 @@
+<%# locals: (email:) %>
+<section class="mt-10">
+  <h2 class="text-xl font-semibold mb-1">Email</h2>
+  <% since = email.tracking_since %>
+  <p class="text-sm text-gray-500 mb-4">
+    <% if since %>
+      From Resend events, tracked since <%= since.to_date.strftime("%b %-d, %Y") %>. Rates count only tracked emails.
+      Opens run high: Apple Mail and mail scanners open every email.
+    <% else %>
+      No Resend events yet. Add a Resend webhook to <code>/webhooks/resend</code> and set <code>RESEND_WEBHOOK_SECRET</code>.
+    <% end %>
+  </p>
+
+  <% rate = ->(value) { value.nil? ? "–" : "#{value}%" } %>
+  <% s = email.summary %>
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <% [ [ "Delivered", :delivered ], [ "Opened", :opened ], [ "Clicked", :clicked ], [ "Bounced", :bounced ], [ "Spam reports", :complained ] ].each do |label, key| %>
+      <div class="bg-white border border-gray-200 rounded p-4">
+        <div class="text-xs uppercase tracking-wide text-gray-500"><%= label %></div>
+        <div class="text-2xl font-semibold mt-1"><%= rate.(s[:"#{key}_rate"]) %></div>
+        <div class="text-xs text-gray-500 mt-1"><%= number_with_delimiter(s[key]) %> of <%= number_with_delimiter(s[:tracked]) %> tracked</div>
+      </div>
+    <% end %>
+  </div>
+
+  <% rows = email.by_mailer %>
+  <% if rows.any? %>
+    <figure class="bg-white border border-gray-200 rounded p-4 mt-4">
+      <figcaption class="text-sm font-medium mb-2">By mailer in this window</figcaption>
+      <table class="w-full text-sm">
+        <tr class="text-left text-gray-500">
+          <th class="py-1">Mailer</th><th class="py-1 text-right">Sent</th><th class="py-1 text-right">Delivered</th>
+          <th class="py-1 text-right">Opened</th><th class="py-1 text-right">Clicked</th><th class="py-1 text-right">Bounced</th><th class="py-1 text-right">Spam</th>
+        </tr>
+        <% rows.each do |mailer, r| %>
+          <tr class="border-t border-gray-100">
+            <td class="py-1"><%= link_to mailer, admin_sent_emails_path(mailer: mailer), class: "underline" %></td>
+            <td class="py-1 text-right"><%= number_with_delimiter(r[:sent]) %></td>
+            <% %i[delivered opened clicked bounced complained].each do |key| %>
+              <td class="py-1 text-right"><%= rate.(r[:"#{key}_rate"]) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </table>
+    </figure>
+  <% end %>
+</section>
