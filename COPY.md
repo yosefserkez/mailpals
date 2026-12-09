@@ -41,6 +41,8 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 | pause, nap, wake up | deactivate, suspend, reactivate |
 | invite | onboard, add users |
 | inbox, email, note | notification, message center |
+| nudge (a phone alert) | push notification, alert |
+| home screen, the app | PWA, web app |
 | "Something went wrong. Try again." | "An error has occurred." |
 
 Exception: admin screens and audit logs may use plain technical words ("Paused (inactivity)").

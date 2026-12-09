@@ -24,4 +24,8 @@ module ApplicationHelper
   def hide_footer
     @hide_footer = true
   end
+
+  def issues_awaiting_answer
+    @issues_awaiting_answer ||= current_user ? current_user.issues_awaiting_answer.to_a : []
+  end
 end

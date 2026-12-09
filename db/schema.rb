@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_210000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -190,6 +190,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200000) do
     t.index ["user_id"], name: "index_members_on_user_id"
   end
 
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
+  end
+
   create_table "questions", force: :cascade do |t|
     t.text "prompt"
     t.string "category"
@@ -257,6 +269,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200000) do
   add_foreign_key "members", "clubs"
   add_foreign_key "members", "users"
   add_foreign_key "members", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "push_subscriptions", "users", on_delete: :cascade
   add_foreign_key "sent_emails", "users", on_delete: :nullify
   add_foreign_key "sessions", "users"
 end

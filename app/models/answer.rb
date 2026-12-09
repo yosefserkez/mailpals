@@ -18,6 +18,13 @@ class Answer < ApplicationRecord
 
   scope :by_question, ->(question) { where(issue_question: question) }
   scope :by_member, ->(member) { where(member: member) }
+  # Answers with words or a picture. SQL twin of !unanswered?: the form saves a row for
+  # every question, blank ones included, so a row alone is not an answer.
+  scope :answered, -> {
+    # SQLite TRIM strips only spaces by default. Strip tabs and newlines too, like blank?.
+    where("TRIM(COALESCE(answers.content, ''), ' ' || char(9) || char(10) || char(13)) <> ''")
+      .or(where(id: ActiveStorage::Attachment.where(record_type: "Answer", name: "images").select(:record_id)))
+  }
 
   def unanswered?
     content.blank? && images.empty?

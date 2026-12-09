@@ -1,0 +1,18 @@
+<% if issues_awaiting_answer.any? %>
+  <section id="awaiting-answer" class="mb-6">
+    <h2 class="text-lg font-bold mb-2">✏️ Waiting for your answer</h2>
+    <div class="grid gap-2">
+      <% issues_awaiting_answer.each do |issue| %>
+        <div id="<%= dom_id(issue, :awaiting) %>" class="frame p-4 flex items-center justify-between gap-4">
+          <div>
+            <p class="font-bold"><%= issue.club.title %></p>
+            <p class="text-sm text-[var(--secondary-color)]">
+              <%= issue.title %> goes out <%= I18n.l(issue.deliver_at, format: "%a %b %-d at %-I:%M %p") %>
+            </p>
+          </div>
+          <%= link_to "Answer now", club_issue_new_reply_path(issue.club, issue), class: "button shrink-0", data: { turbo_frame: "_top" } %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

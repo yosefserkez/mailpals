@@ -37,6 +37,8 @@ Rails.application.routes.draw do
   post "unsubscribe/marketing/:token", to: "marketing_unsubscribes#create"
   get "unsubscribe/:token", to: "members#unsubscribe", as: :unsubscribe_club
   delete "unsubscribe/:token", to: "members#process_unsubscribe", as: :process_unsubscribe
+  resource :push_subscription, only: %i[ create destroy ]
+  resource :share, only: %i[ show create update destroy ]
   get  "wake/:token", to: "club_wakeups#show", as: :club_wakeup
   post "wake/:token", to: "club_wakeups#create"
 

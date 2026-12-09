@@ -4,7 +4,9 @@ MailPals sends private group newsletters. A club picks questions, members answer
 
 ## Product rules
 
-- Keep it simple, low tech and nostalgic. Email is the product. Do not add a feature that needs an app, a feed or a dashboard for members.
+- Keep it simple, low tech and nostalgic. Email is the product. Do not add a feed or a dashboard for members.
+- MailPals is also an installable app (a PWA, see "The app" below). Every member feature must work in all three places: email, the website in any browser, and the installed app on iOS and Android. Do not ship a feature that works in only one of them.
+- The app adds convenience (nudges, the badge, drafts, sharing). It never gates anything. A member who never installs it misses nothing.
 - Say no to feature sprawl. Before you add a setting, ask if a good default removes the need.
 - All copy that users see follows [COPY.md](COPY.md).
 
@@ -37,7 +39,8 @@ A push to `main` deploys to production (`.github/workflows/deploy.yml`). The con
 - `Club` has members, issues and a schedule (`delivery_frequency`, `delivery_day`, `delivery_time`, `timezone`).
 - `Member` joins a user to a club. Roles: `member`, `admin`, `owner`. `can_manage?` is true for admin and owner.
 - `Issue` is one newsletter. It has `deliver_at` and, once delivered, `sent_at`. `IssueQuestion` links its questions, and `Answer` holds each member's reply.
-- `IssueDeliveryJob` calls `Issue#deliver` at `deliver_at`. `IssueReminderJob` nudges members who have not answered.
+- `IssueDeliveryJob` calls `Issue#deliver` at `deliver_at`. `IssueReminderJob` sends a reminder email and a phone nudge to members with no real answer.
+- A real answer has words or a photo (`Answer.answered`, `Answer#unanswered?`). The form saves a row for every question, so a row alone is not an answer. Use `Issue#answered_by?` and `User#issues_awaiting_answer`.
 - Pausing a club (`active: false`) deletes its unsent issues. Activating it generates new ones.
 
 ### Inactive club wind-down
@@ -49,6 +52,31 @@ Every pause records `paused_reason`: `owner`, `admin` or `inactivity`. Read it t
 - Only an admin can lift an admin suspension. Owners can't from settings, and members can't from a wake link.
 - Any admin save that leaves a club inactive is an admin suspension (`Club#suspend_by_admin`). It voids old wake links.
 - A newsletter goes out before its issue is marked sent, so a failed job can run again. An empty issue is marked sent first, because the pause deletes unsent issues and the notice links to the next one.
+
+## The app (PWA)
+
+The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
+
+- **Files:** `app/views/pwa/manifest.json.erb`, `app/views/pwa/service-worker.js`, `public/icons/`, `public/offline.html`. The app opens on `/clubs`.
+- **Install banner:** `shared/_install_banner` and `install_banner_controller.js`. Phone browsers only, never in the installed app.
+- **Nudges (Web Push):** `PushSubscription` (one row per device), `PushNotification` (builds the payload), `PushDeliveryJob` (sends, drops dead devices, sets the badge). The toggle is `shared/_push_toggle` and `push_controller.js`.
+  - Payloads are Declarative Web Push (`web_push: 8030`) with absolute `https` URLs. Safari 18.4+ shows them without the service worker. Keep that format.
+  - VAPID keys come from `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (GitHub secrets). Without them, push is off and the toggle is hidden. Never rotate the keys: that voids every subscription.
+  - Push endpoints are allowlisted to the big push services. The server POSTs to them, so an open URL is an SSRF hole.
+  - iOS allows push only in the installed app.
+- **Badge:** the home screen icon shows `User#issues_awaiting_answer.count`. Pushes carry it, and every page load corrects it (`app_badge_controller.js`).
+- **Drafts:** `answer_draft_controller.js` keeps unsaved answers in `localStorage`, on the web and in the app. A successful save clears the draft.
+- **Share target:** Android and desktop Chrome can share photos or text into an answer (`SharesController`). Staged files wait in the cache for a day. A daily job purges unattached blobs.
+- **Links:** email links must be absolute `https://mailpals.net` URLs. Android then opens them in the installed app. iOS always opens links in the browser, so every page must work there too.
+- **Service worker:** it caches only the offline page. Bump `CACHE` when you change that page. Do not cache Turbo pages: they and their CSRF tokens go stale.
+
+### Checklist for every member feature
+
+1. It works in email, in a browser and in the installed app.
+2. Each page has its own way back. The installed app has no browser back button on iOS.
+3. Internal links never use `target="_blank"`: that leaves the app.
+4. If members get an email for a new event, ask whether they also want a nudge. Send it through `PushNotification`.
+5. Copy for nudges follows COPY.md: emoji, club name, then a short line.
 
 ## Code conventions
 
