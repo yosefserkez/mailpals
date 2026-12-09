@@ -18,7 +18,7 @@ class User < ApplicationRecord
   has_many :events, dependent: :destroy
   has_many :sent_emails
 
-  before_validation :generate_username
+  before_validation :generate_username, if: -> { username.blank? }
   before_save :downcase_email
   before_save :downcase_username
 

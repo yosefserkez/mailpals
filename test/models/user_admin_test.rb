@@ -31,4 +31,11 @@ class UserAdminTest < ActiveSupport::TestCase
       assert_not user.admin?
     end
   end
+
+  test "an explicit username survives later saves" do
+    user = create_user(email: "zz@x.com")
+    user.update!(username: "custom")
+    user.update!(name: "Renamed")
+    assert_equal "custom", user.reload.username
+  end
 end
