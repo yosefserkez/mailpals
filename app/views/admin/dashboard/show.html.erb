@@ -1,0 +1,35 @@
+<% content_for :title, "Overview" %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-semibold">Overview</h1>
+  <div class="flex gap-2 text-sm">
+    <% Admin::Metrics::WINDOWS.each do |w| %>
+      <%= link_to "#{w} days", admin_root_path(window: w), class: "button #{@metrics.window == w ? '' : 'outline'}" %>
+    <% end %>
+  </div>
+</div>
+
+<% failed = @metrics.failed_jobs %>
+<% if failed.to_i > 0 %>
+  <div class="mb-6 rounded border border-[var(--warning-color)] bg-orange-50 p-4 text-sm flex items-center justify-between">
+    <span><strong><%= failed %></strong> failed background <%= "job".pluralize(failed) %> need attention.</span>
+    <%= link_to "Open jobs", "/jobs", class: "button warning" %>
+  </div>
+<% end %>
+
+<% totals = @metrics.totals %>
+<div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-2">
+  <%= render "admin/shared/stat", label: "Users", stat: totals[:users] %>
+  <%= render "admin/shared/stat", label: "Clubs", stat: totals[:clubs] %>
+  <%= render "admin/shared/stat", label: "Issues sent", stat: totals[:issues_sent] %>
+  <%= render "admin/shared/stat", label: "Answers", stat: totals[:answers] %>
+  <%= render "admin/shared/stat", label: "Comments", stat: totals[:comments] %>
+  <%= render "admin/shared/stat", label: "Emails sent", stat: totals[:emails_sent] %>
+</div>
+<% clubs = @metrics.club_counts %>
+<p class="text-sm text-gray-500 mb-6"><%= clubs[:active] %> active clubs, <%= clubs[:paused] %> paused.</p>
+
+<div class="grid lg:grid-cols-2 gap-4">
+  <% @metrics.series.each do |title, points| %>
+    <%= render "admin/shared/bar_chart", title: title, points: points %>
+  <% end %>
+</div>

@@ -1,0 +1,12 @@
+<% content_for :title, "Unsubscribe" %>
+<% hide_footer %>
+<div class="frame p-6 mt-12 space-y-4 text-center">
+  <% if @unsubscribed || @user.marketing_opted_out? %>
+    <h2 class="text-xl font-semibold">You're unsubscribed</h2>
+    <p class="subtitle"><%= @user.email %> will no longer get MailPals product updates. Club issues are not affected.</p>
+  <% else %>
+    <h2 class="text-xl font-semibold">Unsubscribe from product updates?</h2>
+    <p class="subtitle"><%= @user.email %> will stop getting MailPals announcements. Club issues are not affected.</p>
+    <%= button_to "Unsubscribe", marketing_unsubscribe_path(params[:token]), class: "button mx-auto" %>
+  <% end %>
+</div>

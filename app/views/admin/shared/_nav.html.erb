@@ -1,0 +1,42 @@
+<%
+  page = controller_path
+  items = [
+    { name: "Overview",   path: admin_root_path,        icon: "layout-dashboard", active: page == "admin/dashboard" },
+    { name: "Users",      path: admin_users_path,       icon: "users",            active: page.in?(%w[admin/users]) },
+    { name: "Clubs",      path: admin_clubs_path,       icon: "club",             active: page == "admin/clubs" },
+    { name: "Issues",     path: admin_issues_path,      icon: "newspaper",        active: page == "admin/issues" },
+    { name: "Emails",     path: admin_sent_emails_path, icon: "mail",             active: page == "admin/sent_emails" },
+    { name: "Broadcasts", path: admin_broadcasts_path,  icon: "megaphone",        active: page == "admin/broadcasts" },
+    { name: "Questions",  path: admin_questions_path,   icon: "circle-help",      active: page == "admin/questions" },
+    { name: "Audit log",  path: admin_audit_logs_path,  icon: "history",          active: page == "admin/audit_logs" },
+    { name: "System",     path: admin_system_path,      icon: "server",           active: page == "admin/system" },
+    { name: "Jobs",       path: "/jobs",                icon: "activity",         active: false }
+  ]
+%>
+<nav class="md:w-56 md:shrink-0 bg-white border-b md:border-b-0 md:border-r border-gray-200" data-controller="toggle-class">
+  <div class="flex items-center justify-between p-4">
+    <%= link_to admin_root_path, class: "flex items-center gap-2 font-semibold" do %>
+      <%= icon "shield", class: "w-5 h-5" %> MailPals Admin
+    <% end %>
+    <button type="button" class="md:hidden p-1" aria-label="Toggle navigation" data-action="toggle-class#toggle">
+      <%= icon "menu", class: "w-5 h-5" %>
+    </button>
+  </div>
+  <ul class="hidden md:block px-2 pb-4 space-y-1" data-toggle-class-target="toggleable">
+    <% items.each do |item| %>
+      <li>
+        <%= link_to item[:path],
+              class: "flex items-center gap-2 rounded px-3 py-2 text-sm #{item[:active] ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100'}",
+              aria: { current: (item[:active] ? "page" : nil) } do %>
+          <%= icon item[:icon], class: "w-4 h-4" %>
+          <%= item[:name] %>
+        <% end %>
+      </li>
+    <% end %>
+    <li class="pt-4 mt-4 border-t border-gray-200">
+      <%= link_to main_app.root_path, class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-gray-500 hover:bg-gray-100" do %>
+        <%= icon "log-out", class: "w-4 h-4" %> Back to app
+      <% end %>
+    </li>
+  </ul>
+</nav>

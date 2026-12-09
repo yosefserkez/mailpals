@@ -4,7 +4,7 @@ class Identity::EmailVerificationsController < ApplicationController
   before_action :set_user, only: :show
 
   def show
-    @user.update! verified: true
+    @user.update! verified: true, email_confirmed_at: Time.current
     redirect_to root_path, notice: "Thank you for verifying your email address"
   end
 

@@ -32,6 +32,8 @@ Rails.application.routes.draw do
   post "users/:user_id/masquerade", to: "masquerades#create", as: :user_masquerade
   post "accept_invitation/:club_id", to: "members#accept", as: :accept_invitation
   delete "deny_invitation/:club_id", to: "members#deny", as: :deny_invitation
+  get  "unsubscribe/marketing/:token", to: "marketing_unsubscribes#show", as: :marketing_unsubscribe
+  post "unsubscribe/marketing/:token", to: "marketing_unsubscribes#create"
   get "unsubscribe/:token", to: "members#unsubscribe", as: :unsubscribe_club
   delete "unsubscribe/:token", to: "members#process_unsubscribe", as: :process_unsubscribe
 
@@ -56,7 +58,36 @@ Rails.application.routes.draw do
     resources :questions
   end
 
-  get "impersonate/:user_id", to: "impersonations#create", as: :impersonate
+  namespace :admin do
+    root "dashboard#show"
+    resource :confirmation, only: :show
+    resource :system, only: :show, controller: "system"
+    resources :audit_logs, only: :index
+    resources :users, only: [ :index, :show, :edit, :update, :destroy ] do
+      member { post :send_password_reset }
+      resource :sessions, only: :destroy, controller: "user_sessions"
+      resource :impersonation, only: :create
+    end
+    resources :clubs, only: [ :index, :show, :edit, :update, :destroy ]
+    resources :members, only: [ :update, :destroy ]
+    resources :issues, only: [ :index, :show ] do
+      member { post :deliver }
+    end
+    resources :sent_emails, only: [ :index, :show ] do
+      member { post :refresh_status }
+    end
+    resources :broadcasts do
+      member do
+        get :preview
+        post :test_send
+        post :deliver
+        post :resume
+      end
+      collection { get :recipient_count }
+    end
+    resources :questions, except: :show
+  end
+  delete "impersonation", to: "impersonation_exits#destroy", as: :impersonation_exit
 
   # resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

@@ -1,0 +1,30 @@
+<% content_for :title, "Audit log" %>
+<h1 class="text-2xl font-semibold mb-6">Audit log</h1>
+<%= form_with url: admin_audit_logs_path, method: :get, class: "flex flex-wrap gap-2 mb-4 text-sm" do |f| %>
+  <%= f.select :action_name, options_for_select(@actions, params[:action_name]), { include_blank: "All actions" }, class: "input" %>
+  <%= f.select :target_type, options_for_select(@target_types, params[:target_type]), { include_blank: "All targets" }, class: "input" %>
+  <%= f.submit "Filter", class: "button" %>
+<% end %>
+<div class="overflow-x-auto bg-white border border-gray-200 rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50 text-left text-gray-500">
+      <tr><th class="p-3">When</th><th class="p-3">Admin</th><th class="p-3">Action</th><th class="p-3">Target</th><th class="p-3">Details</th><th class="p-3">IP</th></tr>
+    </thead>
+    <tbody>
+      <% @admin_actions.each do |a| %>
+        <tr class="border-t border-gray-100 align-top">
+          <td class="p-3 whitespace-nowrap"><%= a.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="p-3"><%= a.admin_email %></td>
+          <td class="p-3 font-mono text-xs"><%= a.action %></td>
+          <td class="p-3"><%= a.target_label %></td>
+          <td class="p-3 font-mono text-xs break-all"><%= a.details.except("target_label").to_json if a.details.except("target_label").any? %></td>
+          <td class="p-3 text-gray-500"><%= a.ip_address %></td>
+        </tr>
+      <% end %>
+      <% if @admin_actions.empty? %>
+        <tr><td colspan="6" class="p-6 text-center text-gray-400">No admin actions recorded.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<%= render "admin/shared/pagination" %>

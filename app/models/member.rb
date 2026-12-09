@@ -6,7 +6,10 @@ class Member < ApplicationRecord
     user_email
   end
 
+  has_many :answers, dependent: :destroy
+  has_many :comments, dependent: :destroy
   has_many :hidden_member_relations, class_name: "HiddenMember", foreign_key: "hider_id", dependent: :destroy
+  has_many :hidden_by_relations, class_name: "HiddenMember", foreign_key: "hidden_id", dependent: :destroy
   has_many :hidden_members, through: :hidden_member_relations, source: :hidden
   accepts_nested_attributes_for :hidden_member_relations, allow_destroy: true, reject_if: :all_blank
 

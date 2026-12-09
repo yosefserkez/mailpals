@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html class="h-full bg-gray-50">
+<head>
+  <title><%= [content_for(:title), "MailPals Admin"].compact.join(" · ") %></title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <link rel="icon" href="/icon.png" type="image/png">
+  <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+
+<body class="theme--base min-h-full text-gray-900">
+<turbo-frame id="flash">
+  <%= render 'shared/toast' %>
+</turbo-frame>
+
+<div class="md:flex min-h-screen">
+  <%= render "admin/shared/nav" %>
+  <main class="flex-1 min-w-0 p-4 md:p-8">
+    <%= yield %>
+  </main>
+</div>
+</body>
+</html>
