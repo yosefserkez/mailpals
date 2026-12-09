@@ -1,6 +1,9 @@
 require "test_helper"
 
 class AnswerTest < ActiveSupport::TestCase
+  # PNG magic bytes, so Active Storage identifies the upload as image/png.
+  PNG_BYTES = "\x89PNG\r\n\x1A\n".b + ("\0" * 32)
+
   setup do
     @club = create_club(owner: users(:alice))
     @member = @club.membership(users(:alice))
@@ -33,5 +36,38 @@ class AnswerTest < ActiveSupport::TestCase
     answer.images.attach(io: StringIO.new("fake-png"), filename: "photo.png", content_type: "image/png")
     assert answer.images.attached?
     assert_not answer.unanswered?
+  end
+
+  test "image uploads must be images" do
+    answer = photo_answer
+    assert_not answer.images.attach(io: StringIO.new("plain text"), filename: "notes.txt", content_type: "text/plain")
+    assert_includes answer.errors[:images], "must be JPEG, PNG, WebP, GIF or HEIC files"
+  end
+
+  test "image uploads have a size cap" do
+    answer = photo_answer
+    big = StringIO.new(PNG_BYTES + ("\0" * Answer::MAX_IMAGE_SIZE))
+    assert_not answer.images.attach(io: big, filename: "huge.png", content_type: "image/png")
+    assert_includes answer.errors[:images], "must be 10 MB or smaller each"
+  end
+
+  test "image uploads have a count cap" do
+    answer = photo_answer
+    files = Array.new(Answer::MAX_IMAGES + 1) { |i| { io: StringIO.new(PNG_BYTES), filename: "p#{i}.png", content_type: "image/png" } }
+    assert_not answer.images.attach(files)
+    assert_includes answer.errors[:images], "can't be more than 10 per answer"
+  end
+
+  test "valid image uploads attach" do
+    answer = photo_answer
+    files = Array.new(Answer::MAX_IMAGES) { |i| { io: StringIO.new(PNG_BYTES), filename: "p#{i}.png", content_type: "image/png" } }
+    assert answer.images.attach(files)
+    assert_equal Answer::MAX_IMAGES, answer.reload.images.count
+  end
+
+  private
+
+  def photo_answer
+    create_answer(@member, @issue.issue_questions.find_by!(section: "photo_wall"), content: "")
   end
 end
