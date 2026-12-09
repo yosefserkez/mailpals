@@ -23,6 +23,11 @@ class SessionsController < ApplicationController
 
   def destroy
     @session = Current.user.sessions.find(params[:id])
-    @session.destroy; redirect_to(root_path, notice: "That session has been logged out")
+    @session.destroy
+    if @session == Current.session
+      session.delete(:impersonation_session_id)
+      session.delete(:admin_session_id)
+    end
+    redirect_to(root_path, notice: "That session has been logged out")
   end
 end
