@@ -18,7 +18,7 @@ class ClubActivityMailerTest < ActionMailer::TestCase
     assert_match "crickets", message.subject.downcase
 
     html = assert_premailer_rendered(message)
-    assert html.at_css("a[href='http://example.com/clubs/#{@club.id}/issues/#{@next_issue.id}/reply']"), "expected next-issue reply link"
+    assert html.at_css("a[href^='http://example.com/clubs/#{@club.id}/issues/#{@next_issue.id}/reply?e=']"), "expected next-issue reply link"
     assert html.at_css("a[href*='/unsubscribe/']"), "expected unsubscribe link"
     body = message.html_part.body.to_s
     assert_match "next 2 issues", body
@@ -28,7 +28,7 @@ class ClubActivityMailerTest < ActionMailer::TestCase
   test "quiet issue notice to the owner adds the fixes block" do
     message = deliver(ClubActivityMailer.quiet_issue(@owner, @issue, @next_issue, 2))
     html = assert_premailer_rendered(message)
-    assert html.at_css("a[href='http://example.com/clubs/#{@club.id}/edit']"), "expected club settings link"
+    assert html.at_css("a[href^='http://example.com/clubs/#{@club.id}/edit?e=']"), "expected club settings link"
   end
 
   test "the last quiet issue before a pause is a last call" do

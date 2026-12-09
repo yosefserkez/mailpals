@@ -8,6 +8,10 @@ class SentEmail < ApplicationRecord
     "email.complained" => :complained_at
   }.freeze
 
+  # Mail scanners open every link within seconds of delivery. Clicks sooner than
+  # this after sending are not counted.
+  SCANNER_WINDOW = 1.minute
+
   belongs_to :user, optional: true
 
   scope :recent, -> { order(created_at: :desc, id: :desc) }
@@ -23,5 +27,14 @@ class SentEmail < ApplicationRecord
     column = EVENT_COLUMNS[type]
     rows.where(column => nil).update_all(column => at) if column
     rows.update_all(last_event: type.delete_prefix("email."))
+  end
+
+  # Records the first click on a link from this email (see ApplicationMailer#url_options).
+  def self.record_click(token, at: Time.current)
+    return 0 if token.blank?
+
+    where(click_token: token.to_s.first(64), clicked_at: nil)
+      .where(created_at: ...(at - SCANNER_WINDOW))
+      .update_all(clicked_at: at)
   end
 end

@@ -14,7 +14,7 @@ class UserMailerTest < ActionMailer::TestCase
 
     html = assert_premailer_rendered(message)
     assert_inlined html, "h1", "font-size"
-    link = html.at_css("a[href*='/identity/password_reset/edit?sid=']")
+    link = html.at_css("a[href*='/identity/password_reset/edit?'][href*='sid=']")
     assert link, "expected a reset link"
     assert_includes message.text_part.body.to_s, "Reset my password"
   end
@@ -24,7 +24,7 @@ class UserMailerTest < ActionMailer::TestCase
     assert_equal "Verify your email", message.subject
     assert_equal [ "alice@example.com" ], message.to
     html = assert_premailer_rendered(message)
-    assert html.at_css("a[href*='/identity/email_verification?sid=']")
+    assert html.at_css("a[href*='/identity/email_verification?'][href*='sid=']")
   end
 
   test "invitation_instructions for an unverified invitee" do
@@ -38,7 +38,7 @@ class UserMailerTest < ActionMailer::TestCase
 
     html = assert_premailer_rendered(message)
     assert_inlined html, "h1", "font-size"
-    link = html.at_css("a[href*='/identity/password_reset/edit?sid=']")
+    link = html.at_css("a[href*='/identity/password_reset/edit?'][href*='sid=']")
     assert link, "expected set-password link"
     sid = Rack::Utils.parse_query(URI(link["href"]).query)["sid"]
     assert_equal invitee, User.find_by_token_for(:invitation, sid)
@@ -52,7 +52,7 @@ class UserMailerTest < ActionMailer::TestCase
     member = add_member(club, users(:bob))
     message = deliver(UserMailer.with(inviter: club.membership(@alice), member: member, club: club).invitation_instructions)
     html = assert_premailer_rendered(message)
-    assert html.at_css("a[href='http://example.com/clubs']"), "expected link to the invitation on the clubs page"
+    assert html.at_css("a[href^='http://example.com/clubs?e=']"), "expected link to the invitation on the clubs page"
   end
 
   test "invitation_instructions escapes member display names" do

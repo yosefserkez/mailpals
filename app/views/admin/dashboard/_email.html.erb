@@ -6,6 +6,7 @@
     <% if since %>
       From Resend events, tracked since <%= since.to_date.strftime("%b %-d, %Y") %>. Rates count only tracked emails.
       Opens run high: Apple Mail and mail scanners open every email.
+      Clicks are the first click on a mailpals.net link in each email, not counting the first minute after sending (mail scanners).
     <% else %>
       No Resend events yet. Add a Resend webhook to <code>/webhooks/resend</code> and set <code>RESEND_WEBHOOK_SECRET</code>.
     <% end %>
