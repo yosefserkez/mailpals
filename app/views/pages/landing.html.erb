@@ -1,7 +1,7 @@
 <% hide_footer %>
 
 <div class="container mx-auto">
-  <div class="text-center mb-12">
+  <div class="text-center mb-16">
     <%= image_tag 'mailpals_logo.png', alt: 'MailPals Logo', class: 'mx-auto mb-8 w-full max-w-96' %>
     <div class="frame p-6">
       <h1 class="text-3xl font-bold">Private group newsletters for friends, families & teams</h1>
@@ -15,86 +15,191 @@
         <div class="my-4">or</div>
         <%= link_to 'Sign in', sign_in_path, class: 'button outline success w-1/2 mx-auto', style: '' %>
       <% end %>
+      <p class="mt-6 text-sm subtitle">Free. All email. Nobody needs an app.</p>
     </div>
   </div>
 
-  <%= component 'section', id: 'features', title: '' do %>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="text-center">
-        <%= icon 'message-circle-question',class: 'mx-auto mb-4 w-24' %>
-        <h3 class="text-xl font-bold mb-2">Pick inquisitive questions</h3>
-        <p class="subtitle">Use the thoughtful questions I suggest, or add your own.</p>
+  <section id="how-it-works" class="my-12 border-b border-gray-200 pb-12">
+    <h1 class="mb-12 text-center">How it works</h1>
+
+    <div class="space-y-16">
+      <%# Step 1: pick the questions %>
+      <div>
+        <p class="text-sm font-semibold text-mailpals-green">Step 1</p>
+        <h2 class="mb-2 text-2xl font-bold">Start a club and pick the questions</h2>
+        <p class="mb-6">Choose how often the newsletter goes out. MailPals suggests a few questions for each issue. Keep them, swap them or write your own.</p>
+
+        <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm text-left">
+          <div class="flex items-center gap-1.5 border-b border-gray-200 bg-gray-50 px-4 py-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span>
+            <span class="ml-3 text-xs text-gray-400">mailpals.net</span>
+          </div>
+          <div class="p-5">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-lg font-bold">The Sunday Table</h3>
+              <span class="text-xs text-gray-500">Every other Sunday · 6 members</span>
+            </div>
+            <p class="mb-4 text-sm text-gray-500">Issue #12 · goes out Sunday morning</p>
+            <ul class="space-y-2 text-sm">
+              <% [
+                "What's a funny or interesting story from your week?",
+                "What’s one family tradition you want to pass down to your kids?",
+                "What's something you strongly believed in your childhood that you no longer feel sure about?"
+              ].each do |prompt| %>
+                <li class="flex items-center justify-between gap-4 rounded border border-gray-200 px-3 py-2">
+                  <span><%= prompt %></span>
+                  <span class="shrink-0 text-xs text-gray-400 underline">Swap</span>
+                </li>
+              <% end %>
+              <li class="rounded border border-dashed border-gray-300 px-3 py-2 text-gray-400">+ Write your own question</li>
+            </ul>
+          </div>
+        </div>
       </div>
-      <div class="text-center">
-        <%= icon 'circle',class: 'mx-auto mb-4 w-24' %>
-        <h3 class="text-xl font-bold mb-2">Invite your inner circle</h3>
-        <p class="subtitle">It's all email, no apps. Invite your people and I'll take care of the rest.</p>
+
+      <%# Step 2: everyone answers %>
+      <div>
+        <p class="text-sm font-semibold text-mailpals-green">Step 2</p>
+        <h2 class="mb-2 text-2xl font-bold">Everyone answers from their inbox</h2>
+        <p class="mb-6">Each member gets an email when the issue opens. They follow the link and write a few sentences, maybe with a photo. A gentle reminder goes out before the deadline. Even a short answer counts.</p>
+
+        <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm text-left">
+          <div class="border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500">
+            <div><span class="text-gray-400">From:</span> MailPals</div>
+            <div><span class="text-gray-400">Subject:</span> <span class="font-semibold text-gray-700">The Sunday Table: Issue #12 is open for answers</span></div>
+          </div>
+          <div class="p-5 text-sm">
+            <p class="mb-3">Hello Dan,</p>
+            <p class="mb-4">The new issue of The Sunday Table is open for answers.</p>
+            <div class="mb-4 text-center">
+              <span class="inline-block rounded bg-mailpals-green px-4 py-1.5 text-white">Answer now</span>
+            </div>
+            <p class="text-gray-600">Answer by <strong>Saturday at 11:59 PM</strong>. Even a short answer counts.</p>
+          </div>
+        </div>
       </div>
-      <div class="text-center">
-        <%= icon 'mail-open',class: 'mx-auto mb-4 w-24' %>
-        <h3 class="text-xl font-bold mb-2">Share an experience</h3>
-        <p class="subtitle">Get everyone's bite-sized stories in a fun and beautiful email.</p>
+
+      <%# Step 3: the newsletter lands %>
+      <div>
+        <p class="text-sm font-semibold text-mailpals-green">Step 3</p>
+        <h2 class="mb-2 text-2xl font-bold">The newsletter lands</h2>
+        <p class="mb-6">Sunday morning, everyone gets one email with all the answers. Read it over coffee, leave a comment, or pick up the phone and call.</p>
+
+        <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm text-left">
+          <div class="border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500">
+            <div><span class="text-gray-400">From:</span> MailPals</div>
+            <div><span class="text-gray-400">Subject:</span> <span class="font-semibold text-gray-700">📬 The Sunday Table: Issue #12</span></div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-bold">The Sunday Table</h3>
+            <p class="text-sm text-gray-700">Issue #12 | March 8, 2026</p>
+            <hr class="my-1">
+            <p class="mb-6 text-xs text-gray-500">Made by Ruth, Dan, Priya, Sam, Leo and Nana</p>
+
+            <h4 class="mb-2 font-semibold">What's a funny or interesting story from your week?</h4>
+            <div class="space-y-2 text-sm">
+              <div class="rounded bg-amber-50 px-5 py-3"><strong>Ruth</strong> The tomatoes finally came up. All eleven of them. I talk to them every morning, so please don't tell the neighbors.</div>
+              <div class="rounded bg-amber-50 px-5 py-3"><strong>Dan</strong> A stranger on the tram in Lisbon helped me with my Portuguese for six stops. I now know how to say "my brother is a dentist."</div>
+              <div class="rounded bg-amber-50 px-5 py-3"><strong>Priya</strong> Leo said his first full sentence: "No, Mama, the dog." We don't have a dog.</div>
+            </div>
+            <p class="mt-1 text-right text-xs text-gray-300">Comments (4)</p>
+
+            <h4 class="mb-2 mt-6 font-semibold">📸 Photo Wall</h4>
+            <div class="overflow-hidden rounded">
+              <div class="flex h-40 items-end justify-center bg-gradient-to-b from-sky-200 via-amber-100 to-orange-200 text-6xl" aria-hidden="true">🏔️</div>
+              <p class="rounded-t-none bg-amber-50 px-5 py-2 text-sm"><strong>Sam</strong> Made it to the top. Legs are still filing a complaint.</p>
+            </div>
+
+            <p class="mt-6 text-center text-sm text-gray-600">The next issue of <span class="italic underline">The Sunday Table</span> arrives on <strong>March 22, 2026</strong>.</p>
+          </div>
+        </div>
       </div>
     </div>
-  <% end %>
+  </section>
 
-  <%= component 'section', id: 'use-cases', title: 'Use Cases' do %>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div class="flex items-start space-x-4">
-        <%= icon 'baby', class: 'w-6 h-6 mt-1 flex-shrink-0' %>
-        <p><strong>Families:</strong> Siblings and parents across the world stay connected and grow closer together.</p>
-      </div>
-      <div class="flex items-start space-x-4">
-        <%= icon 'boxes', class: 'w-6 h-6 mt-1 flex-shrink-0' %>
-        <p><strong>Teams:</strong> Teammates living busy lives stay in touch by asking and answering thoughtful questions.</p>
-      </div>
-      <div class="flex items-start space-x-4">
-        <%= icon 'school', class: 'w-6 h-6 mt-1 flex-shrink-0' %>
-        <p><strong>Universities:</strong> Old friends from college keep up with each others' lives, share photos, and give support.</p>
-      </div>
-      <div class="flex items-start space-x-4">
-        <%= icon 'book-heart', class: 'w-6 h-6 mt-1 flex-shrink-0' %>
-        <p><strong>Clubs & Masterminds:</strong> Buddies from a meetup share thoughts, opinions, and personal goals with each other.</p>
-      </div>
-      <div class="flex items-start space-x-4">
-        <%= icon 'hand-metal', class: 'w-6 h-6 mt-1 flex-shrink-0' %>
-        <p><strong>Friends:</strong> Close friends stay in the loop by sharing personal updates, challenges, and goals.</p>
-      </div>
-      <div class="flex items-start space-x-4">
-        <%= icon 'hand-heart', class: 'w-6 h-6 mt-1 flex-shrink-0' %>
-        <p><strong>Communities:</strong> Communities of like-minded individuals share stories, memes, and life updates.</p>
-      </div>
-    </div>
-  <% end %>
-
-  <%= component 'section', id: 'faq', title: 'FAQ' do %>
-    <div class="space-y-6 text-center">
-      <div>
-        <h3 class="text-xl font-bold mb-2">What is MailPals and how does it work?</h3>
-        <p>MailPals is a fun way to have a group newsletter without the work. You pick the questions for your club to answer, then MailPals makes a fun and beautiful newsletter with everyone's answers. All you need to do is invite your people!</p>
-      </div>
-      <div>
-        <h3 class="text-xl font-bold mb-2">What are the questions and who chooses them?</h3>
-        <p>I wrote a set of questions to spark fun and thoughtful answers. The questions range from updates about your week to thoughts on identity, life stories, and personal philosophies. For each issue, I'll suggest a few questions. You can always swap questions or add your own.</p>
-      </div>
-      <div>
-        <h3 class="text-xl font-bold mb-2">How do I invite people to my newsletter?</h3>
-        <p>Once you've created your club, you can invite people by email. Just add their email addresses and I'll send each of them an invitation. They'll get an email with a link to join your club and start receiving your newsletters. You can also share your club's invite link.</p>
-      </div>
-      <div>
-        <h3 class="text-xl font-bold mb-2">How do I respond to someone's answer?</h3>
-        <p>MailPals is all about connecting with your people, so don't be shy about reaching out to them. The intention is to open up conversations and keep relationships strong. You are encouraged to reach out to your pals with the medium of your choice, be it email, phone, or in person to continue the conversation!</p>
-      </div>
-    </div>
-  <% end %>
-
-  <%= component 'section', id: 'open-source', title: 'Open Source' do %>
-    <div class="text-center">
-      <p class="mb-4">MailPals is open source and available on GitHub.</p>
-      <%= link_to "https://github.com/yosefserkez/mailpals", target: "_blank", class: "inline-flex items-center space-x-2 text-primary-600 hover:text-primary-700" do %>
-        <%= icon 'github', class: 'w-5 h-5' %>
-        <span>View on GitHub</span>
+  <section id="sections" class="my-12 border-b border-gray-200 pb-12">
+    <h1 class="mb-2 text-center">More than questions</h1>
+    <p class="mb-8 text-center subtitle">Add sections to give each issue some variety.</p>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <% Club.sections_options.except(:questions, *Club.admin_only_sections).each_value do |section| %>
+        <div class="rounded border border-gray-200 px-4 py-3">
+          <p class="font-semibold"><%= section[:title] %></p>
+          <p class="text-sm subtitle"><%= section[:description] %></p>
+        </div>
       <% end %>
     </div>
-  <% end %>
+  </section>
+
+  <section id="questions" class="my-12 border-b border-gray-200 pb-12">
+    <h1 class="mb-2 text-center">Better than "How's it going?"</h1>
+    <p class="mb-8 text-center subtitle">A few of the questions MailPals suggests. Some are light. Some go deep.</p>
+    <div class="space-y-3">
+      <% [
+        "If you had to get a tail, what tail would you want and what would you use it for?",
+        "Who in your life always makes you laugh?",
+        "What would you title your memoir?",
+        "Explain your job to a 3 year old.",
+        "If you could go back and relive one day in your life without changing anything about it, which day would you choose?"
+      ].each_with_index do |prompt, i| %>
+        <p class="rounded bg-amber-50 px-5 py-3 <%= i.odd? ? 'ml-8' : 'mr-8' %>"><%= prompt %></p>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="use-cases" class="my-12 border-b border-gray-200 pb-12">
+    <h1 class="mb-8 text-center">Who it's for</h1>
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <% [
+        [ 'baby', 'Families', 'Siblings and parents across the world stay close.' ],
+        [ 'hand-metal', 'Friends', 'Close friends share updates, challenges and goals.' ],
+        [ 'school', 'College friends', 'Old classmates keep up, share photos and give support.' ],
+        [ 'boxes', 'Teams', 'Busy teammates get to know each other beyond work.' ],
+        [ 'book-heart', 'Clubs & masterminds', 'Meetup buddies share opinions and personal goals.' ],
+        [ 'hand-heart', 'Communities', 'Like-minded people share stories, memes and life updates.' ]
+      ].each do |icon_name, title, text| %>
+        <div class="flex items-start gap-4">
+          <%= icon icon_name, class: 'w-6 h-6 mt-1 flex-shrink-0' %>
+          <p><strong><%= title %></strong><br><span class="subtitle"><%= text %></span></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="faq" class="my-12 border-b border-gray-200 pb-12">
+    <h1 class="mb-8 text-center">FAQ</h1>
+    <div class="divide-y divide-gray-200">
+      <% [
+        [ "What is MailPals and how does it work?",
+          "MailPals is a group newsletter without the work. You pick the questions for your club, everyone answers, and MailPals makes one beautiful email with all the answers. All you need to do is invite your people!" ],
+        [ "What are the questions and who chooses them?",
+          "MailPals comes with a set of questions to spark fun and thoughtful answers. They range from updates about your week to identity, life stories and personal philosophies. For each issue, MailPals suggests a few. You can always swap them or add your own." ],
+        [ "How do I invite people?",
+          "Once you've created your club, add their email addresses and each of them gets an invitation by email. You can also share your club's invite link." ],
+        [ "Does everyone need an account or an app?",
+          "No app. The questions and the newsletter come by email. Members follow the link in the email to write their answers on the web." ],
+        [ "How do I respond to someone's answer?",
+          "Leave a comment on the answer, or better, reach out to them by email, phone or in person. The point is to start conversations and keep relationships strong." ]
+      ].each do |question, answer| %>
+        <details class="group py-4">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-lg font-semibold">
+            <%= question %>
+            <span class="ml-4 text-gray-400 transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-2"><%= answer %></p>
+        </details>
+      <% end %>
+    </div>
+  </section>
+
+  <div class="frame p-6 text-center">
+    <h2 class="mb-2 text-2xl font-bold">Start your club in two minutes</h2>
+    <p class="mb-4">Pick a few questions, invite your people, and the first issue is on its way.</p>
+    <% if current_user %>
+      <%= link_to 'My Clubs', clubs_path, class: 'button success inline-block px-8 py-2 text-lg' %>
+    <% else %>
+      <%= link_to 'Start for Free', sign_up_path, class: 'button success inline-block px-8 py-2 text-lg' %>
+    <% end %>
+  </div>
 </div>
