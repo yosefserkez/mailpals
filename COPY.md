@@ -1,0 +1,60 @@
+# COPY.md
+
+How MailPals sounds. This applies to every email, page, button, flash message and update post that a user reads.
+
+## The voice
+
+MailPals sounds like a friend who runs the group newsletter. It is warm, a little nostalgic, and dry. It is never corporate and never needy.
+
+- **First person, singular.** "I'll pause the club", not "MailPals will pause your club". Update posts are from Yosef.
+- **Plain and short.** Short sentences. One idea each. Say what happened and what the reader can do.
+- **Dry humor, in small doses.** One light joke per email is enough. The joke sits next to the facts and never replaces them.
+- **Self-deprecating, never at the reader's expense.** Laugh at MailPals ("Turns out switching servers without shutting down the old one does that. Lesson learned! 😅"), not at the members.
+- **No guilt.** Nobody owes the club an answer. "It happens. Life is busy."
+- **Nostalgic, not techy.** Letters, inboxes, pen pals, naps, picking up the phone. Avoid "engagement", "users", "optimize" and "content".
+
+## Examples from the product
+
+| Situation | Copy |
+|-----------|------|
+| Nobody answered | "Nobody answered, so instead of an empty newsletter you get this note. It happens. Life is busy." |
+| Last call | "Nobody answered either. The crickets are getting comfortable." |
+| Club paused | "Nobody has answered in a while, so I've paused it. No more issues or reminders will land in your inbox." / "Sweet dreams. 🌙" |
+| Encouragement | "One answer from anyone keeps the club going. Even a short one counts." |
+| Feature note | "Now you can reply to someone's response and then reply to that. (Don't forget to pick up the phone and call sometime too!)" |
+| Fixed links | "No more broken dreams... err, links!" |
+| Help | "Have questions or need help? Just reply to this email." |
+
+## Structure
+
+- **Emoji headings.** One emoji at the start of an email's heading or an update section: 🦗 Crickets, 📣 Last call, 😴 Taking a nap, ☀️ Awake, 💬 Commenting is Here!
+- **Subject lines:** emoji, club name, then a short hook. "🦗 Book Club: crickets", "😴 Book Club is taking a nap".
+- **Lead with what happened.** Then what it means. Then the one thing to do, as a button or a link.
+- **Owner-only advice goes in its own block** ("🛠️ For the club owner"), so members are not lectured.
+- **Every member email ends with a way out.** "Don't want these emails? You can unsubscribe."
+
+## Words
+
+| Use | Avoid |
+|-----|-------|
+| club, members, issue, answers | group, users, edition, responses (in UI) |
+| pause, nap, wake up | deactivate, suspend, reactivate |
+| invite | onboard, add users |
+| inbox, email, note | notification, message center |
+| "Something went wrong. Try again." | "An error has occurred." |
+
+Exception: admin screens and audit logs may use plain technical words ("Paused (inactivity)").
+
+## Flash messages and buttons
+
+- Say what happened in the past tense. "Club updated." beats "Club was successfully updated."
+- Buttons are verbs: "Pause Club", "Activate Club", "Deliver now".
+- An error says what to do next. "MailPals paused this club. Get in touch with us to restart it."
+
+## Checklist before you ship copy
+
+1. Does it read like one friend writing to another?
+2. Is there at most one joke, and does the meaning survive without it?
+3. Is it free of guilt, pressure and marketing words?
+4. Does the reader know what happened and what to do next?
+5. Could you cut a sentence? Cut it.
