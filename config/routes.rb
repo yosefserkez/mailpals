@@ -55,7 +55,7 @@ Rails.application.routes.draw do
       get "reply", to: "answers#new", as: :new_reply
       get "reply/edit", to: "answers#edit", as: :edit_reply
     end
-    resources :questions
+    resources :questions, only: [ :index, :show ]
   end
 
   namespace :admin do

@@ -1,0 +1,32 @@
+<%= form_with model: [ :admin, question ], class: "bg-white border border-gray-200 rounded p-4 space-y-4 max-w-2xl" do |f| %>
+  <% if question.errors.any? %>
+    <div class="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+      <ul class="list-disc pl-5">
+        <% question.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <div>
+    <%= f.label :prompt, class: "block text-sm font-medium mb-1" %>
+    <%= f.text_area :prompt, rows: 3, class: "input w-full" %>
+  </div>
+  <div>
+    <%= f.label :category, class: "block text-sm font-medium mb-1" %>
+    <%= f.text_field :category, class: "input w-full", list: "question-categories" %>
+    <datalist id="question-categories">
+      <% Question.where.not(category: [ nil, "" ]).distinct.order(:category).pluck(:category).each do |category| %>
+        <option value="<%= category %>"></option>
+      <% end %>
+    </datalist>
+  </div>
+  <div>
+    <%= f.label :asked_by, class: "block text-sm font-medium mb-1" %>
+    <%= f.text_field :asked_by, class: "input w-full" %>
+  </div>
+  <div class="flex gap-2">
+    <%= f.submit class: "button" %>
+    <%= link_to "Cancel", admin_questions_path, class: "button outline" %>
+  </div>
+<% end %>
