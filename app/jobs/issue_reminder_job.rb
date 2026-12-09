@@ -5,6 +5,6 @@ class IssueReminderJob < ApplicationJob
     issue = Issue.find_by(id: issue_id)
     return unless issue&.club&.active?
 
-    issue.send_reminder_emails
+    issue.send_reminder_emails(interval)
   end
 end

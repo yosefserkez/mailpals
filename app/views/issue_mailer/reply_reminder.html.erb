@@ -6,10 +6,22 @@
 
     <p class="mt-5">Hello <%= @member.display_name %>,</p>
 
-    <p class="mt-5">The new issue of <%= @club.title %> is open for answers.</p>
+    <% if @final %>
+      <p class="mt-5">This is the last reminder for this issue of <%= @club.title %>. It goes out tomorrow. Here are the questions:</p>
+    <% else %>
+      <p class="mt-5">The new issue of <%= @club.title %> is open. Here are the questions:</p>
+    <% end %>
+
+    <div class="mt-5">
+      <%= render "issue_mailer/questions", sections: @sections %>
+    </div>
+
+    <% if @answered_names.any? %>
+      <p class="mt-5" data-answered><%= @answered_names.to_sentence %> already answered. Your answer goes in the same email.</p>
+    <% end %>
 
     <div class="mt-5 text-center">
-      <%= link_to "Answer now", club_issue_new_reply_url(@club, @issue), class: "underline" %>
+      <%= link_to "Answer now", @answer_url, class: "underline" %>
     </div>
 
     <p class="mt-5">Answer by <strong><%= (@issue.deliver_at - 1.minute).in_time_zone(@member.user.timezone).strftime("%A, %B %d at %I:%M %p %Z") %></strong>. Even a short answer counts.</p>

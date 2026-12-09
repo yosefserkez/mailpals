@@ -16,6 +16,8 @@ class Issue < ApplicationRecord
   after_create :schedule_reminders, :schedule_delivery
   after_update :reschedule_reminders, :reschedule_delivery, if: :saved_change_to_deliver_at?
 
+  REMINDER_INTERVALS = [ 1.month, 1.week, 3.days, 1.day ].freeze
+
   scope :in_progress, -> { where("open_at < ? AND deliver_at > ? AND sent_at IS NULL", Time.current, Time.current) }
   scope :upcoming, -> { where("deliver_at > ?", Time.current) }
   scope :sent, -> { where("sent_at IS NOT NULL").order(sent_at: :desc) }
@@ -170,14 +172,27 @@ class Issue < ApplicationRecord
     end
   end
 
-  def send_reminder_emails
+  # The 1-day reminder fits whenever an earlier one does, so it is always the last one sent.
+  def send_reminder_emails(interval = nil)
     return unless in_progress? && club.active?
 
+    final = interval.present? && interval <= 1.day
     club.members.active.each do |member|
       unless answered_by?(member)
-        IssueMailer.reply_reminder(member, self).deliver_later
+        IssueMailer.reply_reminder(member, self, final: final).deliver_later
       end
     end
+  end
+
+  # Members with a real answer (words or a picture). The form saves blank rows too.
+  def answered_member_ids
+    enabled_answers.with_attached_images.reject(&:unanswered?).map(&:member_id).uniq
+  end
+
+  # When the first reminder goes out under the scheduling rule, or nil when none fits.
+  def first_reminder_at
+    interval = REMINDER_INTERVALS.find { |i| reminder_fits?(i) }
+    interval && deliver_at - interval
   end
 
   def undeliver
@@ -205,18 +220,16 @@ class Issue < ApplicationRecord
     self.open_at = open_at.change(sec: 0)
   end
 
+  # A reminder goes out at each interval before delivery that is still in the future and
+  # at least a day after the issue opens.
   def schedule_reminders
-    intervals = [ 1.month, 1.week, 3.days, 1.day ]
-    intervals.each do |interval|
-      # This condition checks if it's appropriate to schedule a reminder:
-      # 1. The reminder time (deliver_at - interval) should not be before the issue opens (>= open_at)
-      # 2. The reminder time should be in the future (> Time.current)
-      # 3. The reminder should be at least 1 day after the issue opens
-      # If both conditions are met, we schedule a reminder for this interval
-      if deliver_at - interval >= open_at && deliver_at - interval > Time.current && deliver_at - interval >= open_at + 1.day
-        schedule_reminder(interval)
-      end
+    REMINDER_INTERVALS.each do |interval|
+      schedule_reminder(interval) if reminder_fits?(interval) && deliver_at - interval > Time.current
     end
+  end
+
+  def reminder_fits?(interval)
+    deliver_at - interval >= open_at + 1.day
   end
 
   def schedule_delivery

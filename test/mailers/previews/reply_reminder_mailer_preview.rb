@@ -1,16 +1,18 @@
-# Preview all emails at http://localhost:3000/rails/mailers/issue_mailer
+# Preview all emails at http://localhost:3000/rails/mailers/reply_reminder_mailer
 class ReplyReminderMailerPreview < ActionMailer::Preview
-    def reply_reminder
-        create_fixtures
-        IssueMailer.reply_reminder(@member, @issue)
-    end
+  def reply_reminder
+    issue = sample_issue
+    IssueMailer.reply_reminder(issue.club.members.active.last, issue)
+  end
 
-    private
+  def reply_reminder_final
+    issue = sample_issue
+    IssueMailer.reply_reminder(issue.club.members.active.last, issue, final: true)
+  end
 
-    def create_fixtures
-        @issue = Issue.find(1856)
-        @club = @issue.club
-        @member = @club.members.first
-        @user = @member.user
-    end
+  private
+
+  def sample_issue
+    Issue.in_progress.joins(:club).merge(Club.active).first || Issue.unsent.last
+  end
 end

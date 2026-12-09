@@ -1,0 +1,10 @@
+<%# locals: (sections:) %>
+<% sections.each do |section| %>
+  <% if section[:key] == "questions" %>
+    <% section[:questions].each do |qa| %>
+      <p style="margin: 10px 0; padding-left: 10px; border-left: 2px solid #d1d5db; color: #333333;"><%= qa[:question].prompt %></p>
+    <% end %>
+  <% else %>
+    <p style="margin: 10px 0; color: #333333;"><strong><%= t("clubs.sections.#{section[:key]}.title") %></strong> <span style="color: #666666;"><%= t("clubs.sections.#{section[:key]}.description") %></span></p>
+  <% end %>
+<% end %>
