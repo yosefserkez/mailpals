@@ -51,5 +51,17 @@ jobs:
             printf 'RESEND_API_KEY=%s\n'          "$RESEND_API_KEY"
           } > .env
 
+      # A Kamal upgrade can require a newer kamal-proxy than the server runs, and
+      # `kamal deploy` then refuses to start. Reboot the proxy only in that case:
+      # a reboot drops traffic for a few seconds.
+      - name: Upgrade kamal-proxy when Kamal needs a newer one
+        run: |
+          current=$(ssh root@5.78.82.33 "docker inspect kamal-proxy --format '{{.Config.Image}}'" 2>/dev/null | awk -F: '{print $NF}')
+          echo "kamal-proxy on server: ${current:-not running}"
+          if [ -n "$current" ] && bundle exec ruby -e 'require "kamal"; exit(Kamal::Utils.older_version?(ARGV[0], Kamal::Configuration::Proxy::Run::MINIMUM_VERSION) ? 0 : 1)' "$current"; then
+            echo "Too old for this Kamal. Rebooting kamal-proxy."
+            bundle exec kamal proxy reboot -y
+          fi
+
       - name: Deploy with Kamal
         run: bundle exec kamal deploy
