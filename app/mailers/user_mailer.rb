@@ -25,10 +25,4 @@ class UserMailer < ApplicationMailer
     log_recipient @user
     mail(to: @user.email, subject: "Welcome to #{@club.title}!")
   end
-
-  def platform_updates(user, update_content)
-    @user = user
-    @update_content = update_content
-    mail(to: @user.email, subject: "New Features Available!")
-  end
 end
