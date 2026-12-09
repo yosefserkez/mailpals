@@ -2,6 +2,8 @@ class IssuesController < ApplicationController
   layout :resolve_layout
   before_action :set_issue, only: %i[ show edit update destroy deliver ]
 
+  throttle only: :deliver, to: 5, within: 1.hour, per: :user
+
   # GET /issues or /issues.json
   def index
     @club = Club.find(params[:club_id])

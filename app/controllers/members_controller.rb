@@ -4,6 +4,10 @@ class MembersController < ApplicationController
   before_action :set_club, except: %i[accept deny unsubscribe process_unsubscribe]
   include MembersHelper
 
+  throttle only: :create, to: 20, within: 10.minutes, per: :user
+  throttle only: :create, to: 60, within: 1.hour, per: :ip
+  throttle only: :resend_invitation, to: 10, within: 10.minutes, per: :user
+
   # GET /members or /members.json
   def index
     authorize! @club, to: :show?

@@ -5,6 +5,9 @@ class ClubsController < ApplicationController
 
   before_action :set_club, only: %i[ show edit update destroy ]
 
+  throttle only: :create, to: 5, within: 1.hour, per: :user
+  throttle only: :create, to: 10, within: 1.hour, per: :ip
+
   # GET /clubs or /clubs.json
   def index
     clubs = authorized_scope(Club.all)

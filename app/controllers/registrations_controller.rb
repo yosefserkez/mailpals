@@ -2,6 +2,8 @@ class RegistrationsController < ApplicationController
   skip_before_action :authenticate
   before_action :set_session, only: :new
 
+  throttle only: :create, to: 5, within: 1.hour, per: :ip
+
   def new
     redirect_to clubs_path if Current.user
     @user = User.new

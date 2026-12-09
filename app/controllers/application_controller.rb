@@ -7,6 +7,15 @@ class ApplicationController < ActionController::Base
 
   attr_reader :current_user, :current_session
 
+  # Wraps Rails' rate_limit: responds 429, and keeps a separate counter per action
+  # (rate_limit shares one counter per controller unless each limit has a name).
+  # per: :ip counts by remote IP. per: :user counts by signed-in user, else by IP.
+  def self.throttle(only:, to:, within:, per: :ip)
+    by = per == :user ? -> { Current.user&.id&.to_s || request.remote_ip } : -> { request.remote_ip }
+    rate_limit to: to, within: within, only: only, by: by, name: "#{Array(only).join('-')}-#{per}",
+               store: Rails.cache, with: -> { render_too_many_requests }
+  end
+
   def current_user
     Current.user
   end
@@ -26,6 +35,10 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  def render_too_many_requests
+    render plain: "Too many requests. Wait a few minutes and try again.", status: :too_many_requests
+  end
 
   def authenticate
     if set_session

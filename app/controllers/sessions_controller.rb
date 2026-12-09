@@ -2,6 +2,8 @@ class SessionsController < ApplicationController
   skip_before_action :authenticate, only: %i[ new create ]
   before_action :set_session, only: :new
 
+  throttle only: :create, to: 10, within: 3.minutes, per: :ip
+
   def index
     @sessions = Current.user.sessions.order(created_at: :desc)
   end

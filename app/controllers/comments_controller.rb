@@ -1,4 +1,6 @@
 class CommentsController < ApplicationController
+  throttle only: :create, to: 30, within: 10.minutes, per: :user
+
   def create
     @answer = Answer.find(params[:answer_id])
     @comment = @answer.comments.build(comment_params)

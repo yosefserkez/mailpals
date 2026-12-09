@@ -24,6 +24,9 @@ module ActiveSupport
     include ActiveJob::TestHelper
     include ActionMailer::TestHelper
     include FactoryHelpers
+
+    # The cache backs rate_limit counters and abuse alert flags. Start each test clean.
+    setup { Rails.cache.clear }
   end
 end
 

@@ -3,6 +3,8 @@ class Identity::PasswordResetsController < ApplicationController
 
   before_action :set_user, only: %i[ edit update ]
 
+  throttle only: :create, to: 5, within: 1.hour, per: :ip
+
   def new
   end
 

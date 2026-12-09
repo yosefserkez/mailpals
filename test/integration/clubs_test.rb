@@ -147,4 +147,11 @@ class ClubsTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to clubs_url
   end
+
+  test "club create is rate limited" do
+    sign_in_as @alice
+    5.times { post clubs_path, params: { club: { title: "Club", timezone: "UTC" } } }
+    post clubs_path, params: { club: { title: "One too many", timezone: "UTC" } }
+    assert_response :too_many_requests
+  end
 end
