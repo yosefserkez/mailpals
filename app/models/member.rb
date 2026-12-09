@@ -7,6 +7,12 @@ class Member < ApplicationRecord
     user_email
   end
 
+  # No timer: a quarterly club can stay asleep for months. Any change to the club's pause
+  # (a wake-up, a new pause, an admin suspension) changes these values and voids old links.
+  generates_token_for :club_wake do
+    [ club.paused_at&.to_i, club.paused_reason ]
+  end
+
   has_many :answers, dependent: :destroy
   has_many :comments, dependent: :destroy
   has_many :hidden_member_relations, class_name: "HiddenMember", foreign_key: "hider_id", dependent: :destroy

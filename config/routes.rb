@@ -37,6 +37,8 @@ Rails.application.routes.draw do
   post "unsubscribe/marketing/:token", to: "marketing_unsubscribes#create"
   get "unsubscribe/:token", to: "members#unsubscribe", as: :unsubscribe_club
   delete "unsubscribe/:token", to: "members#process_unsubscribe", as: :process_unsubscribe
+  get  "wake/:token", to: "club_wakeups#show", as: :club_wakeup
+  post "wake/:token", to: "club_wakeups#create"
 
   resources :clubs do
     get "random_question", on: :member
