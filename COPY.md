@@ -6,7 +6,7 @@ How MailPals sounds. This applies to every email, page, button, flash message an
 
 MailPals sounds like a friend who runs the group newsletter. It is warm, a little nostalgic, and dry. It is never corporate and never needy.
 
-- **First person, singular.** "I'll pause the club", not "MailPals will pause your club". Update posts are from Yosef.
+- **First person only in personal marketing emails.** Broadcasts and update posts come from Yosef and say "I". Elsewhere, write about MailPals in the third person ("MailPals suggests a few questions") or speak to the reader directly.
 - **Plain and short.** Short sentences. One idea each. Say what happened and what the reader can do.
 - **Dry humor, in small doses.** One light joke per email is enough. The joke sits next to the facts and never replaces them.
 - **Self-deprecating, never at the reader's expense.** Laugh at MailPals ("Turns out switching servers without shutting down the old one does that. Lesson learned! 😅"), not at the members.
