@@ -40,6 +40,14 @@ class ApplicationController < ActionController::Base
     render plain: "Too many requests. Wait a few minutes and try again.", status: :too_many_requests
   end
 
+  # Club creation, inviting and joining need a verified email.
+  def require_verified_email
+    return if Current.user&.verified?
+
+    redirect_to edit_identity_email_path,
+                alert: "Verify your email address to continue. Use the link we emailed you, or send a new one below."
+  end
+
   def authenticate
     if set_session
       Current.session

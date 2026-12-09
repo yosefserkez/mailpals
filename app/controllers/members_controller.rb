@@ -2,6 +2,7 @@ class MembersController < ApplicationController
   layout "club"
   skip_before_action :authenticate, only: %i[unsubscribe process_unsubscribe]
   before_action :set_club, except: %i[accept deny unsubscribe process_unsubscribe]
+  before_action :require_verified_email, only: %i[new create resend_invitation accept]
   include MembersHelper
 
   throttle only: :create, to: 20, within: 10.minutes, per: :user

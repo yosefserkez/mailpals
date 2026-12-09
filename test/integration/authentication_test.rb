@@ -27,19 +27,22 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   test "sign up creates a user and session" do
     assert_difference [ "User.count", "Session.count" ], 1 do
-      post sign_up_path, params: {
-        name: "Dana New", email: "Dana@Example.com", password: "secret123",
-        password_confirmation: "secret123", timezone: "UTC"
-      }
+      assert_enqueued_emails 1 do
+        post sign_up_path, params: {
+          name: "Dana New", email: "Dana@Example.com", password: "secret123",
+          password_confirmation: "secret123", timezone: "UTC"
+        }
+      end
     end
-    assert_redirected_to new_club_path
+    assert_redirected_to edit_identity_email_path
     user = User.find_by!(email: "dana@example.com")
-    assert user.verified?
+    assert_not user.verified?
     assert_equal "dana", user.username
 
     follow_redirect!
     assert_response :success
-    assert_select "form[action=?]", clubs_path
+    assert_select "h1", "Verify your email"
+    assert_select "form[action=?]", identity_email_verification_path
   end
 
   test "sign up with mismatched password re-renders" do

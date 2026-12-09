@@ -4,6 +4,7 @@ class ClubsController < ApplicationController
   # verify_authorized except: :random_question
 
   before_action :set_club, only: %i[ show edit update destroy ]
+  before_action :require_verified_email, only: %i[ new create join_by_code ]
 
   throttle only: :create, to: 5, within: 1.hour, per: :user
   throttle only: :create, to: 10, within: 1.hour, per: :ip

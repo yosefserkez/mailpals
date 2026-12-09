@@ -158,4 +158,23 @@ class MembersTest < ActionDispatch::IntegrationTest
     post club_members_path(@club), params: { member: { display_name: "Odd", user_email: "odd@example.com", role: "superuser" } }
     assert_equal "member", @club.members.joins(:user).find_by!(users: { email: "odd@example.com" }).role
   end
+
+  test "unverified owner can't invite" do
+    @alice.update_column(:verified, false)
+    sign_in_as @alice
+    assert_no_difference "Member.count" do
+      post club_members_path(@club), params: { member: { display_name: "Eve", user_email: "eve@example.com", role: "member" } }
+    end
+    assert_redirected_to edit_identity_email_path
+  end
+
+  test "unverified invitee must verify before accepting" do
+    carol = users(:carol)
+    carol.update_column(:verified, false)
+    member = add_member(@club, carol, active: false)
+    sign_in_as carol
+    post accept_invitation_path(@club)
+    assert_redirected_to edit_identity_email_path
+    assert_not member.reload.active?
+  end
 end
