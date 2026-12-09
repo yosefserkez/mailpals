@@ -13,11 +13,11 @@ class IssueMailerPreview < ActionMailer::Preview
   private
 
   def preview_for
-    issue = Issue.where.not(sent_at: nil).order(sent_at: :desc).find do |sent|
+    issue = Issue.sent.find do |sent|
       next_issue = sent.club.issues.unsent.order(:deliver_at).first
       next_issue && yield(next_issue)
     end
-    issue ||= Issue.where.not(sent_at: nil).last || Issue.last # seeds may lack the wanted case
+    issue ||= Issue.where.not(sent_at: nil).last || Issue.last
     IssueMailer.deliver_issue(issue.club.members.active.first, issue)
   end
 end

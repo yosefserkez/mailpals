@@ -3,7 +3,7 @@
   <h2 class="text-xl font-semibold mb-1">Answering</h2>
   <% baseline = engagement.baseline %>
   <p class="text-sm text-gray-500 mb-4">
-    Baseline (<%= Admin::Engagement::BASELINE_DAYS %> days to <%= baseline[:until].strftime("%b %-d, %Y") %>, <%= baseline[:issues] %> issues with answers):
+    Baseline (<%= Admin::Engagement::BASELINE_DAYS %> days to <%= baseline[:until].strftime("%b %-d, %Y") %>, <%= pluralize(baseline[:issues], "issue") %> with answers):
     <strong><%= baseline[:answer_rate] %>%</strong> of members answer,
     <strong><%= baseline[:thin_share] %>%</strong> of issues have only 1–2 answerers.
     <%= engagement.launched_at ? "Answer links launched #{engagement.launched_at.to_date.strftime('%b %-d')}." : "Answer links haven't been opened yet." %>

@@ -6,7 +6,6 @@
 class Admin::Engagement
   BASELINE_DAYS = 180
   THIN_CLUB_ISSUES = 6
-  EVENT_NAMES = AnalyticsEvent::NAMES
 
   attr_reader :window
 
@@ -15,26 +14,23 @@ class Admin::Engagement
     @now = now
   end
 
-  # Weekly share of members who answered, across sent issues with at least one answer.
   def answer_rate_weekly
-    weekly(window_stats) { |stats| rate(stats.select { |s| s[:answerers].positive? }) }
+    weekly { |stats| rate(stats.select { |s| s[:answerers].positive? }) }
   end
 
-  # Weekly count of sent issues nobody answered.
   def empty_issues_weekly
-    weekly(window_stats) { |stats| stats.count { |s| s[:answerers].zero? } }
+    weekly { |stats| stats.count { |s| s[:answerers].zero? } }
   end
 
-  # Weekly share of answered issues that had only one or two answerers.
   def thin_share_weekly
-    weekly(window_stats) { |stats| thin_share(stats) }
+    weekly { |stats| thin_share(stats) }
   end
 
   # Each member's first real answer to each issue sent in the window, against that issue's
   # own reminder schedule.
   def answer_timing
     counts = { before_reminder: 0, after_reminder: 0, last_24_hours: 0, after_delivery: 0 }
-    issues = sent_issues(window_range).index_by(&:id)
+    issues = window_issues.index_by(&:id)
     first_answers(issues.keys).each do |(issue_id, _member_id), answered_at|
       counts[timing_bucket(issues[issue_id], answered_at)] += 1
     end
@@ -43,23 +39,27 @@ class Admin::Engagement
 
   # { event name => [[week start, count], ...] } for the window.
   def link_events_weekly
-    events = AnalyticsEvent.where(created_at: window_range).pluck(:name, :created_at)
-    EVENT_NAMES.index_with do |name|
-      times = events.select { |n, _| n == name }.map(&:last)
-      weeks.map { |week| [ week, times.count { |t| t.to_date.beginning_of_week == week } ] }
+    counts = AnalyticsEvent.where(created_at: window_range).pluck(:name, :created_at)
+                           .map { |name, at| [ name, at.to_date.beginning_of_week ] }.tally
+    AnalyticsEvent::NAMES.index_with do |name|
+      weeks.map { |week| [ week, counts.fetch([ name, week ], 0) ] }
     end
   end
 
   # Active clubs whose last few sent issues averaged one or two answerers.
   def thin_clubs
-    Club.active.filter_map do |club|
-      issues = club.issues.where.not(sent_at: nil).order(sent_at: :desc).limit(THIN_CLUB_ISSUES).to_a
-      next if issues.empty?
+    clubs = Club.active.to_a
+    recent = Issue.sent.where(club_id: clubs.map(&:id)).group_by(&:club_id)
+                  .transform_values { |issues| issues.first(THIN_CLUB_ISSUES) }
+    stats = issue_stats(recent.values.flatten).group_by { |s| s[:club_id] }
+    members = Member.active.where(club_id: recent.keys).group(:club_id).count
 
-      average = issue_stats(issues).sum { |s| s[:answerers] }.fdiv(issues.size)
+    clubs.filter_map do |club|
+      club_stats = stats[club.id] or next
+      average = club_stats.sum { |s| s[:answerers] }.fdiv(club_stats.size)
       next unless average.between?(1, 2)
 
-      { club: club, members: club.members.active.count, average: average.round(1), issues: issues.size }
+      { club: club, members: members.fetch(club.id, 0), average: average.round(1), issues: club_stats.size }
     end
   end
 
@@ -73,7 +73,9 @@ class Admin::Engagement
   end
 
   def launched_at
-    AnalyticsEvent.where(name: %w[answer_link_opened answer_link_saved]).minimum(:created_at)
+    return @launched_at if defined?(@launched_at)
+
+    @launched_at = AnalyticsEvent.where(name: %w[answer_link_opened answer_link_saved]).minimum(:created_at)
   end
 
   private
@@ -86,13 +88,17 @@ class Admin::Engagement
     (window_range.begin.to_date..@now.to_date).map(&:beginning_of_week).uniq
   end
 
-  def weekly(stats)
-    by_week = stats.group_by { |s| s[:sent_at].to_date.beginning_of_week }
+  def weekly
+    by_week = window_stats.group_by { |s| s[:sent_at].to_date.beginning_of_week }
     weeks.map { |week| [ week, yield(by_week.fetch(week, [])) ] }
   end
 
+  def window_issues
+    @window_issues ||= sent_issues(window_range)
+  end
+
   def window_stats
-    @window_stats ||= issue_stats(sent_issues(window_range))
+    @window_stats ||= issue_stats(window_issues)
   end
 
   def sent_issues(range)
@@ -106,7 +112,7 @@ class Admin::Engagement
     joined = Member.active.where(club_id: issues.map(&:club_id).uniq).pluck(:club_id, :activated_at).group_by(&:first)
     issues.map do |issue|
       members = joined.fetch(issue.club_id, []).count { |_, activated_at| activated_at <= issue.sent_at }
-      { issue: issue, sent_at: issue.sent_at, members: members, answerers: answerers.fetch(issue.id, 0) }
+      { club_id: issue.club_id, sent_at: issue.sent_at, members: members, answerers: answerers.fetch(issue.id, 0) }
     end
   end
 

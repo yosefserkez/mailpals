@@ -40,7 +40,7 @@ class IssueMailer < ApplicationMailer
 
     @next_sections = @next_issue.sections_questions_answers(@member)
     @next_opens_on = @next_issue.open_at.in_time_zone(@member.user.timezone).strftime("%A, %B %-d")
-    return if @next_issue.open_at > Time.current
+    return if @next_issue.upcoming?
 
     @next_answer_url = answer_link_url(token: AnswerLink.token_for(@member, @next_issue))
   end

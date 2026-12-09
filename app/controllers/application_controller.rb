@@ -58,7 +58,6 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  # Counts answer links from emails that hit the sign-in page, to see if sign-in stops members.
   def record_answer_sign_in_wall
     return unless controller_name == "answers" && action_name.in?(%w[new edit])
 
