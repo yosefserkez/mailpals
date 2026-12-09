@@ -6,7 +6,7 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", /Private group newsletters/
     assert_select "a[href=?]", sign_up_path, text: "Start for Free"
-    assert_select "a[href=?]", sign_in_path, text: "Login"
+    assert_select "a[href=?]", sign_in_path, text: "Sign in"
     assert_select "link[rel=stylesheet][href*=tailwind]"
   end
 

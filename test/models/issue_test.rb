@@ -27,7 +27,7 @@ class IssueTest < ActiveSupport::TestCase
   test "sent issue can't be edited" do
     @issue.deliver(false, false)
     assert_not @issue.update(title: "Changed")
-    assert_includes @issue.errors[:base], "Cannot update issue after it has been sent, except to undeliver"
+    assert_includes @issue.errors[:base], "This issue already went out, so you can't change it."
     assert @issue.reload.undeliver
   end
 

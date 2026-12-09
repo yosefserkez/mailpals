@@ -13,7 +13,7 @@ class AnswersController < ApplicationController
   end
 
   def edit
-    flash.now[:alert] = "This issue email has already been sent. Any updates will only be reflected on the Mailpals website." if @issue.sent?
+    flash.now[:alert] = "This issue already went out. Changes you make now show up only on the MailPals website." if @issue.sent?
     @sqa = @issue.sections_questions_answers(@member)
   end
 
@@ -34,7 +34,7 @@ class AnswersController < ApplicationController
         end
         purge_own_photos(photo_ids_to_delete) if photo_ids_to_delete.any?
       end
-      redirect_to club_issues_url(@club), notice: "Answers were successfully created.", flash: { confetti: true }
+      redirect_to club_issues_url(@club), notice: "Answers saved.", flash: { confetti: true }
     rescue ActiveRecord::RecordInvalid => exception
       flash.now[:alert] = exception.record.errors.full_messages.join("<br/>")
       @sqa = @issue.sections_questions_answers(@member)
@@ -44,7 +44,7 @@ class AnswersController < ApplicationController
 
   def destroy
     @issue.answers.where(member: @member).destroy_all
-    redirect_to answers_url, notice: "Answer was successfully destroyed."
+    redirect_to answers_url, notice: "Answer deleted."
   end
 
   private

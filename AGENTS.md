@@ -1,0 +1,73 @@
+# AGENTS.md
+
+MailPals sends private group newsletters. A club picks questions, members answer, and everyone gets one email with all the answers. Live at [mailpals.net](https://mailpals.net).
+
+## Product rules
+
+- Keep it simple, low tech and nostalgic. Email is the product. Do not add a feature that needs an app, a feed or a dashboard for members.
+- Say no to feature sprawl. Before you add a setting, ask if a good default removes the need.
+- All copy that users see follows [COPY.md](COPY.md).
+
+## Stack
+
+Rails 8.1, Ruby 4.0.10 (`.ruby-version`), SQLite, Solid Queue, Hotwire (Turbo, Stimulus, importmap), Tailwind v3, Resend for mail, Kamal 2 on one Hetzner server.
+
+Stay on Tailwind v3. v4 output breaks the premailer email inlining.
+
+## Commands
+
+| Task | Command |
+|------|---------|
+| Set up | `bin/setup` |
+| Dev server | `bin/dev` |
+| Unit and integration tests | `bin/rails test` |
+| Everything CI runs | `bin/rails db:test:prepare test test:system` |
+| Lint | `bin/rubocop` (rubocop-rails-omakase) |
+| Security | `bin/brakeman --no-pager`, `bin/bundler-audit`, `bin/importmap audit` |
+| Local CI | `bin/ci` |
+
+If your shell's Ruby is not 4.0.10, Bundler fails with `GemNotFound`. Prefix commands with `mise exec ruby@4.0.10 --`.
+
+## Deploy
+
+A push to `main` deploys to production (`.github/workflows/deploy.yml`). The container runs `bin/rails db:prepare` on boot, so migrations run on deploy. Merge only what is ready to ship.
+
+## Domain
+
+- `Club` has members, issues and a schedule (`delivery_frequency`, `delivery_day`, `delivery_time`, `timezone`).
+- `Member` joins a user to a club. Roles: `member`, `admin`, `owner`. `can_manage?` is true for admin and owner.
+- `Issue` is one newsletter. It has `deliver_at` and, once delivered, `sent_at`. `IssueQuestion` links its questions, and `Answer` holds each member's reply.
+- `IssueDeliveryJob` calls `Issue#deliver` at `deliver_at`. `IssueReminderJob` nudges members who have not answered.
+- Pausing a club (`active: false`) deletes its unsent issues. Activating it generates new ones.
+
+### Inactive club wind-down
+
+An issue with no real answers does not go out as a newsletter. The club counts empty issues in a row (`empty_issue_count`, `first_empty_issue_at`). Members get a "crickets" email on the first one and a "last call" email before the pause. After 3 empty issues and at least 14 days (club-local dates), the club pauses and members get a "taking a nap" email. Any active member can wake the club from that email (`/wake/:token`). The plan is in `docs/plans/2026-12-09-1307-feat-inactive-club-wind-down-plan.md`.
+
+Every pause records `paused_reason`: `owner`, `admin` or `inactivity`. Read it through `Club#pause_reason`, which treats a legacy nil as `owner`.
+
+- Only an admin can lift an admin suspension. Owners can't from settings, and members can't from a wake link.
+- Any admin save that leaves a club inactive is an admin suspension (`Club#suspend_by_admin`). It voids old wake links.
+- A newsletter goes out before its issue is marked sent, so a failed job can run again. An empty issue is marked sent first, because the pause deletes unsent issues and the notice links to the next one.
+
+## Code conventions
+
+- Authorization uses `action_policy` (`app/policies`). Check every new controller action against a policy.
+- Mailers have HTML views. Premailer inlines the CSS and builds the text part. Every email to a member carries an unsubscribe link.
+- Put mail previews in `test/mailers/previews`.
+- Use `generates_token_for` for links that act without login. Bind the token to the state it acts on, so a state change voids it.
+- A GET request never changes state. Mail scanners open links.
+
+## Tests
+
+- Minitest, run in parallel. Fixtures load for every test.
+- Build records with `test/support/factory_helpers.rb`: `create_club`, `add_member`, `current_issue_for`, `create_answer`, `question_for`.
+- Minitest 6 has no `minitest/mock`. Use `stub_method` from `test/support/stub_helpers.rb`.
+- The test DB loads the Solid Queue tables (`SolidQueueSchema.load!`), because issue callbacks query `SolidQueue::Job`.
+- Write the failing test first for behavior changes.
+
+## Gotchas
+
+- `bin/rails db:migrate` also rewrites `db/cable_schema.rb`, `db/cache_schema.rb` and `db/queue_schema.rb`. Restore them with `git checkout` unless you changed those databases.
+- Stage files by name. Never use `git add -A`.
+- Product changes start with a plan in `docs/plans/`.

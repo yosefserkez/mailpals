@@ -8,7 +8,7 @@ class IssueMailer < ApplicationMailer
     return unless deliverable?
 
     log_recipient @member.user
-    mail to: @member.email, subject: "#{@club.title}: #{@issue.title} is open for replies"
+    mail to: @member.email, subject: "✏️ #{@club.title}: #{@issue.title} is open for answers"
   end
 
   def deliver_issue(member, issue)

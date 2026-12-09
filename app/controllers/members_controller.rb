@@ -68,13 +68,13 @@ class MembersController < ApplicationController
     authorize! @member, to: :update?
 
     if member_params[:role].present? && Member.roles[member_params[:role]] > Member.roles[@member.role]
-      flash.now[:alert] = "You cannot make #{@member.display_name} an owner."
+      flash.now[:alert] = "You can't make #{@member.display_name} an owner."
       params[:member].delete(:role)
     end
 
     if @member.update(member_params)
       respond_to do |format|
-        flash.now[:notice] = "#{@member.display_name } successfully updated."
+        flash.now[:notice] = "#{@member.display_name} updated."
         format.turbo_stream do
           render turbo_stream: [
             turbo_stream.update("flash", partial: "shared/toast"),
@@ -95,20 +95,20 @@ class MembersController < ApplicationController
   def accept
     @member = Member.find_by!(club_id: params[:club_id], user: current_user)
     @member.accept_invitation unless @member.active?
-    redirect_to clubs_path, notice: "Invitation accepted"
+    redirect_to clubs_path, notice: "Invitation accepted."
   end
 
   def deny
     @member = Member.find_by(club_id: params[:club_id], user: current_user)
     @member.destroy
-    redirect_to clubs_path, notice: "Invitation denied"
+    redirect_to clubs_path, notice: "Invitation declined."
   end
 
   def unsubscribe
     @member = Member.find_by_token_for!(:club_unsubscribe, params[:token])
     @club = @member.club
     unless @member
-      redirect_to root_path, alert: "Invalid or expired unsubscribe link."
+      redirect_to root_path, alert: "That unsubscribe link doesn't work anymore. Use the link in a newer club email."
     end
     render layout: "application"
   end
@@ -116,7 +116,7 @@ class MembersController < ApplicationController
   def process_unsubscribe
     @member = Member.find_by_token_for!(:club_unsubscribe, params[:token])
     @member.destroy
-    redirect_to root_path, notice: "You have been unsubscribed from the club."
+    redirect_to root_path, notice: "You left the club. No more emails from it will land in your inbox."
   end
 
   def destroy
@@ -126,20 +126,20 @@ class MembersController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.remove(@member) }
-      format.html { redirect_to club_members_path(@club), notice: "Member was successfully made an admin." }
+      format.html { redirect_to club_members_path(@club), notice: "Member removed." }
     end
   end
 
   def change_role
     unless current_user.owner_of?(@club)
-      redirect_to club_members_path(@club), alert: "You are not authorized to change roles."
+      redirect_to club_members_path(@club), alert: "Only the club owner can change roles."
       return
     end
     @member = @club.members.find(params[:id])
     @member.update(role: params[:role])
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.replace(@member, partial: "members/member", locals: { member: @member }) }
-      format.html { redirect_to club_members_path(@club), notice: "Member was successfully made an owner." }
+      format.html { redirect_to club_members_path(@club), notice: "Role changed." }
     end
   end
 
@@ -153,7 +153,7 @@ class MembersController < ApplicationController
       redirect_to club_members_path(@club), alert: "An invitation went out less than an hour ago. Try again later."
     else
       MemberInvitation.send_email(@member, inviter: current_user)
-      redirect_to club_members_path(@club), notice: "Invitation was successfully resent."
+      redirect_to club_members_path(@club), notice: "Invitation resent."
     end
   end
 

@@ -14,7 +14,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}" do
       assert_select "h2", "Alice's Club"
-      assert_select "a[href=?]", club_path(@club), text: "View Details"
+      assert_select "a[href=?]", club_path(@club), text: "Open club"
     end
   end
 
@@ -31,7 +31,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     sign_in_as users(:carol)
     get clubs_path
     assert_response :success
-    assert_select "p", "No clubs"
+    assert_select "p", "No clubs yet"
   end
 
   test "index shows pending invitation for an inactive member" do
@@ -72,7 +72,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     get edit_club_path(@club)
     assert_redirected_to root_path
-    assert_equal "You are not authorized to perform this action.", flash[:alert]
+    assert_equal "You can't do that here. Ask the club owner if you need access.", flash[:alert]
   end
 
   test "create club" do
@@ -218,7 +218,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to edit_identity_email_path
     follow_redirect!
-    assert_match "Verify your email address to continue", response.body
+    assert_match "Verify your email to continue", response.body
     assert_select "form[action=?]", identity_email_verification_path
   end
 

@@ -16,7 +16,7 @@ class Admin::MembersControllerTest < ActionDispatch::IntegrationTest
       patch admin_member_path(owner), params: { member: { role: "member" } }
     end
     assert_redirected_to admin_club_path(@club)
-    assert_match "There must be at least one owner", flash[:alert]
+    assert_match "The club needs at least one owner", flash[:alert]
     assert_equal "owner", owner.reload.role
   end
 

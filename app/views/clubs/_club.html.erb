@@ -3,7 +3,7 @@
   <div>
       <div class="flex justify-between items-end">
           <span class="text-sm <%= club.active ? 'text-[var(--success-color)]' : 'text-[var(--warning-color)]' %>">
-            <%= club.active ? 'Active' : 'Inactive' %>
+            <%= club.active ? 'Active' : 'Paused' %>
           </span>
         <%= link_to "…", edit_club_path(club), class: "text-lg font-bold text-gray-500", data: { turbo_frame: "_top" } %>
       </div>
@@ -12,7 +12,7 @@
           <h2 class=""><%= club.title %></h2>
           <% if club.issues&.in_progress&.count&.positive? %>
             <p class="text-xs mt-2">
-              Next Delivery: <br><%= club.issues&.in_progress&.first&.deliver_at&.in_time_zone(Time.zone)&.strftime("%a %b %d, %Y at %I:%M %p %Z") %>
+              Next issue: <br><%= club.issues&.in_progress&.first&.deliver_at&.in_time_zone(Time.zone)&.strftime("%a %b %d, %Y at %I:%M %p %Z") %>
               </p>
           <% end %>
           <p class="text-sm mt-2">
@@ -26,7 +26,7 @@
       <div class="mt-2">
       </div>
     </div>
-    <%= link_to "View Details", club, role: "button", class: "justify-end button text-center", data: { turbo_frame: "_top" } %>
+    <%= link_to "Open club", club, role: "button", class: "justify-end button text-center", data: { turbo_frame: "_top" } %>
   <% else %>
     <%= render partial: "clubs/pending_club", locals: { club: club } %>
   <% end %>

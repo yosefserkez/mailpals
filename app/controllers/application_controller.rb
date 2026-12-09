@@ -31,7 +31,7 @@ class ApplicationController < ActionController::Base
   end
 
   rescue_from ActionPolicy::Unauthorized do |ex|
-    redirect_back_or_to root_path, allow_other_host: false, alert: "You are not authorized to perform this action."
+    redirect_back_or_to root_path, allow_other_host: false, alert: "You can't do that here. Ask the club owner if you need access."
   end
 
   private
@@ -45,7 +45,7 @@ class ApplicationController < ActionController::Base
     return if Current.user&.verified?
 
     redirect_to edit_identity_email_path,
-                alert: "Verify your email address to continue. Use the link we emailed you, or send a new one below."
+                alert: "Verify your email to continue. Use the link I emailed you, or send a new one below."
   end
 
   def authenticate

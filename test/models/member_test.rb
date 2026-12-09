@@ -16,12 +16,12 @@ class MemberTest < ActiveSupport::TestCase
   test "a user can join a club only once" do
     duplicate = @club.members.build(user: users(:alice))
     assert_not duplicate.valid?
-    assert_includes duplicate.errors[:user_id], "is already a member of this club"
+    assert_includes duplicate.errors[:user_id], "is already in this club"
   end
 
   test "the last owner can't be demoted" do
     assert_not @owner.update(role: :member)
-    assert_includes @owner.errors[:role], "can't be changed. There must be at least one owner."
+    assert_includes @owner.errors[:role], "can't change. The club needs at least one owner, so make someone else an owner first."
   end
 
   test "unsubscribe token round trip" do
@@ -51,7 +51,7 @@ class MemberTest < ActiveSupport::TestCase
     InviteLimits::MAX_PENDING_PER_CLUB.times { |i| add_member(@club, create_user(email: "pending#{i}@example.com"), active: false) }
     member = @club.members.build(user: users(:bob))
     assert_not member.valid?
-    assert_match "invitations that are not accepted yet", member.errors[:base].first
+    assert_match "open invitations", member.errors[:base].first
 
     # Joining active (by invite link) isn't capped.
     assert add_member(@club, users(:bob)).persisted?

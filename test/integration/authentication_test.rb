@@ -64,7 +64,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   test "sign in with wrong password" do
     post sign_in_path, params: { email: "alice@example.com", password: "wrong" }
     assert_redirected_to sign_in_path(email_hint: "alice@example.com")
-    assert_equal "That email or password is incorrect", flash[:alert]
+    assert_equal "That email or password is incorrect. Try again.", flash[:alert]
   end
 
   test "protected page redirects to sign in and back after sign in" do

@@ -25,7 +25,7 @@ class Member < ApplicationRecord
   # TODO: Positional arguments should be used instead. Breaking change
   enum :role, { member: 0, admin: 1, owner: 2 }
 
-  validates :user_id, uniqueness: { scope: :club_id, message: "is already a member of this club" }
+  validates :user_id, uniqueness: { scope: :club_id, message: "is already in this club" }
   validate :ensure_one_owner, if: :role_changed?
   validates :display_name, length: { maximum: 50 }, safe_text: true, allow_blank: true, if: :will_save_change_to_display_name?
   validate :inviter_verified, on: :create, if: :invited_by
@@ -126,13 +126,13 @@ class Member < ApplicationRecord
   def within_pending_limit
     return if club.nil? || club.members.pending.count < InviteLimits::MAX_PENDING_PER_CLUB
 
-    errors.add(:base, "This club has #{InviteLimits::MAX_PENDING_PER_CLUB} invitations that are not accepted yet. " \
+    errors.add(:base, "This club has #{InviteLimits::MAX_PENDING_PER_CLUB} open invitations. " \
                       "Wait for people to accept, or remove some, before you invite more.")
   end
 
   def ensure_one_owner
     if role_was == "owner" && role != "owner" && club.members.where(role: :owner).count == 1
-      errors.add(:role, "can't be changed. There must be at least one owner.")
+      errors.add(:role, "can't change. The club needs at least one owner, so make someone else an owner first.")
     end
   end
 end

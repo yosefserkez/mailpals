@@ -49,7 +49,7 @@ class Answer < ApplicationRecord
 
   def no_updates_after_delivery
     if issue_question.issue.sent?
-      errors.add(:base, "Cannot update answer after issue has been delivered")
+      errors.add(:base, "This issue already went out, so you can't change your answer.")
     end
   end
 end

@@ -9,6 +9,6 @@ class HiddenMember < ApplicationRecord
   private
 
   def cannot_hide_self
-    errors.add(:base, "Cannot hide yourself") if hider_id == hidden_id
+    errors.add(:base, "You can't hide yourself.") if hider_id == hidden_id
   end
 end

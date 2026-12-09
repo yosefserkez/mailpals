@@ -13,7 +13,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "reply_reminder" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
-    assert_equal "Mail Club: #{@issue.title} is open for replies", message.subject
+    assert_equal "✏️ Mail Club: #{@issue.title} is open for answers", message.subject
     assert_equal [ "bob@example.com" ], message.to
 
     html = assert_premailer_rendered(message)

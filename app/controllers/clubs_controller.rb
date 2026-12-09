@@ -59,7 +59,7 @@ class ClubsController < ApplicationController
 
     respond_to do |format|
       if @club.save
-        format.html { redirect_to club_url(@club), notice: "Club was successfully created." }
+        format.html { redirect_to club_url(@club), notice: "Club created." }
         format.json { render :show, status: :created, location: @club }
       else
         flash.now[:alert] = @club.errors.full_messages.join("<br/>")
@@ -75,10 +75,10 @@ class ClubsController < ApplicationController
     saved = keep_admin_suspension && @club.save
     respond_to do |format|
       if saved
-        format.html { redirect_to edit_club_url(@club), notice: "Club was successfully updated." }
+        format.html { redirect_to edit_club_url(@club), notice: "Club updated." }
         format.json { render :show, status: :ok, location: @club }
         format.turbo_stream {
-          flash.now[:notice] = "Club was successfully updated."
+          flash.now[:notice] = "Club updated."
           render turbo_stream: [
             turbo_stream.replace("club_form", partial: "form", locals: { club: @club })
           ]
@@ -101,7 +101,7 @@ class ClubsController < ApplicationController
     @club.destroy!
 
     respond_to do |format|
-      format.html { redirect_to clubs_url, notice: "Club was successfully destroyed." }
+      format.html { redirect_to clubs_url, notice: "Club deleted." }
       format.json { head :no_content }
     end
   end
@@ -115,14 +115,14 @@ class ClubsController < ApplicationController
   def join
     membership = @club.membership(current_user)
     if membership&.active?
-      redirect_to club_url(@club), notice: "You are already a member of this club"
+      redirect_to club_url(@club), notice: "You're already in this club."
     elsif membership
       membership.accept_invitation
-      redirect_to club_url(@club), notice: "You have joined the club"
+      redirect_to club_url(@club), notice: "You joined the club."
     else
       member = @club.members.build(user: current_user, role: :member, activated_at: Time.current)
       if member.save
-        redirect_to club_url(@club), notice: "You have joined the club"
+        redirect_to club_url(@club), notice: "You joined the club."
       else
         redirect_to clubs_url, alert: member.errors.full_messages.join("<br/>")
       end

@@ -35,7 +35,7 @@ class IssueQuestionsController < ApplicationController
             turbo_stream.append("issue-questions", partial: "issue_questions/issue_question", locals: { issue_question: @issue_question })
           ]
         end
-        format.html { redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Issue question was successfully created." }
+        format.html { redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Question added." }
       else
         format.turbo_stream do
           render turbo_stream: turbo_stream.update("new_issue_questions_form", partial: "form", locals: { issue_question: @issue_question })
@@ -48,7 +48,7 @@ class IssueQuestionsController < ApplicationController
   # PATCH/PUT /issue_questions/1 or /issue_questions/1.json
   def update
     if @issue_question.update(issue_question_params)
-      redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Question was successfully updated."
+      redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Question updated."
     else
       render :edit
     end
@@ -60,7 +60,7 @@ class IssueQuestionsController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.remove(@issue_question) }
-      format.html { redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Question was successfully removed." }
+      format.html { redirect_to club_issue_issue_questions_path(@club, @issue), notice: "Question removed." }
     end
   end
 

@@ -17,9 +17,9 @@ class SessionsController < ApplicationController
       @session = user.sessions.create!
       cookies.signed.permanent[:session_token] = { value: @session.id, httponly: true }
 
-      redirect_origin_or_to clubs_path, notice: "Signed in successfully"
+      redirect_origin_or_to clubs_path, notice: "Signed in."
     else
-      redirect_to sign_in_path(email_hint: params[:email]), alert: "That email or password is incorrect"
+      redirect_to sign_in_path(email_hint: params[:email]), alert: "That email or password is incorrect. Try again."
     end
   end
 
@@ -30,6 +30,6 @@ class SessionsController < ApplicationController
       session.delete(:impersonation_session_id)
       session.delete(:admin_session_id)
     end
-    redirect_to(root_path, notice: "That session has been logged out")
+    redirect_to(root_path, notice: "That session is signed out.")
   end
 end

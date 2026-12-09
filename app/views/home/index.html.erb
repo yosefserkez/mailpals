@@ -1,8 +1,8 @@
 <p style="color: green"><%= notice %></p>
 
-<p>Signed as <%= Current.user.email %></p>
+<p>Signed in as <%= Current.user.email %></p>
 
-<h2>Login and verification</h2>
+<h2>Sign-in and verification</h2>
 
 <div>
   <%= link_to "Change password", edit_password_path %>
@@ -30,4 +30,4 @@
 
 <br>
 
-<%= button_to "Log out", Current.session, method: :delete %>
+<%= button_to "Sign out", Current.session, method: :delete %>

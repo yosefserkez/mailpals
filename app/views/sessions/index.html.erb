@@ -6,23 +6,23 @@
   <% @sessions.each do |session| %>
     <div id="<%= dom_id session %>">
       <p>
-        <strong>User Agent:</strong>
+        <strong>Browser:</strong>
         <%= session.user_agent %>
       </p>
 
       <p>
-        <strong>Ip Address:</strong>
+        <strong>IP address:</strong>
         <%= session.ip_address %>
       </p>
 
       <p>
-        <strong>Created at:</strong>
+        <strong>Signed in:</strong>
         <%= session.created_at %>
       </p>
 
     </div>
     <p>
-      <%= button_to "Log out", session, method: :delete %>
+      <%= button_to "Sign out", session, method: :delete %>
     </p>
   <% end %>
 </div>

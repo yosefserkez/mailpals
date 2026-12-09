@@ -30,7 +30,7 @@ export default class extends Controller {
     })
     .catch(error => {
       console.error('Error:', error)
-      this.errorMessageTarget.textContent = "An error occurred while fetching a random question. Please try again."
+      this.errorMessageTarget.textContent = "Something went wrong. Try again."
     })
   }
 }

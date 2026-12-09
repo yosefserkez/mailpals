@@ -6,7 +6,7 @@ class PasswordsController < ApplicationController
 
   def update
     if @user.update(user_params)
-      redirect_to clubs_path, notice: "Your password has been changed"
+      redirect_to clubs_path, notice: "Password changed."
     else
       render :edit, status: :unprocessable_entity
     end

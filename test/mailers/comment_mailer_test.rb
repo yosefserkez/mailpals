@@ -14,7 +14,7 @@ class CommentMailerTest < ActionMailer::TestCase
   test "new_comment_notification goes to the answer author" do
     comment = create_comment(@alice_member, @answer, content: "Great point")
     message = deliver(CommentMailer.new_comment_notification(comment))
-    assert_equal "New comment on your answer in Comment Club", message.subject
+    assert_equal "💬 Comment Club: new comment on your answer", message.subject
     assert_equal [ "bob@example.com" ], message.to
 
     html = assert_premailer_rendered(message)

@@ -118,10 +118,10 @@ class Issue < ApplicationRecord
   end
 
   DELIVERY_NOTICES = {
-    newsletter: "Issue delivery emails sent.",
-    quiet: "Nobody answered, so members got a nobody-answered note instead of an empty newsletter.",
+    newsletter: "Issue sent.",
+    quiet: "Nobody answered, so members got a short note instead of an empty newsletter.",
     silent: "Nobody answered. No email went out this time.",
-    paused: "Nobody answered for a while, so the club is now paused for inactivity.",
+    paused: "Nobody answered in a while, so the club is taking a nap.",
     sent: "Issue marked as sent."
   }.freeze
 
@@ -250,7 +250,7 @@ class Issue < ApplicationRecord
 
   def no_updates_after_sent
     if sent_at_was.present? && (changes.keys - [ "sent_at" ]).any?
-      errors.add(:base, "Cannot update issue after it has been sent, except to undeliver")
+      errors.add(:base, "This issue already went out, so you can't change it.")
     end
   end
 end

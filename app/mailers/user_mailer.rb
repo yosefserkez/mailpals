@@ -24,6 +24,6 @@ class UserMailer < ApplicationMailer
 
     log_recipient @user
     # Fixed subject: club titles are user text, so keep them out of the subject line.
-    mail(to: @user.email, subject: "You've been invited to a club on Mailpals")
+    mail(to: @user.email, subject: "You're invited to a club on MailPals")
   end
 end

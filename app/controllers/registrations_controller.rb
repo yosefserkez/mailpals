@@ -19,7 +19,7 @@ class RegistrationsController < ApplicationController
 
       send_email_verification
       redirect_origin_or_to edit_identity_email_path,
-                            notice: "Welcome! We sent a link to #{@user.email}. Verify your email to create or join a club."
+                            notice: "Welcome! I sent a link to #{@user.email}. Verify your email to create or join a club."
     else
       flash.now[:alert] = @user.errors.full_messages.join("<br/>")
       render :new, status: :unprocessable_entity

@@ -5,11 +5,11 @@
     <% if current_user.present? %>
       <div class="flex flex-col text-xs items-center gap-2">
         <div class="grid items-center items-center">
-          <span class="subtitle">Logged in as: <%= current_user.email %></span>
+          <span class="subtitle">Signed in as <%= current_user.email %></span>
         </div>
-        <%= button_to "Log out", Current.session, method: :delete, class: "button minimal danger", data: { turbo_confirm: "Are you sure you want to log out?" } %>
+        <%= button_to "Sign out", Current.session, method: :delete, class: "button minimal danger", data: { turbo_confirm: "Sign out of MailPals?" } %>
       </div>
     <% else %>
-      <%= link_to "Log in", sign_in_path, class: "button outline success" %>
+      <%= link_to "Sign in", sign_in_path, class: "button outline success" %>
     <% end %>
 </footer>

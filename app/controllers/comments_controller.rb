@@ -17,7 +17,7 @@ class CommentsController < ApplicationController
             turbo_stream.update("comment-count-#{@answer.id}", @answer.comments.count)
           ]
         end
-        format.html { redirect_to [ @answer.club, @answer.issue, @answer ], notice: "Comment was successfully created." }
+        format.html { redirect_to [ @answer.club, @answer.issue, @answer ], notice: "Comment posted." }
       else
         format.turbo_stream do
           render turbo_stream: turbo_stream.update("new_comment_form_#{@answer.id}", partial: "form", locals: { comment: @comment })
