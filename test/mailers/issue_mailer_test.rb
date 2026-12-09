@@ -37,7 +37,7 @@ class IssueMailerTest < ActionMailer::TestCase
     create_answer(@alice_member, @question, content: "Alice answered too")
 
     message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
-    assert_equal "Mail Club", message.subject
+    assert_equal "📬 Mail Club: Issue #1", message.subject
     assert_equal [ "alice@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
