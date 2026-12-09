@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_220000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -53,6 +53,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200000) do
     t.index ["admin_user_id"], name: "index_admin_actions_on_admin_user_id"
     t.index ["created_at"], name: "index_admin_actions_on_created_at"
     t.index ["target_type", "target_id"], name: "index_admin_actions_on_target"
+  end
+
+  create_table "analytics_events", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "user_id"
+    t.integer "member_id"
+    t.integer "club_id"
+    t.integer "issue_id"
+    t.datetime "created_at", null: false
+    t.index ["issue_id"], name: "index_analytics_events_on_issue_id"
+    t.index ["name", "created_at"], name: "index_analytics_events_on_name_and_created_at"
   end
 
   create_table "answers", force: :cascade do |t|
