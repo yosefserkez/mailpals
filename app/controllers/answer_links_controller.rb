@@ -7,7 +7,8 @@ class AnswerLinksController < ApplicationController
   layout "issue"
 
   def show
-    AnalyticsEvent.record("answer_link_opened", member: @member, issue: @issue)
+    # The redirect after a save lands here too; that save already counted.
+    AnalyticsEvent.record("answer_link_opened", member: @member, issue: @issue) unless flash[:confetti]
     @sqa = @issue.sections_questions_answers(@member)
   end
 

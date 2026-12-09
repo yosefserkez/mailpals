@@ -29,6 +29,15 @@ class AnswerLinksTest < ActionDispatch::IntegrationTest
     assert_equal 1, AnalyticsEvent.where(name: "answer_link_saved", member_id: @bob.id).count
   end
 
+  test "the page after a save does not count as another open" do
+    post answer_link_path(token: @token), params: { answers: { @question.id => { content: "Great week" } } }
+    follow_redirect!
+
+    assert_response :success
+    assert_equal 0, AnalyticsEvent.where(name: "answer_link_opened").count
+    assert_equal 1, AnalyticsEvent.where(name: "answer_link_saved").count
+  end
+
   test "a member who already answered sees their saved answer" do
     create_answer(@bob, @question, content: "Already said this")
     get answer_link_path(token: @token)
