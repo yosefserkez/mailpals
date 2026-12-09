@@ -27,6 +27,7 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     sign_in_as create_admin
     get admin_root_path
     assert_response :success
+    assert_select "h2", "Answering"
     get admin_root_path(window: 90)
     assert_response :success
   end
