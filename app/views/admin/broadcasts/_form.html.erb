@@ -1,0 +1,37 @@
+<%# locals: (broadcast:) %>
+<%= form_with model: [ :admin, broadcast ], class: "bg-white border border-gray-200 rounded p-4 space-y-4 max-w-3xl" do |f| %>
+  <% if broadcast.errors.any? %>
+    <div class="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+      <% broadcast.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %>
+    </div>
+  <% end %>
+  <div>
+    <%= f.label :subject, class: "block text-sm font-medium mb-1" %>
+    <%= f.text_field :subject, class: "input w-full", required: true %>
+  </div>
+  <div>
+    <%= f.label :body, "Body (markdown)", class: "block text-sm font-medium mb-1" %>
+    <%= f.text_area :body, rows: 14, class: "input w-full font-mono text-sm", required: true %>
+  </div>
+  <div class="flex flex-wrap items-end gap-4">
+    <div>
+      <%= f.label :segment, class: "block text-sm font-medium mb-1" %>
+      <%= f.select :segment, Broadcast::Segment::LABELS.map { |key, label| [ label, key ] }, {}, class: "input" %>
+    </div>
+    <div>
+      <%= f.label :segment_days, "Days (signed-in segment)", class: "block text-sm font-medium mb-1" %>
+      <%= f.number_field :segment_days, min: 1, placeholder: Broadcast::Segment::DEFAULT_DAYS, class: "input w-28" %>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= f.button "Count recipients", type: "submit", name: nil, class: "button outline",
+            formaction: recipient_count_admin_broadcasts_path, formmethod: "get", formnovalidate: true,
+            data: { turbo_frame: "recipient_count" } %>
+      <%= render "recipient_count", count: broadcast.recipient_count %>
+    </div>
+  </div>
+  <p class="text-xs text-gray-500">Opted-out users are always excluded.</p>
+  <div class="flex gap-2">
+    <%= f.submit broadcast.persisted? ? "Save draft" : "Create draft", class: "button" %>
+    <%= link_to "Cancel", broadcast.persisted? ? admin_broadcast_path(broadcast) : admin_broadcasts_path, class: "button minimal" %>
+  </div>
+<% end %>
