@@ -138,4 +138,52 @@ class IssueMailerTest < ActionMailer::TestCase
       IssueMailer.deliver_issue(carol, @issue).deliver_now
     end
   end
+
+  def next_issue
+    @club.issues.unsent.where.not(id: @issue.id).order(:deliver_at).first
+  end
+
+  test "deliver_issue shows the next issue's questions and an answer link when it is open" do
+    upcoming = next_issue
+    upcoming.update_columns(open_at: 1.hour.ago)
+
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    html = Nokogiri::HTML(message.html_part.body.to_s)
+    block = html.at_css("[data-next-issue]")
+    assert block, "expected a next-issue block"
+    upcoming.questions.each { |q| assert_includes block.text, q.prompt }
+
+    link = block.at_css("a[href^='http://example.com/answer/']")
+    assert link, "expected an answer link for the next issue"
+    resolved = AnswerLink.resolve(link["href"].split("/answer/").last)
+    assert_equal [ @bob_member, upcoming ], [ resolved.member, resolved.issue ]
+
+    text = message.text_part.body.to_s
+    upcoming.questions.each { |q| assert_includes text, q.prompt }
+  end
+
+  test "deliver_issue shows the next questions and open date, with no link, before it opens" do
+    upcoming = next_issue
+    upcoming.update_columns(open_at: 3.weeks.from_now)
+
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    block = Nokogiri::HTML(message.html_part.body.to_s).at_css("[data-next-issue]")
+    upcoming.questions.each { |q| assert_includes block.text, q.prompt }
+    assert_nil block.at_css("a[href*='/answer/']")
+    opens = upcoming.open_at.in_time_zone(@bob_member.user.timezone).strftime("%B %-d")
+    assert_includes block.text, opens
+    upcoming.questions.each { |q| assert_includes message.text_part.body.to_s, q.prompt }
+  end
+
+  test "deliver_issue has no next-issue block when no issue follows" do
+    next_issue.destroy!
+    html = Nokogiri::HTML(deliver(IssueMailer.deliver_issue(@bob_member, @issue)).html_part.body.to_s)
+    assert_nil html.at_css("[data-next-issue]")
+  end
+
+  test "deliver_issue keeps every active member in Made by" do
+    create_answer(@alice_member, @question, content: "Only Alice answered")
+    body = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s
+    assert_match(/Made by[^<]*#{@bob_member.display_name}/, body)
+  end
 end

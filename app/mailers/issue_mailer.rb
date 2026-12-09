@@ -25,11 +25,25 @@ class IssueMailer < ApplicationMailer
 
     @answers = @issue.enabled_answers.where(member: @club.visible_members(@member))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
+    set_next_issue
     log_recipient @member.user
     mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
   end
 
   private
+
+  # The next issue's questions end the newsletter. When it is already open (the default
+  # schedule opens it at this delivery), its answer link follows them.
+  def set_next_issue
+    @next_issue = @club.issues.unsent.where.not(id: @issue.id).order(:deliver_at).first
+    return unless @next_issue
+
+    @next_sections = @next_issue.sections_questions_answers(@member)
+    @next_opens_on = @next_issue.open_at.in_time_zone(@member.user.timezone).strftime("%A, %B %-d")
+    return if @next_issue.open_at > Time.current
+
+    @next_answer_url = answer_link_url(token: AnswerLink.token_for(@member, @next_issue))
+  end
 
   # Who already answered, as the recipient can see them. Names only, never a count.
   def answered_names

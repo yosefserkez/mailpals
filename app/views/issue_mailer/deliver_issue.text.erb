@@ -19,8 +19,26 @@ Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
 <% end %>
 <% end %>
 
-<% if @issue.club.upcoming_issue.present? %>
-The next issue of <%= @issue.club.title %> arrives on <%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %>.
+<% if @next_issue %>
+Next up: <%= @next_issue.title %>
+<% if @next_answer_url %>
+It's open now and goes out on <%= @next_issue.deliver_at.strftime("%B %d, %Y") %>.
+<% else %>
+Answers open on <%= @next_opens_on %>.
+<% end %>
+<% @next_sections.each do |section| %>
+<% if section[:key] == "questions" %>
+<% section[:questions].each do |qa| %>
+- <%= qa[:question].prompt %>
+<% end %>
+<% else %>
+- <%= t("clubs.sections.#{section[:key]}.title") %>: <%= t("clubs.sections.#{section[:key]}.description") %>
+<% end %>
+<% end %>
+<% if @next_answer_url %>
+
+Answer now: <%= @next_answer_url %>
+<% end %>
 <% end %>
 <% if @unsubscribe_token.present? %>
 
