@@ -92,11 +92,16 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to sign_in_path
   end
 
-  test "password reset request for unknown email" do
+  test "password reset request for unknown email looks the same as for a known one" do
+    post identity_password_reset_path, params: { email: "alice@example.com" }
+    known_notice = flash[:notice]
+
     assert_no_enqueued_emails do
       post identity_password_reset_path, params: { email: "nobody@example.com" }
     end
-    assert_redirected_to new_identity_password_reset_path
+    assert_redirected_to sign_in_path
+    assert_equal known_notice, flash[:notice]
+    assert_nil flash[:alert]
   end
 
   test "password reset edit and update with a valid token" do

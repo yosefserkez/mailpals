@@ -10,13 +10,10 @@ class Identity::PasswordResetsController < ApplicationController
   end
 
   def create
-    if (@user = User.find_by(email: params[:email]))
-      message = "If an account exists for that email, you will receive an email with instructions to reset your password."
-      send_password_reset_email
-      redirect_to sign_in_path, notice: message
-    else
-      redirect_to new_identity_password_reset_path, alert: "Account not found"
-    end
+    # Same response either way, so this form can't be used to find out who has an account.
+    @user = User.find_by(email: params[:email])
+    send_password_reset_email if @user
+    redirect_to sign_in_path, notice: "If an account exists for that email, you will receive an email with instructions to reset your password."
   end
 
   def update

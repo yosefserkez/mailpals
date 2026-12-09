@@ -51,10 +51,10 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/sign_in"
   end
 
-  test "omniauth failure redirects to sign in" do
-    get "/auth/failure", params: { message: "denied" }
+  test "omniauth failure redirects to sign in with a fixed message" do
+    get "/auth/failure", params: { message: "Your account is locked. Call 555-123-4567" }
     assert_redirected_to sign_in_path
-    assert_equal "denied", flash[:alert]
+    assert_equal "Sign in with that provider failed. Try again, or sign in with your email and password.", flash[:alert]
   end
 
   test "random question json is public" do
