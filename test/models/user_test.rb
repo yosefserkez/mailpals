@@ -52,4 +52,13 @@ class UserTest < ActiveSupport::TestCase
     assert_empty alice.sessions.reload
     assert_equal "password_changed", alice.events.last.action
   end
+
+  test "name rejects links, emails and long text" do
+    user = users(:alice)
+    assert_not user.update(name: "Claim at prize.com/now")
+    assert user.errors[:name].any?
+    assert_not user.update(name: "mail me at me@example.com")
+    assert_not user.update(name: "a" * 51)
+    assert user.update(name: "Alice Q. Owner")
+  end
 end

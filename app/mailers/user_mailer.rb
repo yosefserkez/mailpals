@@ -20,7 +20,8 @@ class UserMailer < ApplicationMailer
     @unsubscribe_token = params[:member].generate_token_for(:club_unsubscribe)
     @signed_id = @user.generate_token_for(:password_reset)
 
-    mail(to: @user.email, subject: "Welcome to #{@club.title}!")
+    # Fixed subject: club titles are user text, so keep them out of the subject line.
+    mail(to: @user.email, subject: "You've been invited to a club on Mailpals")
   end
 
   def platform_updates(user, update_content)

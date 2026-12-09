@@ -6,7 +6,7 @@
 
     <p class="mt-5">Hey there,</p>
 
-    <p class="mt-5">Your pal <%= @inviter.name || "" %> has added you to the club <b><%= @club.title %></b> with <%= pluralize(@club.members.count - 1, 'other member') %>!</p>
+    <p class="mt-5">Your pal <%= @inviter.name %> (Mailpals user <b>@<%= @inviter.user.username %></b>) has added you to the club <b><%= @club.title %></b> with <%= pluralize(@club.members.count - 1, 'other member') %>!</p>
     <p class="mt-5">We're excited to have you join the club and can't wait to see what you'll contribute!</p>
 
     <% if @user.verified? %>
@@ -23,7 +23,7 @@
 
     <p class="mt-5">Club members: 
       <span class="text-sm text-wrap">
-        <%= @club.members.where.not(id: params[:member].id).pluck(:display_name).join(', ').html_safe %>
+        <%= @club.members.where.not(id: params[:member].id).pluck(:display_name).join(', ') %>
       </span>
     </p>
 

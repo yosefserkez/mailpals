@@ -17,6 +17,7 @@ class Member < ApplicationRecord
 
   validates :user_id, uniqueness: { scope: :club_id, message: "is already a member of this club" }
   validate :ensure_one_owner, if: :role_changed?
+  validates :display_name, length: { maximum: 50 }, safe_text: true, allow_blank: true, if: :will_save_change_to_display_name?
 
   before_create :set_defaults
 

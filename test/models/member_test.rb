@@ -36,4 +36,14 @@ class MemberTest < ActiveSupport::TestCase
     assert_not @owner.reload.can_see?(bob)
     assert_not HiddenMember.new(hider: @owner, hidden: @owner).valid?
   end
+
+  test "display name rejects links and long text" do
+    member = @club.members.build(user: users(:bob), display_name: "Bob at bob.com/win")
+    assert_not member.valid?
+    assert member.errors[:display_name].any?
+
+    member.display_name = "b" * 51
+    assert_not member.valid?
+    assert member.errors.of_kind?(:display_name, :too_long)
+  end
 end

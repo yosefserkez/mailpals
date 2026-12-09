@@ -6,6 +6,7 @@ class Issue < ApplicationRecord
   accepts_nested_attributes_for :issue_questions, allow_destroy: true, reject_if: :all_blank
 
   validates :title, presence: true
+  validates :title, length: { maximum: 60 }, safe_text: true, if: :will_save_change_to_title?
   validate :no_updates_after_sent, on: :update
 
   before_validation :set_defaults

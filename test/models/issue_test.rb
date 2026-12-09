@@ -39,6 +39,13 @@ class IssueTest < ActiveSupport::TestCase
     assert_raises(NoMethodError) { @club.issues.create(title: "No date") }
   end
 
+  test "title rejects links and phone numbers" do
+    assert_not @issue.update(title: "Reply at 555-123-4567")
+    assert @issue.errors[:title].any?
+    assert_not @issue.update(title: "x" * 61)
+    assert @issue.update(title: "Spring issue")
+  end
+
   test "deliver is a no-op for an inactive club" do
     @club.update_column(:active, false)
     assert_no_enqueued_emails do

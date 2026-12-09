@@ -33,7 +33,7 @@ class UserMailerTest < ActionMailer::TestCase
     member = add_member(club, invitee)
 
     message = deliver(UserMailer.with(inviter: club.membership(@alice), member: member, club: club).invitation_instructions)
-    assert_equal "Welcome to Invite Club!", message.subject
+    assert_equal "You've been invited to a club on Mailpals", message.subject
     assert_equal [ "newpal@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
@@ -41,6 +41,7 @@ class UserMailerTest < ActionMailer::TestCase
     assert html.at_css("a[href*='/identity/password_reset/edit?sid=']"), "expected set-password link"
     assert html.at_css("a[href*='/unsubscribe/']"), "expected unsubscribe link"
     assert_match "Alice Owner", message.html_part.body.to_s
+    assert_match "@alice", message.html_part.body.to_s
   end
 
   test "invitation_instructions for a verified invitee links to the club" do
@@ -49,6 +50,16 @@ class UserMailerTest < ActionMailer::TestCase
     message = deliver(UserMailer.with(inviter: club.membership(@alice), member: member, club: club).invitation_instructions)
     html = assert_premailer_rendered(message)
     assert html.at_css("a[href='http://example.com/clubs/#{club.id}']"), "expected view club link"
+  end
+
+  test "invitation_instructions escapes member display names" do
+    club = create_club(owner: @alice, title: "Invite Club")
+    club.membership(@alice).update_column(:display_name, "<a href='https://evil.example'>Win</a>")
+    member = add_member(club, users(:bob), active: false)
+    message = deliver(UserMailer.with(inviter: club.membership(@alice), member: member, club: club).invitation_instructions)
+    html = Nokogiri::HTML(message.html_part.body.to_s)
+    assert_nil html.at_css("a[href='https://evil.example']")
+    assert_match "&lt;a href=", message.html_part.body.to_s
   end
 
   test "platform_updates" do

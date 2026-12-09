@@ -9,6 +9,7 @@ class Club < ApplicationRecord
   validates :theme, inclusion: { in: THEMES }
 
   validates :title, presence: true
+  validates :title, length: { maximum: 60 }, safe_text: true, if: :will_save_change_to_title?
   validates :invite_code, presence: true, uniqueness: true
   validates :default_number_questions, presence: true, numericality: { greater_than: 0, less_than: 5 }
   validates :timezone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }
