@@ -1,0 +1,29 @@
+# premailer-rails runs as a delivery interceptor: it inlines CSS into the HTML part and
+# generates the text part. Deliver through the :test adapter to see the final message.
+module MailerAssertions
+  def deliver(mail)
+    assert_difference "ActionMailer::Base.deliveries.size", 1 do
+      mail.deliver_now
+    end
+    ActionMailer::Base.deliveries.last
+  end
+
+  def assert_premailer_rendered(message)
+    assert message.multipart?, "expected multipart mail from premailer"
+    assert message.html_part, "expected an HTML part"
+    assert message.text_part, "expected a text part"
+    assert message.text_part.body.to_s.strip.present?
+    assert_equal [ "mail@mail.mailpals.net" ], message.from
+
+    html = Nokogiri::HTML(message.html_part.body.to_s)
+    assert_empty html.css("link[rel=stylesheet]"), "premailer should replace stylesheet links"
+    html
+  end
+
+  # A Tailwind utility class on this element should arrive as an inline style.
+  def assert_inlined(html, selector, property)
+    node = html.at_css(selector)
+    assert node, "expected #{selector} in mail HTML"
+    assert_includes node["style"].to_s, property, "expected inlined #{property} on #{selector}"
+  end
+end

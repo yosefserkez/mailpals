@@ -1,0 +1,55 @@
+require "test_helper"
+
+class UserTest < ActiveSupport::TestCase
+  test "generates a username from the email and normalizes email" do
+    user = User.create!(name: "Zed", email: "  Zed.Smith@Example.COM ", password: "secret123")
+    assert_equal "zed.smith@example.com", user.email
+    assert_equal "zed_smith", user.username
+  end
+
+  test "username collisions get a numeric suffix" do
+    User.create!(email: "sam@one.com", password: "secret123")
+    second = User.create!(email: "sam@two.com", password: "secret123")
+    assert_equal "sam_2", second.username
+  end
+
+  test "defaults timezone on create" do
+    user = User.create!(email: "tz@example.com", password: "secret123")
+    assert_equal Time.zone.name, user.timezone
+  end
+
+  test "validates email format, uniqueness and password length" do
+    assert_not User.new(email: "not-an-email", password: "secret123").valid?
+    assert_not User.new(email: "alice@example.com", password: "secret123").valid?
+    user = User.new(email: "short@example.com", password: "123")
+    assert_not user.valid?
+    assert user.errors.of_kind?(:password, :too_short)
+  end
+
+  test "rejects unknown timezones" do
+    assert_not User.new(email: "x@example.com", password: "secret123", timezone: "Mars/Olympus").valid?
+  end
+
+  test "authenticate_by and token round trips" do
+    alice = users(:alice)
+    assert_equal alice, User.authenticate_by(email: "alice@example.com", password: "password123")
+    assert_nil User.authenticate_by(email: "alice@example.com", password: "nope")
+    assert_equal alice, User.find_by_token_for(:password_reset, alice.generate_token_for(:password_reset))
+    assert_equal alice, User.find_by_token_for(:email_verification, alice.generate_token_for(:email_verification))
+  end
+
+  test "changing email unverifies and records an event" do
+    alice = users(:alice)
+    alice.update!(email: "alice-new@example.com")
+    assert_not alice.verified?
+    assert_equal "email_verification_requested", alice.events.last.action
+  end
+
+  test "changing password drops other sessions" do
+    alice = users(:alice)
+    alice.sessions.create!
+    alice.update!(password: "another123")
+    assert_empty alice.sessions.reload
+    assert_equal "password_changed", alice.events.last.action
+  end
+end
