@@ -2,20 +2,24 @@ class RegistrationsController < ApplicationController
   skip_before_action :authenticate
   before_action :set_session, only: :new
 
+  throttle only: :create, to: 5, within: 1.hour, per: :ip
+
   def new
     redirect_to clubs_path if Current.user
     @user = User.new
   end
 
   def create
-    @user = User.new(user_params.merge(verified: true))
+    # Unverified until the user follows the emailed link, so nobody can claim an address they don't own.
+    @user = User.new(user_params.merge(verified: false))
 
     if @user.save
       session_record = @user.sessions.create!
       cookies.signed.permanent[:session_token] = { value: session_record.id, httponly: true }
 
-      # send_email_verification
-      redirect_origin_or_to new_club_path, notice: "Welcome! You have signed up successfully"
+      send_email_verification
+      redirect_origin_or_to edit_identity_email_path,
+                            notice: "Welcome! We sent a link to #{@user.email}. Verify your email to create or join a club."
     else
       flash.now[:alert] = @user.errors.full_messages.join("<br/>")
       render :new, status: :unprocessable_entity

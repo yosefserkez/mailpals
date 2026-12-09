@@ -14,3 +14,15 @@ module SentEmailLogging
 end
 
 ActiveSupport.on_load(:action_mailer) { register_observer(SentEmailLogging) }
+
+# Resend 1.x forwards every custom header to the recipient. The X-Mailpals-* headers
+# exist only for SentEmailObserver, so drop them from the API payload.
+class InternalHeaderFilteringResendMailer < Resend::Mailer
+  INTERNAL_PREFIX = "x-mailpals-".freeze
+
+  def unignored_headers(mail)
+    super.reject { |header| header.name.to_s.downcase.start_with?(INTERNAL_PREFIX) }
+  end
+end
+
+ActiveSupport.on_load(:action_mailer) { add_delivery_method :resend, InternalHeaderFilteringResendMailer }

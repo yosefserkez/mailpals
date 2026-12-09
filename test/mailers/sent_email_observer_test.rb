@@ -1,5 +1,4 @@
 require "test_helper"
-require "minitest/mock"
 
 class SentEmailObserverTest < ActionMailer::TestCase
   test "password reset delivery is logged with mailer, action, recipient and user" do
@@ -22,7 +21,7 @@ class SentEmailObserverTest < ActionMailer::TestCase
   test "issue delivery records the member's user" do
     member_user = create_user
     club = create_club
-    member = add_member(club, user: member_user)
+    member = add_member(club, member_user)
     issue = club.issues.first
 
     IssueMailer.deliver_issue(member, issue).deliver_now
@@ -36,7 +35,7 @@ class SentEmailObserverTest < ActionMailer::TestCase
   test "an observer error does not break delivery" do
     user = create_user
 
-    SentEmail.stub(:create!, ->(*) { raise "logging is down" }) do
+    stub_method(SentEmail, :create!, ->(*) { raise "logging is down" }) do
       assert_nothing_raised { UserMailer.with(user: user).password_reset.deliver_now }
     end
 
@@ -45,7 +44,7 @@ class SentEmailObserverTest < ActionMailer::TestCase
 
   test "internal headers are not forwarded to Resend" do
     mail = UserMailer.with(user: create_user).password_reset.message
-    params = Resend::Mailer.new({}).build_resend_params(mail)
+    params = ActionMailer::Base.delivery_methods.fetch(:resend).new({}).build_resend_params(mail)
 
     assert_nil params[:headers]
     assert_equal "UserMailer", mail["X-Mailpals-Mailer"].value

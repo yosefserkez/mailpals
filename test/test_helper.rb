@@ -1,27 +1,49 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
-Dir[File.expand_path("test_helpers/**/*.rb", __dir__)].each { |f| require f }
+require_relative "support/admin_emails_test_helper"
+require_relative "support/factory_helpers"
+require_relative "support/mailer_assertions"
+require_relative "support/solid_queue_schema"
+require_relative "support/stub_helpers"
+
+# Issue callbacks query SolidQueue::Job directly (Issue#jobs_for_issue). The test env
+# has no separate queue database, so load the Solid Queue tables into the test DB.
+SolidQueueSchema.load!
 
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
-    # Issue callbacks query Solid Queue tables, which live in a separate
-    # database in production. Give each test database a copy of them.
-    parallelize_setup { |_worker| QueueSchemaTestHelper.load! }
+    parallelize_setup do |_worker|
+      SolidQueueSchema.load!
+    end
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    include FactoryTestHelper
+    include ActiveJob::TestHelper
+    include ActionMailer::TestHelper
+    include FactoryHelpers
     include AdminEmailsTestHelper
+    include StubHelpers
+
+    # The cache backs rate_limit counters and abuse alert flags. Start each test clean.
+    setup { Rails.cache.clear }
   end
 end
 
-QueueSchemaTestHelper.load!
+module ActionDispatch
+  class IntegrationTest
+    TEST_PASSWORD = "password123".freeze
 
-class ActionDispatch::IntegrationTest
-  include SessionTestHelper
+    def sign_in_as(user, password: TEST_PASSWORD)
+      # Literal path: after a request into the /jobs engine, route helpers carry its prefix.
+      post "/sign_in", params: { email: user.email, password: password }
+      assert_response :redirect
+      assert cookies[:session_token].present?, "expected a session cookie after sign in"
+      user
+    end
+  end
 end

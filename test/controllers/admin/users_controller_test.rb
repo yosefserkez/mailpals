@@ -105,7 +105,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     owner = create_user
     club = create_club(owner: owner)
     user = create_user(email: "gone@example.com")
-    member = add_member(club, user: user)
+    member = add_member(club, user)
     issue = club.issues.first
     issue_question = issue.issue_questions.first || issue.issue_questions.create!(prompt: "What did you read?")
     answer = member.answers.create!(issue_question: issue_question, content: "A book")

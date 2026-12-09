@@ -3,6 +3,8 @@ class Identity::EmailVerificationsController < ApplicationController
 
   before_action :set_user, only: :show
 
+  throttle only: :create, to: 3, within: 1.hour, per: :user
+
   def show
     @user.update! verified: true, email_confirmed_at: Time.current
     redirect_to root_path, notice: "Thank you for verifying your email address"

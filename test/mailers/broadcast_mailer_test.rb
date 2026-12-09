@@ -8,7 +8,7 @@ class BroadcastMailerTest < ActionMailer::TestCase
 
   test "Resend receives one-click unsubscribe headers and the body links to unsubscribe" do
     mail = BroadcastMailer.with(broadcast: @broadcast, user: @user).broadcast.message
-    params = Resend::Mailer.new({}).build_resend_params(mail)
+    params = ActionMailer::Base.delivery_methods.fetch(:resend).new({}).build_resend_params(mail)
     url = Rails.application.routes.url_helpers.marketing_unsubscribe_url(
       @user.generate_token_for(:marketing_unsubscribe), **ActionMailer::Base.default_url_options
     )

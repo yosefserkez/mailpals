@@ -1,6 +1,8 @@
 class Identity::EmailsController < ApplicationController
   before_action :set_user
 
+  throttle only: :update, to: 5, within: 1.hour, per: :user
+
   def edit
   end
 

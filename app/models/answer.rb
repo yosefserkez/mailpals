@@ -1,4 +1,8 @@
 class Answer < ApplicationRecord
+  IMAGE_CONTENT_TYPES = %w[image/jpeg image/png image/webp image/gif image/heic image/heif].freeze
+  MAX_IMAGE_SIZE = 10.megabytes
+  MAX_IMAGES = 10
+
   belongs_to :member
   belongs_to :issue_question
 
@@ -9,6 +13,8 @@ class Answer < ApplicationRecord
   validates :issue_question_id, presence: true
   validates :member_id, uniqueness: { scope: :issue_question_id }
   validate :no_updates_after_delivery, on: :update
+  # Check only on new uploads, so a legacy image doesn't block edits to the answer text.
+  validate :acceptable_images, if: -> { attachment_changes.key?("images") }
 
   scope :by_question, ->(question) { where(issue_question: question) }
   scope :by_member, ->(member) { where(member: member) }
@@ -30,6 +36,16 @@ class Answer < ApplicationRecord
   end
 
   private
+
+  def acceptable_images
+    errors.add(:images, "can't be more than #{MAX_IMAGES} per answer") if images.size > MAX_IMAGES
+    if images.any? { |image| !image.content_type.in?(IMAGE_CONTENT_TYPES) }
+      errors.add(:images, "must be JPEG, PNG, WebP, GIF or HEIC files")
+    end
+    if images.any? { |image| image.byte_size > MAX_IMAGE_SIZE }
+      errors.add(:images, "must be #{MAX_IMAGE_SIZE / 1.megabyte} MB or smaller each")
+    end
+  end
 
   def no_updates_after_delivery
     if issue_question.issue.sent?

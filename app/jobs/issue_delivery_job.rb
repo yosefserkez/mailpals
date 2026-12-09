@@ -3,7 +3,7 @@ class IssueDeliveryJob < ApplicationJob
 
   def perform(issue_id)
     issue = Issue.find_by(id: issue_id)
-    return unless issue
+    return unless issue&.club&.active?
 
     issue.deliver
   end

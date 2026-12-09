@@ -9,6 +9,7 @@ class Club < ApplicationRecord
   validates :theme, inclusion: { in: THEMES }
 
   validates :title, presence: true
+  validates :title, length: { maximum: 60 }, safe_text: true, if: :will_save_change_to_title?
   validates :invite_code, presence: true, uniqueness: true
   validates :default_number_questions, presence: true, numericality: { greater_than: 0, less_than: 5 }
   validates :timezone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }
@@ -115,12 +116,18 @@ class Club < ApplicationRecord
     members.find_by(user: user)
   end
 
+  # Pending invitees (activated_at: nil) are not members yet. They can only accept or
+  # decline, so the policy helpers below look at active memberships only.
+  def active_membership(user)
+    active_members.find_by(user: user)
+  end
+
   def is_member?(user)
-    membership(user).present?
+    active_membership(user).present?
   end
 
   def is_owner?(user)
-    membership(user)&.owner?
+    active_membership(user)&.owner?
   end
 
   def owner_name
@@ -132,7 +139,7 @@ class Club < ApplicationRecord
   end
 
   def can_manage?(user)
-    member = membership(user)
+    member = active_membership(user)
     member&.admin? || member&.owner?
   end
 
@@ -209,7 +216,7 @@ class Club < ApplicationRecord
     self.delivery_frequency ||= 14 # biweekly
     self.delivery_time ||= 8 # 8am
     self.delivery_day ||= 0 # Monday
-    self.active ||= true
+    self.active = true if active.nil?
     self.default_number_questions ||= 1
     self.timezone ||= owner&.timezone || Time.zone.name
   end

@@ -5,7 +5,7 @@ class MemberDeletionTest < ActiveSupport::TestCase
     @owner = create_user
     @club = create_club(owner: @owner)
     @user = create_user
-    @member = add_member(@club, user: @user)
+    @member = add_member(@club, @user)
     @other = @club.members.find_by(user: @owner)
 
     question = @club.issues.first.issue_questions.create!(section: Club.sections.first, title: "Q", prompt: "How are you?", kind: "text")

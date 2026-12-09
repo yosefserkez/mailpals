@@ -28,11 +28,10 @@ class QuestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "random question still works for a club member" do
-    Question.create!(prompt: "Favorite song?", category: "music", asked_by: "MailPals")
     sign_in_as @user
 
     get random_question_club_path(@club)
     assert_response :success
-    assert_equal "Favorite song?", response.parsed_body["prompt"]
+    assert_includes Question.pluck(:prompt), response.parsed_body["prompt"]
   end
 end

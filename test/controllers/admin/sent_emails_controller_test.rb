@@ -1,5 +1,4 @@
 require "test_helper"
-require "minitest/mock"
 
 class Admin::SentEmailsControllerTest < ActionDispatch::IntegrationTest
   admin_emails "admin@example.com"
@@ -41,7 +40,7 @@ class Admin::SentEmailsControllerTest < ActionDispatch::IntegrationTest
   test "refresh_status shows the Resend status" do
     email = log_email(mailer: "UserMailer", to: "a@example.com")
 
-    Resend::Emails.stub(:get, ->(id) { { id: id, last_event: "delivered" } }) do
+    stub_method(Resend::Emails, :get, ->(id) { { id: id, last_event: "delivered" } }) do
       post refresh_status_admin_sent_email_path(email)
     end
     assert_redirected_to admin_sent_email_path(email)
@@ -52,7 +51,7 @@ class Admin::SentEmailsControllerTest < ActionDispatch::IntegrationTest
   test "refresh_status shows an alert when Resend fails" do
     email = log_email(mailer: "UserMailer", to: "a@example.com")
 
-    Resend::Emails.stub(:get, ->(_id) { raise Resend::Error::InvalidRequestError.new("Email not found", 404) }) do
+    stub_method(Resend::Emails, :get, ->(_id) { raise Resend::Error::InvalidRequestError.new("Email not found", 404) }) do
       post refresh_status_admin_sent_email_path(email)
     end
     assert_redirected_to admin_sent_email_path(email)

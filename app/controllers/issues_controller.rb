@@ -2,6 +2,10 @@ class IssuesController < ApplicationController
   layout :resolve_layout
   before_action :set_issue, only: %i[ show edit update destroy deliver ]
 
+  before_action :authorize_club_manager, only: %i[ new create ]
+
+  throttle only: :deliver, to: 5, within: 1.hour, per: :user
+
   # GET /issues or /issues.json
   def index
     @club = Club.find(params[:club_id])
@@ -79,8 +83,9 @@ class IssuesController < ApplicationController
 
   def deliver
     if @issue.sent?
-      @issue.send_delivery_emails
-      redirect_to club_issue_path(@issue.club, @issue), notice: "Issue delivery emails resent."
+      redirect_to club_issue_path(@issue.club, @issue), alert: "This issue was already sent. It can't be sent again."
+    elsif @club.inactive?
+      redirect_to club_issue_path(@issue.club, @issue), alert: "This club is inactive. Activate it to send issues."
     else
       @issue.deliver
       redirect_to club_issue_path(@issue.club, @issue), notice: "Issue delivery emails sent."
@@ -88,6 +93,9 @@ class IssuesController < ApplicationController
   end
 
   private
+    def authorize_club_manager
+      authorize! Club.find(params[:club_id]), to: :manage?
+    end
 
   def resolve_layout
     case action_name

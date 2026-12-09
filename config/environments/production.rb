@@ -81,13 +81,12 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [ :id ]
 
   # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Keep in step with proxy.hosts in config/deploy.yml. The routes redirect the
+  # .cc and www hosts to mailpals.net, so they must pass host authorization too.
+  config.hosts = %w[mailpals.net www.mailpals.net mailpals.cc www.mailpals.cc]
+
+  # kamal-proxy health checks hit /up by container IP, so skip host authorization there.
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
   config.action_mailer.delivery_method = :resend
   config.action_mailer.asset_host = "https://mailpals.net"

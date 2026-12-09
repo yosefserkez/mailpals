@@ -1,4 +1,12 @@
 <%= form_with(model: [@club, member], local: false, class: "grid gap-2", data: { controller: "reset-form", action: "turbo:submit-end->modal#close turbo:submit-end->reset-form#reset" }) do |form| %>
+  <% if member.errors.any? %>
+    <ul id="member_errors" class="text-sm text-red-600">
+      <% member.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
   <div class="grid">
     <%= form.label :display_name, class: "text-left mb-2" %>
     <%= form.text_field :display_name %>

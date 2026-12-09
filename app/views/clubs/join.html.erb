@@ -1,0 +1,12 @@
+<div class="max-w-2xl mx-auto py-8 px-4">
+  <div class="frame p-6">
+    <h1 class="text-2xl font-bold mb-4">Join <%= @club.title %></h1>
+    <p>Owned by <%= @club.owner_name %> · <%= pluralize(@club.active_members.count, "member") %></p>
+    <p class="text-[var(--secondary-color)]">When you join, you get this club's issues by email. You can leave at any time.</p>
+
+    <div class="flex items-center justify-end gap-4 mt-6">
+      <%= link_to "Cancel", clubs_path %>
+      <%= button_to "Join club", join_by_code_path(invite_code: @club.invite_code), method: :post, class: "button" %>
+    </div>
+  </div>
+</div>

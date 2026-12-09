@@ -3,6 +3,8 @@ class Identity::PasswordResetsController < ApplicationController
 
   before_action :set_user, only: %i[ edit update ]
 
+  throttle only: :create, to: 5, within: 1.hour, per: :ip
+
   def new
   end
 
@@ -10,13 +12,10 @@ class Identity::PasswordResetsController < ApplicationController
   end
 
   def create
-    if (@user = User.find_by(email: params[:email]))
-      message = "If an account exists for that email, you will receive an email with instructions to reset your password."
-      send_password_reset_email
-      redirect_to sign_in_path, notice: message
-    else
-      redirect_to new_identity_password_reset_path, alert: "Account not found"
-    end
+    # Same response either way, so this form can't be used to find out who has an account.
+    @user = User.find_by(email: params[:email])
+    send_password_reset_email if @user
+    redirect_to sign_in_path, notice: "If an account exists for that email, you will receive an email with instructions to reset your password."
   end
 
   def update
@@ -30,7 +29,8 @@ class Identity::PasswordResetsController < ApplicationController
   private
 
   def set_user
-    @user = User.find_by_token_for!(:password_reset, params[:sid])
+    # Invitation emails carry a longer-lived :invitation token for the same set-password form.
+    @user = User.find_by_token_for(:password_reset, params[:sid]) || User.find_by_token_for!(:invitation, params[:sid])
   rescue StandardError
     redirect_to new_identity_password_reset_path, alert: "That password reset link is invalid"
   end

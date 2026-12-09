@@ -1,6 +1,6 @@
 class ApplicationMailer < ActionMailer::Base
-  # Internal headers read by SentEmailObserver. Resend forwards only the
-  # headers: hash given to mail(), so these never reach recipients.
+  # Internal headers read by SentEmailObserver. The resend delivery method
+  # (config/initializers/mailer.rb) strips them, so they never reach recipients.
   MAILER_HEADER = "X-Mailpals-Mailer".freeze
   ACTION_HEADER = "X-Mailpals-Action".freeze
   USER_HEADER = "X-Mailpals-User-Id".freeze

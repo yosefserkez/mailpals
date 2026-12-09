@@ -1,6 +1,7 @@
 class Member < ApplicationRecord
   belongs_to :user
   belongs_to :club
+  belongs_to :invited_by, class_name: "User", optional: true
 
   generates_token_for :club_unsubscribe, expires_in: 30.days do
     user_email
@@ -20,12 +21,17 @@ class Member < ApplicationRecord
 
   validates :user_id, uniqueness: { scope: :club_id, message: "is already a member of this club" }
   validate :ensure_one_owner, if: :role_changed?
+  validates :display_name, length: { maximum: 50 }, safe_text: true, allow_blank: true, if: :will_save_change_to_display_name?
+  validate :inviter_verified, on: :create, if: :invited_by
+  validate :within_inviter_limit, on: :create, if: :invited_by
+  validate :within_pending_limit, on: :create, unless: :active?
 
   before_create :set_defaults
 
   attr_accessor :user_email
 
   scope :active, -> { where.not(activated_at: nil) }
+  scope :pending, -> { where(activated_at: nil) }
 
   def name
     display_name
@@ -95,6 +101,27 @@ class Member < ApplicationRecord
   def set_defaults
     self.role ||= :member
     self.display_name ||= user.name
+  end
+
+  def inviter_verified
+    errors.add(:base, "Verify your email address before you invite people.") unless invited_by.verified?
+  end
+
+  def within_inviter_limit
+    limit = InviteLimits.max_per_inviter(invited_by)
+    # Count the inviter's "member_invited" events, not member rows, so deleting a
+    # pending member doesn't give the invite back.
+    sent = invited_by.events.where(action: InviteLimits::INVITE_EVENT, created_at: InviteLimits::INVITER_WINDOW.ago..).count
+    return if sent < limit
+
+    errors.add(:base, "You can send #{limit} invitations per 24 hours. Try again later.")
+  end
+
+  def within_pending_limit
+    return if club.nil? || club.members.pending.count < InviteLimits::MAX_PENDING_PER_CLUB
+
+    errors.add(:base, "This club has #{InviteLimits::MAX_PENDING_PER_CLUB} invitations that are not accepted yet. " \
+                      "Wait for people to accept, or remove some, before you invite more.")
   end
 
   def ensure_one_owner
