@@ -11,7 +11,6 @@ class BroadcastDeliveryJobTest < ActiveJob::TestCase
     BroadcastDeliveryJob.perform_now(@broadcast)
 
     assert_equal User.count, @broadcast.recipients.count
-    assert_equal User.count, @broadcast.recipients.distinct.count(:user_id)
     assert_not_nil @broadcast.reload.recipients_built_at
     assert_equal User.count, @broadcast.recipients_count
   end

@@ -1,6 +1,5 @@
 <% content_for :title, @broadcast.subject %>
 <% if @broadcast.sending? %>
-  <%# Refreshes progress while the send runs. %>
   <meta http-equiv="refresh" content="5">
 <% end %>
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">

@@ -21,7 +21,7 @@ class Admin::Metrics
   end
 
   def club_counts
-    { active: Club.where(active: true).count, paused: Club.where(active: [ false, nil ]).count }
+    { active: Club.active.count, paused: Club.where(active: [ false, nil ]).count }
   end
 
   def series

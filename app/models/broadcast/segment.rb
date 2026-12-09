@@ -21,7 +21,7 @@ module Broadcast::Segment
       when "club_managers"
         User.where(id: Member.where(role: [ :owner, :admin ]).select(:user_id))
       when "recently_active"
-        User.where(id: Session.where(created_at: (days.presence || DEFAULT_DAYS).to_i.days.ago..).select(:user_id))
+        User.where(id: Session.where(created_at: days_for(days).days.ago..).select(:user_id))
       when "no_clubs"
         User.where.not(id: Member.select(:user_id))
       else
@@ -30,8 +30,12 @@ module Broadcast::Segment
     base.marketable
   end
 
+  def self.days_for(days)
+    (days.presence || DEFAULT_DAYS).to_i
+  end
+
   def self.label(key, days: nil)
-    return "Signed in within #{days.presence || DEFAULT_DAYS} days" if key == "recently_active"
+    return "Signed in within #{days_for(days)} days" if key == "recently_active"
 
     LABELS.fetch(key, key)
   end

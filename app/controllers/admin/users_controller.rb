@@ -78,6 +78,6 @@ class Admin::UsersController < AdminController
 
   # Clubs where this user is the only owner. Deleting them would leave the club ownerless.
   def sole_owned_clubs
-    @user.clubs.where(members: { role: :owner }).select { |club| club.members.where(role: :owner).count == 1 }
+    @user.members.owner.includes(:club).select(&:last_owner?).map(&:club)
   end
 end
