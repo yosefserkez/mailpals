@@ -32,8 +32,18 @@ class BroadcastMailerTest < ActionMailer::TestCase
     mail = BroadcastMailer.with(broadcast: @broadcast, user: @user).broadcast
 
     html = mail.html_part.body.decoded
-    assert_includes html, "<strong>hi</strong>"
+    assert_includes html, ">hi</strong>"
     assert_not_includes html, "<script"
+  end
+
+  test "markdown keeps its formatting after premailer inlines the stylesheet" do
+    @broadcast.update!(body: "## Heading\n\nFirst paragraph.\n\n- one\n- two")
+    BroadcastMailer.with(broadcast: @broadcast, user: @user).broadcast.deliver_now
+    doc = Nokogiri::HTML(ActionMailer::Base.deliveries.last.html_part.body.decoded)
+
+    assert_includes doc.at_css("h2")["style"], "font-size: 20px"
+    assert_includes doc.at_css("ul")["style"], "list-style-type: disc"
+    assert_includes doc.at_css("p")["style"], "margin: 0 0 16px"
   end
 
   test "test copies get a [TEST] prefix and no broadcast link in the log" do
