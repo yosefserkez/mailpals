@@ -32,6 +32,12 @@ class Club < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :inactive, -> { where(active: false) }
+  scope :winding_down, -> { active.where(empty_issue_count: 1..) }
+  # A legacy paused club with no stored reason counts as an owner pause, like #pause_reason.
+  scope :paused_for, ->(reason) {
+    reasons = reason.to_s == "owner" ? [ "owner", nil ] : reason.to_s
+    inactive.where(paused_reason: reasons)
+  }
 
   # Base scopes for analytics
   scope :with_member_count, -> {
@@ -163,6 +169,10 @@ class Club < ApplicationRecord
   def pause_reason
     return nil if active?
     paused_reason.presence || "owner"
+  end
+
+  def winding_down?
+    active? && empty_issue_count.positive?
   end
 
   def paused_for_inactivity?
