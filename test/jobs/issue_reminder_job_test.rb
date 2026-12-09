@@ -25,4 +25,11 @@ class IssueReminderJobTest < ActiveJob::TestCase
   test "is a no-op for a missing issue" do
     assert_nothing_raised { IssueReminderJob.perform_now(0, 1.day) }
   end
+
+  test "is a no-op for an inactive club" do
+    @club.update_column(:active, false)
+    assert_no_enqueued_emails do
+      IssueReminderJob.perform_now(@issue.id, 1.day)
+    end
+  end
 end

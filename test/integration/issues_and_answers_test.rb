@@ -197,6 +197,26 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_redirected_to club_issues_url(@club)
   end
 
+
+  test "deliver refuses to send an issue twice" do
+    sign_in_as @alice
+    post club_issue_deliver_path(@club, @issue)
+    assert_no_enqueued_emails do
+      post club_issue_deliver_path(@club, @issue)
+    end
+    assert_redirected_to club_issue_path(@club, @issue)
+    assert_equal "This issue was already sent. It can't be sent again.", flash[:alert]
+  end
+
+  test "deliver refuses for an inactive club" do
+    @club.update_column(:active, false)
+    sign_in_as @alice
+    assert_no_enqueued_emails do
+      post club_issue_deliver_path(@club, @issue)
+    end
+    assert_not @issue.reload.sent?
+  end
+
   private
 
   def photo_answer_for(member)

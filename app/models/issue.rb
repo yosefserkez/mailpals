@@ -117,7 +117,7 @@ class Issue < ApplicationRecord
   end
 
   def deliver(send_emails = true, notify_club = true)
-    return if sent?
+    return if sent? || club.inactive?
     remove_all_jobs_for_issue
 
     send_delivery_emails if send_emails
@@ -126,13 +126,15 @@ class Issue < ApplicationRecord
   end
 
   def send_delivery_emails
+    return if club.inactive?
+
     club.members.active.each do |member|
       IssueMailer.deliver_issue(member, self).deliver_later
     end
   end
 
   def send_reminder_emails
-    return unless in_progress?
+    return unless in_progress? && club.active?
 
     club.members.active.each do |member|
       unless answered_by?(member)

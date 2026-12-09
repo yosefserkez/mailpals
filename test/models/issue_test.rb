@@ -38,4 +38,23 @@ class IssueTest < ActiveSupport::TestCase
   test "creating an issue without deliver_at raises" do
     assert_raises(NoMethodError) { @club.issues.create(title: "No date") }
   end
+
+  test "deliver is a no-op for an inactive club" do
+    @club.update_column(:active, false)
+    assert_no_enqueued_emails do
+      @issue.reload.deliver
+    end
+    assert_not @issue.sent?
+  end
+
+  test "delivery and reminders go to active members only" do
+    add_member(@club, users(:bob))
+    add_member(@club, users(:carol), active: false)
+    assert_enqueued_emails 2 do
+      @issue.send_delivery_emails
+    end
+    assert_enqueued_emails 2 do
+      @issue.send_reminder_emails
+    end
+  end
 end

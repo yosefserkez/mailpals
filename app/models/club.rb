@@ -209,7 +209,7 @@ class Club < ApplicationRecord
     self.delivery_frequency ||= 14 # biweekly
     self.delivery_time ||= 8 # 8am
     self.delivery_day ||= 0 # Monday
-    self.active ||= true
+    self.active = true if active.nil?
     self.default_number_questions ||= 1
     self.timezone ||= owner&.timezone || Time.zone.name
   end

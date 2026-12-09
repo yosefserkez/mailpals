@@ -16,9 +16,11 @@ class ClubTest < ActiveSupport::TestCase
     assert_match(/\A\h{24}\z/, club.invite_code)
   end
 
-  # Current behavior: set_defaults uses `active ||= true`, so a new club can't start inactive.
-  test "new club ignores active: false" do
-    assert Club.new(title: "Paused", active: false).active
+  test "new club can start inactive" do
+    assert_not Club.new(title: "Paused", active: false).active
+    club = create_club(owner: @alice, active: false)
+    assert club.reload.inactive?
+    assert_equal 0, club.issues.count
   end
 
   test "validates theme, title and question count" do

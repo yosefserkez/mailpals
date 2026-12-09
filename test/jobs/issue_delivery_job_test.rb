@@ -39,4 +39,12 @@ class IssueDeliveryJobTest < ActiveJob::TestCase
   test "is a no-op for a missing issue" do
     assert_nothing_raised { IssueDeliveryJob.perform_now(0) }
   end
+
+  test "is a no-op for an inactive club" do
+    @club.update_column(:active, false)
+    assert_no_enqueued_emails do
+      IssueDeliveryJob.perform_now(@issue.id)
+    end
+    assert_not @issue.reload.sent?
+  end
 end

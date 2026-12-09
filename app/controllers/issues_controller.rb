@@ -79,8 +79,9 @@ class IssuesController < ApplicationController
 
   def deliver
     if @issue.sent?
-      @issue.send_delivery_emails
-      redirect_to club_issue_path(@issue.club, @issue), notice: "Issue delivery emails resent."
+      redirect_to club_issue_path(@issue.club, @issue), alert: "This issue was already sent. It can't be sent again."
+    elsif @club.inactive?
+      redirect_to club_issue_path(@issue.club, @issue), alert: "This club is inactive. Activate it to send issues."
     else
       @issue.deliver
       redirect_to club_issue_path(@issue.club, @issue), notice: "Issue delivery emails sent."

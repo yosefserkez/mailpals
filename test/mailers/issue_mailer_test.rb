@@ -50,4 +50,20 @@ class IssueMailerTest < ActionMailer::TestCase
     message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
     assert_no_match "Secret from Bob", message.html_part.body.to_s
   end
+
+  test "sends nothing for an inactive club" do
+    @club.update_column(:active, false)
+    assert_no_emails do
+      IssueMailer.reply_reminder(@bob_member, @issue).deliver_now
+      IssueMailer.deliver_issue(@bob_member, @issue).deliver_now
+    end
+  end
+
+  test "sends nothing to a pending member" do
+    carol = add_member(@club, users(:carol), active: false)
+    assert_no_emails do
+      IssueMailer.reply_reminder(carol, @issue).deliver_now
+      IssueMailer.deliver_issue(carol, @issue).deliver_now
+    end
+  end
 end
