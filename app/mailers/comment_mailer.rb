@@ -6,6 +6,8 @@ class CommentMailer < ApplicationMailer
     @commenter = comment.member
 
     return if @author == @commenter
+
+    log_recipient @author.user
     mail(
       to: @author.user.email,
       subject: "New comment on your answer in #{@answer.issue.club.title}"

@@ -3,6 +3,7 @@ class UserMailer < ApplicationMailer
     @user = params[:user]
     @signed_id = @user.generate_token_for(:password_reset)
 
+    log_recipient @user
     mail to: @user.email, subject: "Reset your password"
   end
 
@@ -10,6 +11,7 @@ class UserMailer < ApplicationMailer
     @user = params[:user]
     @signed_id = @user.generate_token_for(:email_verification)
 
+    log_recipient @user
     mail to: @user.email, subject: "Verify your email"
   end
 
@@ -20,6 +22,7 @@ class UserMailer < ApplicationMailer
     @unsubscribe_token = params[:member].generate_token_for(:club_unsubscribe)
     @signed_id = @user.generate_token_for(:password_reset)
 
+    log_recipient @user
     mail(to: @user.email, subject: "Welcome to #{@club.title}!")
   end
 
