@@ -18,8 +18,6 @@ servers:
 proxy:
   ssl: true
   hosts:
-    - mailpals.cc
-    - www.mailpals.cc
     - mailpals.net
     - www.mailpals.net
 
