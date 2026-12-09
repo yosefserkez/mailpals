@@ -30,8 +30,20 @@
       <figcaption class="text-sm font-medium mb-2">Answer links in this window</figcaption>
       <table class="w-full text-sm">
         <% labels = { "answer_link_opened" => "Opened (includes mail scanners)", "answer_link_saved" => "Saved answers", "answer_link_dead" => "Dead link opened", "answer_sign_in_wall" => "Old reply link hit sign-in" } %>
-        <% engagement.link_events_weekly.each do |name, points| %>
-          <tr class="border-t border-gray-100"><td class="py-1"><%= labels.fetch(name, name) %></td><td class="py-1 text-right"><%= points.sum(&:last) %></td></tr>
+        <% events = engagement.events_weekly %>
+        <% events.each do |name, points| %>
+          <% next unless labels.key?(name) %>
+          <tr class="border-t border-gray-100"><td class="py-1"><%= labels[name] %></td><td class="py-1 text-right"><%= points.sum(&:last) %></td></tr>
+        <% end %>
+      </table>
+    </figure>
+
+    <figure class="bg-white border border-gray-200 rounded p-4">
+      <figcaption class="text-sm font-medium mb-2">Phone nudges in this window</figcaption>
+      <table class="w-full text-sm">
+        <% labels = { "push_reminder_opened" => "Reminder tapped", "push_answer_saved" => "Saved answers after a reminder tap", "push_issue_opened" => "New issue tapped", "push_comment_opened" => "Comment tapped" } %>
+        <% labels.each do |name, label| %>
+          <tr class="border-t border-gray-100"><td class="py-1"><%= label %></td><td class="py-1 text-right"><%= events.fetch(name).sum(&:last) %></td></tr>
         <% end %>
       </table>
     </figure>

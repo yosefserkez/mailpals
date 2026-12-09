@@ -25,9 +25,11 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
 
   test "confirmed admin sees the overview" do
     sign_in_as create_admin
+    AnalyticsEvent.record("push_reminder_opened", user: users(:bob))
     get admin_root_path
     assert_response :success
     assert_select "h2", "Answering"
+    assert_select "tr", text: /Reminder tapped\s*1/
     get admin_root_path(window: 90)
     assert_response :success
   end

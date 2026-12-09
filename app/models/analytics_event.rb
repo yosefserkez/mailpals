@@ -6,6 +6,10 @@ class AnalyticsEvent < ApplicationRecord
     answer_link_saved
     answer_link_dead
     answer_sign_in_wall
+    push_reminder_opened
+    push_issue_opened
+    push_comment_opened
+    push_answer_saved
   ].freeze
 
   validates :name, inclusion: { in: NAMES }

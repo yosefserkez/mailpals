@@ -38,7 +38,7 @@ class Admin::Engagement
   end
 
   # { event name => [[week start, count], ...] } for the window.
-  def link_events_weekly
+  def events_weekly
     counts = AnalyticsEvent.where(created_at: window_range).pluck(:name, :created_at)
                            .map { |name, at| [ name, at.to_date.beginning_of_week ] }.tally
     AnalyticsEvent::NAMES.index_with do |name|

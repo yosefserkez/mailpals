@@ -87,9 +87,9 @@ class Admin::EngagementTest < ActiveSupport::TestCase
     AnalyticsEvent.record("answer_link_opened", member: @bob, issue: issue)
     AnalyticsEvent.create!(name: "answer_link_opened", created_at: 60.days.ago)
 
-    opened = engagement.link_events_weekly.fetch("answer_link_opened")
+    opened = engagement.events_weekly.fetch("answer_link_opened")
     assert_equal 1, opened.sum(&:last)
-    assert_equal 0, engagement.link_events_weekly.fetch("answer_link_saved").sum(&:last)
+    assert_equal 0, engagement.events_weekly.fetch("answer_link_saved").sum(&:last)
   end
 
   test "thin clubs are active clubs whose recent issues average one or two answerers" do

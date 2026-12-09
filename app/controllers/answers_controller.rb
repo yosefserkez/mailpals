@@ -20,6 +20,7 @@ class AnswersController < ApplicationController
   def create
     submission = AnswerSubmission.from_params(params, member: @member, issue: @issue)
     submission.save!
+    record_push_answer
     redirect_to club_issues_url(@club), notice: "Answers saved.", flash: { confetti: true }
   rescue ActiveRecord::RecordInvalid => exception
     @answers = submission.answers
@@ -34,6 +35,14 @@ class AnswersController < ApplicationController
   end
 
   private
+
+  # Answers saved after a tap on the reminder nudge (see ApplicationController#record_push_tap).
+  def record_push_answer
+    return unless session[:push_reminder_issue_id] == @issue.id
+
+    session.delete(:push_reminder_issue_id)
+    AnalyticsEvent.record("push_answer_saved", member: @member, issue: @issue)
+  end
 
   def set_current
     @club = Club.find(params[:club_id])
