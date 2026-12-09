@@ -1,0 +1,48 @@
+<div class="md:max-w-2xl md:mx-auto pt-15 overflow-auto">
+  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
+    <h1 class="text-2xl my-1"><%= @club.title %></h1>
+    <h3 class="text-lg"><%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %></h3>
+    <hr class="my-1">
+
+    <p class="mt-5">Hello <%= @member.display_name %>,</p>
+
+    <% if @last_call %>
+      <h2 class="text-xl mt-5">📣 Last call</h2>
+      <p class="mt-5">Nobody answered <%= @issue.title %> either. The crickets are getting comfortable.</p>
+      <p class="mt-5">If the next issue comes back empty too, I'll put <%= @club.title %> down for a nap and stop filling your inbox. No hard feelings. Anyone in the club can wake it up later.</p>
+    <% else %>
+      <h2 class="text-xl mt-5">🦗 Crickets</h2>
+      <p class="mt-5">Nobody answered <%= @issue.title %>, so instead of an empty newsletter you get this note. It happens. Life is busy.</p>
+      <p class="mt-5">If the next <%= pluralize(@issues_left, "issue") %> come back empty too, I'll pause the club so it stops cluttering your inbox.</p>
+    <% end %>
+
+    <% if @next_issue %>
+      <div class="mt-5 text-center">
+        <%= link_to "Answer the next issue", club_issue_new_reply_url(@club, @next_issue), class: "underline" %>
+      </div>
+      <p class="mt-5">One answer from anyone keeps the club going. Even a short one counts.</p>
+    <% end %>
+
+    <% if @member.can_manage? %>
+      <h2 class="text-xl mt-8">🛠️ For the club owner</h2>
+      <p class="mt-3">A few things that tend to help:</p>
+      <ul class="mt-3 list-disc pl-5">
+        <li>Send it less often, so there's more to say each time.</li>
+        <li>Ask fewer questions, or swap them for ones that are easier to answer.</li>
+        <li>Invite someone new to stir things up.</li>
+        <li>Nudge a friend directly. A text still works wonders.</li>
+      </ul>
+      <div class="mt-5 text-center">
+        <%= link_to "Change club settings", edit_club_url(@club), class: "underline" %>
+      </div>
+    <% end %>
+
+    <p class="mt-10 text-sm">Don't want these emails? You can <%= link_to "leave this club", unsubscribe_club_url(@unsubscribe_token), class: "underline" %>.</p>
+
+    <div class="mt-10 text-center">
+      <%= link_to root_url do %>
+        <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto' %>
+      <% end %>
+    </div>
+  </div>
+</div>

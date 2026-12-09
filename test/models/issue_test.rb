@@ -6,12 +6,22 @@ class IssueTest < ActiveSupport::TestCase
     @issue = current_issue_for(@club)
   end
 
-  test "deliver marks the issue sent and enqueues emails" do
-    assert_enqueued_emails 1 do
-      @issue.deliver
+  test "deliver marks the issue sent and enqueues the newsletter" do
+    create_answer(@club.membership(users(:alice)), question_for(@issue))
+    assert_enqueued_email_with IssueMailer, :deliver_issue, args: [ @club.membership(users(:alice)), @issue ] do
+      assert_equal :newsletter, @issue.deliver
     end
     assert @issue.sent?
     assert_includes Issue.sent, @issue
+  end
+
+  test "an issue is empty until someone answers with words or a picture" do
+    member = @club.membership(users(:alice))
+    assert @issue.empty?
+    create_answer(member, question_for(@issue), content: "   ")
+    assert @issue.empty?
+    Answer.last.update!(content: "Real answer")
+    assert_not @issue.empty?
   end
 
   test "sent issue can't be edited" do

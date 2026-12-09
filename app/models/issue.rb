@@ -117,13 +117,49 @@ class Issue < ApplicationRecord
     deliver_at - Time.current
   end
 
+  DELIVERY_NOTICES = {
+    newsletter: "Issue delivery emails sent.",
+    quiet: "Nobody answered, so members got a nobody-answered note instead of an empty newsletter.",
+    silent: "Nobody answered. No email went out this time.",
+    paused: "Nobody answered for a while, so the club is now paused for inactivity.",
+    sent: "Issue marked as sent."
+  }.freeze
+
+  def self.delivery_notice(outcome)
+    DELIVERY_NOTICES.fetch(outcome, DELIVERY_NOTICES[:sent])
+  end
+
+  # Returns what went out: :newsletter, :quiet (a nobody-answered note), :silent (nothing,
+  # mid-countdown), :paused (the club went to sleep), or :sent when emails were skipped.
   def deliver(send_emails = true, notify_club = true)
     return if sent? || club.inactive?
     remove_all_jobs_for_issue
 
-    send_delivery_emails if send_emails
-    update(sent_at: Time.current)
+    if send_emails && !empty?
+      send_delivery_emails
+      mark_sent(notify_club)
+      club.reset_countdown!
+      return :newsletter
+    end
+
+    # Mark sent and queue the next issue first: an inactivity pause deletes unsent issues,
+    # and the nobody-answered note links to the next one.
+    mark_sent(notify_club)
+    return :sent unless send_emails
+
+    club.handle_quiet_issue(self)
+  end
+
+  def mark_sent(notify_club)
+    update!(sent_at: Time.current)
     club.notify_club_of_delivery(self) if notify_club
+  end
+  private :mark_sent
+
+  # True when no answer has words or a picture. The answer form saves a row for every
+  # question, blank ones included, so rows alone don't count.
+  def empty?
+    enabled_answers.with_attached_images.all?(&:unanswered?)
   end
 
   def send_delivery_emails

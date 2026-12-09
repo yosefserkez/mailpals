@@ -1,0 +1,26 @@
+<div class="md:max-w-2xl md:mx-auto pt-15 overflow-auto">
+  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
+    <h1 class="text-2xl my-1"><%= @club.title %></h1>
+    <hr class="my-1">
+
+    <p class="mt-5">Hello <%= @member.display_name %>,</p>
+
+    <h2 class="text-xl mt-5">😴 Taking a nap</h2>
+    <p class="mt-5">Nobody has answered <%= @club.title %> in a while, so I've paused it. No more issues or reminders will land in your inbox.</p>
+    <p class="mt-5">All your old answers are safe. If you miss it, one click wakes it back up and new issues start on the usual schedule.</p>
+
+    <div class="mt-5 text-center">
+      <%= link_to "Wake up #{@club.title}", club_wakeup_url(@wake_token), class: "underline" %>
+    </div>
+
+    <p class="mt-5">Sweet dreams. 🌙</p>
+
+    <p class="mt-10 text-sm">Done with this club for good? You can <%= link_to "leave it", unsubscribe_club_url(@unsubscribe_token), class: "underline" %>.</p>
+
+    <div class="mt-10 text-center">
+      <%= link_to root_url do %>
+        <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto' %>
+      <% end %>
+    </div>
+  </div>
+</div>

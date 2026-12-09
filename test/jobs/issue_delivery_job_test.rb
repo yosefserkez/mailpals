@@ -13,6 +13,7 @@ class IssueDeliveryJobTest < ActiveJob::TestCase
   end
 
   test "delivers the issue to active members and generates the next issue" do
+    create_answer(@club.membership(users(:bob)), question_for(@issue))
     assert_enqueued_emails 2 do
       assert_difference "@club.issues.count", 1 do
         IssueDeliveryJob.perform_now(@issue.id)
@@ -23,10 +24,19 @@ class IssueDeliveryJobTest < ActiveJob::TestCase
   end
 
   test "delivered emails render" do
+    create_answer(@club.membership(users(:bob)), question_for(@issue))
     perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
       IssueDeliveryJob.perform_now(@issue.id)
     end
     assert_equal %w[alice@example.com bob@example.com], ActionMailer::Base.deliveries.flat_map(&:to).sort
+  end
+
+  test "a newsletter that fails partway stays unsent so the job can run again" do
+    create_answer(@club.membership(users(:bob)), question_for(@issue))
+    stub_method(IssueMailer, :deliver_issue, ->(*) { raise "mail queue down" }) do
+      assert_raises(RuntimeError) { IssueDeliveryJob.perform_now(@issue.id) }
+    end
+    assert_not @issue.reload.sent?, "mark the issue sent only after its emails are queued"
   end
 
   test "is a no-op for an already sent issue" do

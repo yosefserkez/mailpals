@@ -30,9 +30,9 @@ class Admin::IssuesController < AdminController
       audit!("issue.resend", @issue, club: @issue.club.title, recipients: recipients)
       redirect_to admin_issue_path(@issue), notice: "Delivery emails resent to #{recipients} members."
     else
-      @issue.deliver
-      audit!("issue.deliver", @issue, club: @issue.club.title, recipients: recipients)
-      redirect_to admin_issue_path(@issue), notice: "Issue delivered to #{recipients} members."
+      outcome = @issue.deliver
+      audit!("issue.deliver", @issue, club: @issue.club.title, recipients: recipients, outcome: outcome)
+      redirect_to admin_issue_path(@issue), notice: Issue.delivery_notice(outcome)
     end
   end
 

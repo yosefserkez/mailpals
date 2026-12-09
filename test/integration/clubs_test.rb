@@ -114,6 +114,37 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_equal 7, @club.reload.delivery_frequency
   end
 
+  test "an owner pause from settings is recorded as the owner's" do
+    sign_in_as @alice
+    patch club_path(@club), params: { club: { active: "0" } }
+    assert_equal "owner", @club.reload.pause_reason
+  end
+
+  test "an owner cannot lift an admin suspension from settings" do
+    @club.suspend_by_admin
+    @club.update!(active: false)
+    sign_in_as @alice
+
+    patch club_path(@club), params: { club: { active: "1" } }
+    assert_response :unprocessable_entity
+    @club.reload
+    assert @club.inactive?
+    assert_equal "admin", @club.pause_reason
+    assert_empty @club.issues.unsent
+
+    get edit_club_path(@club)
+    assert_match "MailPals paused this club", response.body
+    assert_no_match "Activate Club", response.body
+  end
+
+  test "settings explain a club that paused itself from inactivity" do
+    @club.pause_for_inactivity!
+    sign_in_as @alice
+    get edit_club_path(@club)
+    assert_response :success
+    assert_match "fell asleep", response.body
+  end
+
   test "update club via turbo stream" do
     sign_in_as @alice
     patch club_path(@club), params: { club: { title: "Streamed" } }, as: :turbo_stream

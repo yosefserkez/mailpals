@@ -35,13 +35,21 @@
   <% end %>
 
 
+  <% if club.persisted? && club.paused_for_inactivity? %>
+    <p class="mt-6 text-sm text-gray-600">😴 This club fell asleep after a few issues in a row went unanswered. Activate it to start a new issue today.</p>
+  <% elsif club.persisted? && club.suspended_by_admin? %>
+    <p class="mt-6 text-sm text-gray-600">🚧 MailPals paused this club. Get in touch with us to restart it.</p>
+  <% end %>
+
   <div class="mt-6 flex justify-between">
     <% if club.persisted? %>
+      <% unless club.suspended_by_admin? %>
       <%= button_tag @club.active? ? "Pause Club" : "Activate", 
           type: "button", 
           class: "button outline #{@club.active? ? 'danger' : 'success'}", 
           onclick: "document.querySelector('[data-modal-target=\"toggle-club-status-modal\"]').click()"
          %>
+      <% end %>
       
       <%= button_tag "Delete Club", 
           type: "button", 
@@ -68,6 +76,7 @@
     <p class="text-[var(--danger-color)]">This action cannot be undone.</p>
   <% end %>
 
+  <% unless club.suspended_by_admin? %>
   <%= render 'shared/modal',
             modal_id: 'toggle-club-status-modal',
             data: { modal_target: "toggle-club-status-modal" },
@@ -88,5 +97,6 @@
     <% else %>
       <p>Are you sure you want to activate this club? New issues will be generated.</p>
     <% end %>
+  <% end %>
   <% end %>
 <% end %>

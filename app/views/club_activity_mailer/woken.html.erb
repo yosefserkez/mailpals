@@ -1,0 +1,22 @@
+<div class="md:max-w-2xl md:mx-auto pt-15 overflow-auto">
+  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
+    <h1 class="text-2xl my-1"><%= @club.title %></h1>
+    <hr class="my-1">
+
+    <p class="mt-5">Hello <%= @member.display_name %>,</p>
+
+    <h2 class="text-xl mt-5">☀️ Rise and shine</h2>
+    <p class="mt-5"><%= @waker.display_name %> just woke <%= @club.title %> up from its nap. A new issue is open, and the next one goes out on the usual schedule.</p>
+    <p class="mt-5">Someone missed you all. Maybe answer first this time?</p>
+
+    <div class="mt-5 text-center">
+      <%= link_to "Go to #{@club.title}", club_issues_url(@club), class: "underline" %>
+    </div>
+
+    <div class="mt-10 text-center">
+      <%= link_to root_url do %>
+        <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto' %>
+      <% end %>
+    </div>
+  </div>
+</div>

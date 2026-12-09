@@ -1,0 +1,9 @@
+<div class="max-w-2xl mx-auto py-8 px-4">
+  <div class="bg-white rounded-lg shadow p-6 text-center">
+    <h1 class="text-2xl font-bold mb-4">😴 <%= @club.title %> is taking a nap</h1>
+    <p class="text-gray-600 mb-6">Wake it up and a new issue opens today. The next ones go out on the usual schedule.</p>
+
+    <%= button_to "☀️ Wake up #{@club.title}", club_wakeup_path(token: params[:token]),
+        class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+  </div>
+</div>
