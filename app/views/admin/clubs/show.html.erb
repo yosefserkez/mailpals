@@ -2,7 +2,7 @@
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
   <div>
     <h1 class="text-2xl font-semibold"><%= @club.title %></h1>
-    <p class="text-sm text-gray-500"><%= @club.active? ? "Active" : "Paused" %> · created <%= @club.created_at.strftime("%Y-%m-%d") %></p>
+    <p class="text-sm text-gray-500"><%= @club.winding_down? ? "Winding down" : @club.active? ? "Active" : "Paused" %> · created <%= @club.created_at.strftime("%Y-%m-%d") %></p>
   </div>
   <div class="flex gap-2">
     <%= link_to edit_admin_club_path(@club), class: "button outline inline-flex items-center gap-1" do %>
@@ -31,6 +31,13 @@
     <dt class="text-gray-500">Delivery day</dt><dd><%= Club.delivery_days.key(@club.delivery_day)&.to_s&.titleize || @club.delivery_day %></dd>
     <dt class="text-gray-500">Delivery time</dt><dd><%= @club.delivery_time %>:00</dd>
     <dt class="text-gray-500">Invite code</dt><dd class="font-mono text-xs"><%= @club.invite_code %></dd>
+    <% if @club.inactive? %>
+      <dt class="text-gray-500">Pause reason</dt><dd><%= @club.pause_reason %></dd>
+      <dt class="text-gray-500">Paused at</dt><dd><%= @club.paused_at&.strftime("%Y-%m-%d %H:%M") || "—" %></dd>
+    <% elsif @club.winding_down? %>
+      <dt class="text-gray-500">Empty issues</dt><dd><%= @club.empty_issue_count %></dd>
+      <dt class="text-gray-500">First empty issue</dt><dd><%= @club.first_empty_issue_at&.strftime("%Y-%m-%d") || "—" %></dd>
+    <% end %>
   </dl>
   <% if @club.description.present? %>
     <p class="text-sm mt-3"><%= @club.description %></p>

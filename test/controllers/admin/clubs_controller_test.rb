@@ -77,7 +77,104 @@ class Admin::ClubsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @admin
 
     get admin_clubs_path(status: "paused")
-    assert_select "td", text: "Paused (inactivity)"
+    assert_select "td", text: /\APaused \(inactivity\)/
+  end
+
+  test "filters clubs that are winding down" do
+    quiet = create_club(title: "Quiet Club")
+    quiet.update_columns(empty_issue_count: 2, first_empty_issue_at: 1.week.ago)
+    napping = create_club(title: "Napping Club")
+    napping.update_columns(active: false, paused_reason: "inactivity", empty_issue_count: 3)
+    sign_in_as @admin
+
+    get admin_clubs_path(status: "winding_down")
+    assert_response :success
+    assert_select "td a", text: "Quiet Club"
+    assert_select "td a", text: "Napping Club", count: 0
+    assert_select "td a", text: "Book Club", count: 0
+  end
+
+  test "filters paused clubs by reason" do
+    owner = create_club(title: "Owner Club")
+    owner.update!(active: false)
+    legacy = create_club(title: "Legacy Club")
+    legacy.update_columns(active: false, paused_reason: nil)
+    admin = create_club(title: "Admin Club")
+    admin.active = false
+    admin.suspend_by_admin
+    admin.save!
+    napping = create_club(title: "Napping Club")
+    napping.pause_for_inactivity!
+    sign_in_as @admin
+
+    get admin_clubs_path(status: "paused_owner")
+    assert_select "td a", text: "Owner Club"
+    assert_select "td a", text: "Legacy Club"
+    assert_select "td a", text: "Admin Club", count: 0
+    assert_select "td a", text: "Napping Club", count: 0
+    assert_select "td a", text: "Book Club", count: 0
+
+    get admin_clubs_path(status: "paused_admin")
+    assert_select "td a", text: "Admin Club"
+    assert_select "td a", text: "Owner Club", count: 0
+    assert_select "td a", text: "Napping Club", count: 0
+
+    get admin_clubs_path(status: "paused_inactivity")
+    assert_select "td a", text: "Napping Club"
+    assert_select "td a", text: "Admin Club", count: 0
+    assert_select "td a", text: "Legacy Club", count: 0
+  end
+
+  test "an unknown status shows all clubs" do
+    paused = create_club(title: "Sleepy Club")
+    paused.update!(active: false)
+    sign_in_as @admin
+
+    get admin_clubs_path(status: "bogus")
+    assert_response :success
+    assert_select "td a", text: "Sleepy Club"
+    assert_select "td a", text: "Book Club"
+  end
+
+  test "the club list shows the countdown and the pause date" do
+    @club.update_columns(empty_issue_count: 2, first_empty_issue_at: 1.week.ago)
+    sleepy = create_club(title: "Sleepy Club")
+    travel_to Time.zone.local(2026, 11, 2, 12) do
+      sleepy.pause_for_inactivity!
+    end
+    sign_in_as @admin
+
+    get admin_clubs_path
+    assert_select "th", text: "Empty issues"
+    assert_select "tr:has(a:contains('Book Club')) td", text: "Winding down (2 empty)"
+    assert_select "tr:has(a:contains('Book Club')) td", text: "2"
+    assert_select "tr:has(a:contains('Sleepy Club')) td", text: "Paused (inactivity) since 2026-11-02"
+    assert_select "tr:has(a:contains('Sleepy Club')) td", text: "—"
+  end
+
+  test "the club page shows the countdown when winding down" do
+    @club.update_columns(empty_issue_count: 2, first_empty_issue_at: Time.zone.local(2026, 11, 20, 12))
+    sign_in_as @admin
+
+    get admin_club_path(@club)
+    assert_select "dt", text: "Empty issues"
+    assert_select "dd", text: "2"
+    assert_select "dt", text: "First empty issue"
+    assert_select "dd", text: "2026-11-20"
+  end
+
+  test "the club page shows why and when a club paused" do
+    travel_to Time.zone.local(2026, 11, 2, 12) do
+      @club.pause_for_inactivity!
+    end
+    sign_in_as @admin
+
+    get admin_club_path(@club)
+    assert_select "dt", text: "Pause reason"
+    assert_select "dd", text: "inactivity"
+    assert_select "dt", text: "Paused at"
+    assert_select "dd", text: "2026-11-02 12:00"
+    assert_select "dt", text: "Empty issues", count: 0
   end
 
   test "deleting a club whose members have answers succeeds and writes an audit row" do

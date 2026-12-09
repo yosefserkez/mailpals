@@ -117,6 +117,40 @@ class ClubTest < ActiveSupport::TestCase
     assert_not club.paused_for_inactivity?
   end
 
+  test "winding_down lists active clubs with empty issues" do
+    quiet = create_club(owner: @alice, title: "Quiet")
+    quiet.update_columns(empty_issue_count: 1, first_empty_issue_at: 1.week.ago)
+    napping = create_club(owner: @alice, title: "Napping")
+    napping.update_columns(active: false, paused_reason: "inactivity", empty_issue_count: 3)
+    busy = create_club(owner: @alice, title: "Busy")
+
+    assert_includes Club.winding_down, quiet
+    assert_not_includes Club.winding_down, napping
+    assert_not_includes Club.winding_down, busy
+    assert quiet.winding_down?
+    assert_not napping.winding_down?
+    assert_not busy.winding_down?
+  end
+
+  test "paused_for filters paused clubs by reason and reads nil as owner" do
+    owner = create_club(owner: @alice, title: "Owner")
+    owner.update!(active: false)
+    legacy = create_club(owner: @alice, title: "Legacy")
+    legacy.update_columns(active: false, paused_reason: nil)
+    admin = create_club(owner: @alice, title: "Admin")
+    admin.active = false
+    admin.suspend_by_admin
+    admin.save!
+    napping = create_club(owner: @alice, title: "Napping")
+    napping.pause_for_inactivity!
+    active = create_club(owner: @alice, title: "Active")
+
+    assert_equal [ owner, legacy ].sort_by(&:id), Club.paused_for("owner").order(:id).to_a
+    assert_equal [ admin ], Club.paused_for("admin").to_a
+    assert_equal [ napping ], Club.paused_for("inactivity").to_a
+    assert_not_includes Club.paused_for("owner"), active
+  end
+
   test "activating clears the pause and the countdown" do
     club = create_club(owner: @alice)
     club.update_columns(empty_issue_count: 2, first_empty_issue_at: 1.week.ago)

@@ -6,8 +6,7 @@ class Admin::ClubsController < AdminController
   def index
     scope = Club.all
     scope = scope.where("clubs.title LIKE ?", "%#{Club.sanitize_sql_like(params[:q])}%") if params[:q].present?
-    scope = scope.active if params[:status] == "active"
-    scope = scope.inactive if params[:status] == "paused"
+    scope = filter_by_status(scope, params[:status])
 
     @clubs = paginate(apply_sort(scope, { "created" => :created_at, "title" => :title }, default: "created")).to_a
     ids = @clubs.map(&:id)
@@ -41,6 +40,16 @@ class Admin::ClubsController < AdminController
   end
 
   private
+
+  def filter_by_status(scope, status)
+    case status
+    when "active" then scope.active
+    when "winding_down" then scope.winding_down
+    when "paused" then scope.inactive
+    when *Club::PAUSE_REASONS.map { |reason| "paused_#{reason}" } then scope.paused_for(status.delete_prefix("paused_"))
+    else scope
+    end
+  end
 
   def set_club
     @club = Club.find(params[:id])
