@@ -44,10 +44,20 @@ class Admin::IssuesControllerTest < ActionDispatch::IntegrationTest
 
     assert_enqueued_jobs 2, only: ActionMailer::MailDeliveryJob do
       assert_difference -> { AdminAction.where(action: "issue.resend").count }, 1 do
-        post deliver_admin_issue_path(@issue)
+        post deliver_admin_issue_path(@issue), params: { intent: "resend" }
       end
     end
     assert_redirected_to admin_issue_path(@issue)
     assert_equal sent_at, @issue.reload.sent_at
+  end
+
+  test "a deliver click from a stale page does not resend a delivered issue" do
+    @issue.update_column(:sent_at, 1.minute.ago)
+
+    assert_no_enqueued_jobs only: ActionMailer::MailDeliveryJob do
+      post deliver_admin_issue_path(@issue), params: { intent: "deliver" }
+    end
+    assert_redirected_to admin_issue_path(@issue)
+    assert_match "already delivered", flash[:alert]
   end
 end

@@ -3,10 +3,10 @@
     <span class="text-gray-500">Page <%= current_page %> of <%= total_pages %></span>
     <div class="flex gap-2">
       <% if current_page > 1 %>
-        <%= link_to "Previous", url_for(request.query_parameters.merge(page: current_page - 1)), class: "button outline" %>
+        <%= link_to "Previous", "#{request.path}?#{request.query_parameters.merge("page" => current_page - 1).to_query}", class: "button outline" %>
       <% end %>
       <% if current_page < total_pages %>
-        <%= link_to "Next", url_for(request.query_parameters.merge(page: current_page + 1)), class: "button outline" %>
+        <%= link_to "Next", "#{request.path}?#{request.query_parameters.merge("page" => current_page + 1).to_query}", class: "button outline" %>
       <% end %>
     </div>
   </nav>

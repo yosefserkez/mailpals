@@ -7,7 +7,7 @@ class Admin::IssuesController < AdminController
     @status = params[:status] == "sent" ? "sent" : "upcoming"
     scope = Issue.includes(:club)
     scope = if @status == "sent"
-      scope.where.not(sent_at: nil).order(sent_at: :desc)
+      scope.sent
     else
       scope.unsent.order(deliver_at: :asc)
     end
@@ -16,13 +16,15 @@ class Admin::IssuesController < AdminController
 
   def show
     @questions = @issue.issue_questions.includes(answers: :member)
-    @recipient_count = @issue.club.members.active.count
+    @recipient_count = @issue.club.active_members.count
   end
 
-  # Mirrors IssuesController#deliver: an unsent issue is delivered now,
-  # a sent issue gets its delivery emails again.
   def deliver
-    recipients = @issue.club.members.active.count
+    recipients = @issue.club.active_members.count
+    if @issue.sent? && params[:intent] != "resend"
+      return redirect_to admin_issue_path(@issue), alert: "This issue was already delivered. Reload the page and confirm again to resend it."
+    end
+
     if @issue.sent?
       @issue.send_delivery_emails
       audit!("issue.resend", @issue, club: @issue.club.title, recipients: recipients)

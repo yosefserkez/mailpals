@@ -148,4 +148,14 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert User.exists?(@admin.id)
     assert_not AdminAction.exists?(action: "user.delete")
   end
+
+  test "pagination links stay on this site whatever the query string says" do
+    26.times { |i| create_user(email: "page#{i}@example.com") }
+
+    get "/admin/users?host=evil.example&protocol=javascript&q=page"
+    assert_response :success
+    hrefs = css_select("nav[aria-label=Pagination] a").map { |a| a["href"] }
+    assert hrefs.any?
+    assert hrefs.all? { |href| href.start_with?("/admin/users?") }, hrefs.inspect
+  end
 end

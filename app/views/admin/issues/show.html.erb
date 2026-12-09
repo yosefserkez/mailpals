@@ -15,7 +15,7 @@
         button_classes: "button #{@issue.sent? ? 'outline' : 'warning'}",
         button_text: action,
         title: action,
-        confirm_button: button_to(action, deliver_admin_issue_path(@issue), class: "button warning") do %>
+        confirm_button: button_to(action, deliver_admin_issue_path(@issue), params: { intent: @issue.sent? ? "resend" : "deliver" }, class: "button warning") do %>
     <p>This emails <%= @issue.title %> of <%= club.title %> to <%= pluralize(@recipient_count, "active member") %>.</p>
   <% end %>
 </div>
