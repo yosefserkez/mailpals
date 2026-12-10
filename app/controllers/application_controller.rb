@@ -85,6 +85,8 @@ class ApplicationController < ActionController::Base
   def require_verified_email
     return if Current.user&.verified?
 
+    # The verify link comes back here (Identity::EmailVerificationsController#show).
+    session[:redirect_path] = request.fullpath if request.get?
     redirect_to edit_identity_email_path,
                 alert: "Verify your email to continue. Use the link I emailed you, or send a new one below."
   end
