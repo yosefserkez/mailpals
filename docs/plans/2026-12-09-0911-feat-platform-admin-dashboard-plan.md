@@ -210,7 +210,7 @@ test/controllers/admin/*_test.rb  test/models/*_test.rb  test/jobs/*_test.rb  te
 
 ### Assumptions
 
-- The owner's production account for `yosefserkez@gmail.com` exists. After deploy the owner clicks one confirmation email to unlock `/admin`, because no existing account has `email_confirmed_at`.
+- The owner's production account exists. After deploy the owner clicks one confirmation email to unlock `/admin`, because no existing account has `email_confirmed_at`.
 - Segment "signed in within N days" uses `sessions.created_at`. Sign-in creates a session, so this approximates activity.
 - Database size on the system page comes from SQLite file sizes on disk for each configured database.
 - Admin UI follows the existing Tailwind tokens and `.button`/`.input`/`.frame` classes, with a wider standalone layout.
@@ -630,10 +630,10 @@ System tests (`test:system`) are not required for this work. Integration tests c
 
 - All Rs implemented, with the test scenarios above passing.
 - CI's four jobs (brakeman, importmap audit, rubocop, tests) pass.
-- No hardcoded admin email remains: `grep -r "yosefserkez@gmail.com" app config` returns nothing.
+- No hardcoded admin email remains: a grep for the owner's email in `app` and `config` returns nothing.
 - `ADMIN_EMAILS` flows from `vars.ADMIN_EMAILS` in `.github/workflows/deploy.yml` through `config/deploy.yml`.
 - The PR body tells the owner to:
-  1. Create the GitHub repository variable `ADMIN_EMAILS=yosefserkez@gmail.com`.
+  1. Create the GitHub repository variable `ADMIN_EMAILS` with the owner's email.
   2. Add the same line to the local `.env`.
   3. Click the confirmation email after the first deploy.
 - No abandoned-attempt code, debug output or unused files remain in the diff.
