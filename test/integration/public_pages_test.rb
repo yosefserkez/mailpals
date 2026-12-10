@@ -4,10 +4,20 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
   test "landing page renders for a visitor" do
     get root_path
     assert_response :success
-    assert_select "h1", /Private group newsletters/
-    assert_select "a[href=?]", sign_up_path, text: "Start for Free"
+    assert_select "h1", "A group newsletter for the people you miss"
+    assert_select "a[href=?]", sign_up_path, text: "Start your club"
     assert_select "a[href=?]", sign_in_path, text: "Sign in"
     assert_select "link[rel=stylesheet][href*=tailwind]"
+  end
+
+  test "landing page has a title, description and preview card" do
+    get root_path
+    assert_select "title", "MailPals: private group newsletters for friends and family"
+    assert_select "meta[name=description][content*=?]", "one email with all the answers"
+    assert_select "meta[property='og:title'][content]"
+    assert_select "meta[property='og:description'][content]"
+    assert_select "meta[property='og:image'][content^='http']"
+    assert_select "meta[name='twitter:card'][content=summary]"
   end
 
   test "landing page shows My Clubs when signed in" do
