@@ -6,13 +6,10 @@ Stay in touch, grow closer together, and discover things you never knew with the
 
 [mailpals.net](https://mailpals.net)
 
-### Demo Video
-https://github.com/user-attachments/assets/960aacd4-7591-4f77-aab5-3f5dd6c8d2fc
-
 ### How it works
 
 1. Pick inquisitive questions: Choose from dozens of thoughtful questions or add your own.
-2. Invite your inner circle: We use email. Just add your members and we'll take care of the rest.
+2. Invite your inner circle: Inivte your members and we'll take care of the rest.
 3. Share an experience: Get everyone's stories in a fun and beautiful email.
 
 ### Use Cases
@@ -88,20 +85,9 @@ We use [Kamal](https://kamal-deploy.org/) to deploy the app. For [mailpals.net](
 * Kamal 2 (for deployment on a single Hetzner server)
 * Resend (for email delivery)
 
-## Monitoring
-https://healthchecks.io/checks/30e2ddc6-658c-4bbc-a520-2e2cecba5482/
-
 ## Contributing
 
-Please read [CONTRIBUTING.md](/CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests to us.
-
-## Versioning
-
-We use [SemVer](http://semver.org/) for versioning. For the versions available, see the [tags on this repository](https://github.com/your/project/tags). 
-
-## Authors
-
-* **Yosef Serkez** - *Initial work* - [4till2](https://github.com/4till2)
+Please read [CONTRIBUTING.md](/CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests.
 
 <!-- See also the list of [contributors](https://github.com/your/project/contributors) who participated in this project. -->
 
