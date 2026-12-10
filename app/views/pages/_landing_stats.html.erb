@@ -1,0 +1,12 @@
+<%# Live counts for the landing page. Reloads itself every minute while the tab is visible. %>
+<%= turbo_frame_tag "landing_stats",
+      data: { controller: "refresh-frame", refresh_frame_url_value: landing_stats_path } do %>
+  <% labels = { active_clubs: "clubs going right now", newsletters_sent: "newsletters sent", answers_written: "answers written" } %>
+  <% if (visible = stats.visible).any? %>
+    <ul class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm subtitle">
+      <% visible.each do |name, count| %>
+        <li><strong class="text-2xl font-bold text-mailpals-green"><%= number_with_delimiter(count) %></strong> <%= labels.fetch(name) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
