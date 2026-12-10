@@ -12,4 +12,8 @@
     <% else %>
       <%= link_to "Sign in", sign_in_path, class: "button outline success" %>
     <% end %>
+    <%= link_to "https://github.com/yosefserkez/mailpals", target: "_blank", rel: "noopener", class: "mt-4 inline-flex items-center justify-center gap-1 text-xs subtitle hover:underline" do %>
+      <%= icon "github", class: "w-4 h-4" %>
+      <span>Open source on GitHub</span>
+    <% end %>
 </footer>
