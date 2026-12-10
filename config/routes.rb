@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   mount MissionControl::Jobs::Engine, at: "/jobs"
 
   root "pages#landing"
+  get "landing_stats" => "pages#stats", as: :landing_stats
 
   get  "sign_in", to: "sessions#new"
   post "sign_in", to: "sessions#create"
