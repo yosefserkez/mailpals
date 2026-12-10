@@ -40,6 +40,9 @@ Answers open on <%= @next_opens_on %>.
 Answer now: <%= @next_answer_url %>
 <% end %>
 <% end %>
+
+Got another group you'd love to hear from? It's free and takes two minutes.
+Start your own club: <%= new_club_url %>
 <% if @unsubscribe_token.present? %>
 
 Don't want these emails? You can leave this club: <%= unsubscribe_club_url(token: @unsubscribe_token) %>
