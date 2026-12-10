@@ -4,16 +4,15 @@
   <div class="text-center mb-16">
     <%= image_tag 'mailpals_logo.webp', alt: 'MailPals Logo', width: 768, height: 477, fetchpriority: 'high', class: 'mx-auto mt-4 mb-10 w-full max-w-96 h-auto' %>
     <div class="frame p-6">
-      <h1 class="text-3xl font-bold">Private group newsletters for friends, families & teams</h1>
+      <h1 class="text-3xl font-bold">A group newsletter for the people you miss</h1>
       <p class="my-4">
-        Stay in touch, grow closer together, and discover things you never knew with the people in your life.
+        Every few weeks, your family or friends answer a few good questions. Then everyone gets one email with all the answers. MailPals does the work.
       </p>
       <% if current_user %>
         <%= link_to 'My Clubs', clubs_path, class: 'button success', style: 'font-size: 1.5rem;' %>
       <% else %>
-        <%= link_to 'Start for Free', sign_up_path, class: 'button success', style: 'font-size: 1.5rem;' %>
-        <div class="my-4">or</div>
-        <%= link_to 'Sign in', sign_in_path, class: 'button outline success w-1/2 mx-auto', style: '' %>
+        <%= link_to 'Start your club', sign_up_path, class: 'button success', style: 'font-size: 1.5rem;' %>
+        <p class="mt-4 text-sm">Already have an account? <%= link_to 'Sign in', sign_in_path, class: 'underline' %></p>
       <% end %>
       <p class="mt-6 text-sm subtitle">Free. All email. Nobody needs an app.</p>
     </div>
@@ -204,7 +203,7 @@
     <% if current_user %>
       <%= link_to 'My Clubs', clubs_path, class: 'button success inline-block px-8 py-2 text-lg' %>
     <% else %>
-      <%= link_to 'Start for Free', sign_up_path, class: 'button success inline-block px-8 py-2 text-lg' %>
+      <%= link_to 'Start your club', sign_up_path, class: 'button success inline-block px-8 py-2 text-lg' %>
     <% end %>
   </div>
 </div>

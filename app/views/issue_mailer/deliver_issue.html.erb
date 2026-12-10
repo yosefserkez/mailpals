@@ -110,6 +110,20 @@
                 </table>
               <% end %>
 
+              <!-- Start your own club -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 40px;" data-start-club>
+                <tr>
+                  <td>
+                    <hr style="border: 0; height: 1px; background-color: #e2e2e2; margin: 5px 0 15px;">
+                    <p style="margin: 0; font-size: 14px; color: #666666;">
+                      Got another group you'd love to hear from?
+                      <a href="<%= new_club_url %>" style="color: #3366CC; text-decoration: underline;">Start your own club</a>.
+                      It's free and takes two minutes.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
               <!-- Unsubscribe -->
               <% if @unsubscribe_token&.present? %>
                 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 40px;">

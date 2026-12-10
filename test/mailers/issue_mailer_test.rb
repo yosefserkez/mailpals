@@ -181,6 +181,14 @@ class IssueMailerTest < ActionMailer::TestCase
     assert_nil html.at_css("[data-next-issue]")
   end
 
+  test "deliver_issue invites the member to start their own club in both parts" do
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    link = Nokogiri::HTML(message.html_part.body.to_s).at_css("a[href^='http://example.com/clubs/new']")
+    assert link, "expected a start-your-own-club link"
+    assert_equal "Start your own club", link.text.strip
+    assert_match %r{Start your own club: http://example.com/clubs/new}, message.text_part.body.to_s
+  end
+
   test "deliver_issue keeps every active member in Made by" do
     create_answer(@alice_member, @question, content: "Only Alice answered")
     body = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s
