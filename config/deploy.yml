@@ -35,10 +35,10 @@ env:
     - RESEND_WEBHOOK_SECRET
     - VAPID_PUBLIC_KEY
     - VAPID_PRIVATE_KEY
+    # Platform admins (comma-separated emails). A secret, not a clear var, so
+    # the list stays out of the public deploy logs.
+    - ADMIN_EMAILS
   clear:
-    # Platform admins (comma-separated emails), from the ADMIN_EMAILS GitHub variable.
-    ADMIN_EMAILS: "<%= ENV.fetch("ADMIN_EMAILS", "") %>"
-
     # Run Solid Queue inside Puma, as threads (solid_queue_mode :async in config/puma.rb).
     SOLID_QUEUE_IN_PUMA: true
 

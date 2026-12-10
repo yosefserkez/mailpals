@@ -30,7 +30,8 @@ Rails.application.routes.draw do
   get  "/auth/failure",            to: "sessions/omniauth#failure"
   get  "/auth/:provider/callback", to: "sessions/omniauth#create"
   post "/auth/:provider/callback", to: "sessions/omniauth#create"
-  post "users/:user_id/masquerade", to: "masquerades#create", as: :user_masquerade
+  # Sign in as any user. Development only: the route does not exist in production.
+  post "users/:user_id/masquerade", to: "masquerades#create", as: :user_masquerade if Rails.env.development?
   post "accept_invitation/:club_id", to: "members#accept", as: :accept_invitation
   delete "deny_invitation/:club_id", to: "members#deny", as: :deny_invitation
   get  "unsubscribe/marketing/:token", to: "marketing_unsubscribes#show", as: :marketing_unsubscribe

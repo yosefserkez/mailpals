@@ -91,8 +91,12 @@ Please read [CONTRIBUTING.md](/CONTRIBUTING.md) for details on our code of condu
 
 <!-- See also the list of [contributors](https://github.com/your/project/contributors) who participated in this project. -->
 
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Do not open a public issue.
+
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+This project is licensed under the MIT License. See [LICENSE.txt](LICENSE.txt).
 
 <!-- ## Acknowledgments -->
