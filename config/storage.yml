@@ -13,6 +13,10 @@ cloudflare:
   secret_access_key: <%= Rails.application.credentials.dig(:cloudflare, :secret_access_key) %>
   region: auto
   bucket: mailpals-<%= Rails.env %>
+  # aws-sdk-s3 1.178+ adds a CRC32 checksum to every upload. Active Storage also sends
+  # Content-MD5, and the store rejects a request that carries both, so a photo upload fails.
+  request_checksum_calculation: when_required
+  response_checksum_validation: when_required
 
 hetzner:
   service: S3
@@ -21,6 +25,10 @@ hetzner:
   secret_access_key: <%= Rails.application.credentials.dig(:hetzner, :secret_access_key) %>
   region: auto
   bucket: mailpals-prod
+  # aws-sdk-s3 1.178+ adds a CRC32 checksum to every upload. Active Storage also sends
+  # Content-MD5, and the store rejects a request that carries both, so a photo upload fails.
+  request_checksum_calculation: when_required
+  response_checksum_validation: when_required
 
 # Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
 # amazon:
