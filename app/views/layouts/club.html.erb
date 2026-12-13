@@ -28,9 +28,14 @@
         </h3>
       <% end %>
 
-      <div class="order-first md:order-last pb-4 md:pb-0 flex justify-center space-x-4 items-center text-xs">
+      <div class="relative order-first md:order-last pb-4 md:pb-0 flex justify-center md:justify-end gap-3 items-center text-xs">
         <%= link_to root_path do %>
           <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24' %>
+        <% end %>
+        <% if current_user %>
+          <div class="absolute right-0 top-0 md:static">
+            <%= render "shared/account_menu" %>
+          </div>
         <% end %>
       </div>
     </div>

@@ -1,0 +1,29 @@
+<%# locals: (clubs_list:) %>
+<%# One line per club, in a fixed order (ClubsList). Paused clubs fold away at the end.
+    Up next covers what to answer, so the lines only say where each club stands. %>
+<section id="clubs-list" class="mb-6">
+  <h2 class="mb-1 text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">Your clubs</h2>
+  <% if clubs_list.lines.empty? && clubs_list.paused.empty? %>
+    <p class="text-center text-[var(--secondary-color)]">No clubs yet</p>
+    <p class="text-center">
+      <%= link_to "Create a club", new_club_path, class: "font-bold", data: { turbo_frame: "_top" } %> and invite a few friends.
+    </p>
+  <% else %>
+    <ul class="divide-y divide-gray-200 border-y border-gray-200">
+      <%= render partial: "clubs/club_line", collection: clubs_list.lines, as: :line %>
+    </ul>
+
+    <% if clubs_list.paused.any? %>
+      <details class="mt-4">
+        <summary class="cursor-pointer text-sm text-[var(--secondary-color)]">Paused clubs (<%= clubs_list.paused.size %>)</summary>
+        <ul class="mt-2 divide-y divide-gray-200 border-y border-gray-200">
+          <%= render partial: "clubs/club_line", collection: clubs_list.paused, as: :line %>
+        </ul>
+      </details>
+    <% end %>
+
+    <p class="mt-4 text-sm">
+      <%= link_to "Create a club", new_club_path, class: "underline", data: { turbo_frame: "_top" } %>
+    </p>
+  <% end %>
+</section>

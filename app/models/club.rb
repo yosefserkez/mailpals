@@ -52,16 +52,6 @@ class Club < ApplicationRecord
       .group(:id)
   }
 
-  # Ordering scopes
-  scope :by_title, ->(direction = :asc) { order(title: direction) }
-  scope :by_member_count, ->(direction = :asc) {
-    with_member_count.order(member_count: direction)
-  }
-  scope :by_next_delivery, ->(direction = :asc) {
-    with_next_delivery
-      .order(Arel.sql("MIN(issues.deliver_at) #{direction.to_s.upcase} NULLS LAST"))
-  }
-
   def self.delivery_frequencies
     { daily: 1, weekly: 7, biweekly: 14, monthly: 28, quarterly: 90, yearly: 365 }
   end

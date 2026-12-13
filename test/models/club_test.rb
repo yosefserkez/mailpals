@@ -79,11 +79,8 @@ class ClubTest < ActiveSupport::TestCase
 
   test "analytics scopes" do
     club = create_club(owner: @alice, title: "Zeta")
-    create_club(owner: @alice, title: "Alpha")
-    assert_equal %w[Alpha Zeta], Club.by_title.map(&:title)
     assert_equal 1, Club.with_member_count.find(club.id).member_count
     assert Club.with_next_delivery.find(club.id).next_delivery.present?
-    assert_equal 2, Club.by_next_delivery(:desc).to_a.size
   end
 
   test "a new club starts with no countdown and no pause reason" do

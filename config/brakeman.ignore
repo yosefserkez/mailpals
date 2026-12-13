@@ -23,10 +23,6 @@
     {
       "fingerprint": "a5cf98a634ad4b1820ded42da8b84c08ed0d12e85a2368bdd0933719afe89dd0",
       "note": "Reviewed false positive: render target derived from scoped AR lookups."
-    },
-    {
-      "fingerprint": "ddf1cbf7e8599a358b2ea790b965a0866a35cdc25db3f0df6ae19fcc1e6a6d96",
-      "note": "Reviewed: direction comes from a server-side sort_options whitelist, not raw params."
     }
   ],
   "brakeman_version": null

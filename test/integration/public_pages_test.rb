@@ -35,9 +35,9 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
 
   test "www host redirects to the canonical domain" do
     host! "www.mailpals.net"
-    get "/clubs?sort_by=title_asc"
+    get "/clubs"
     assert_response :moved_permanently
-    assert_equal "https://mailpals.net/clubs?sort_by=title_asc", response.location
+    assert_equal "https://mailpals.net/clubs", response.location
   end
 
   test "updates require sign in" do

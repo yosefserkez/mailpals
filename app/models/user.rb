@@ -1,5 +1,7 @@
 class User < ApplicationRecord
   UNSET_TIMEZONE = "UTC"
+  # One-time cards at the top of home. "Got it" keeps them in Helpful bits instead.
+  TIPS = %w[install nudges].freeze
 
   has_secure_password
 
@@ -174,6 +176,22 @@ class User < ApplicationRecord
 
   def marketing_opted_out?
     marketing_opted_out_at.present?
+  end
+
+  def tip_dismissed?(tip)
+    dismissed_tips.include?(tip.to_s)
+  end
+
+  def dismiss_tip!(tip)
+    raise ArgumentError, "unknown tip #{tip}" unless tip.to_s.in?(TIPS)
+    return if tip_dismissed?(tip)
+
+    update!(dismissed_tips: dismissed_tips + [ tip.to_s ])
+  end
+
+  # The first letter on the account menu.
+  def initial
+    (name.presence || email).to_s.strip.first.to_s.upcase
   end
 
 

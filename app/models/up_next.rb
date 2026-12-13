@@ -1,0 +1,88 @@
+# The questions a member still has to answer, across every open issue of their active
+# clubs, one card at a time at the top of home. Soonest delivery first, then each issue's
+# own question order (the answer form's). A question with a real answer (Answer.answered)
+# is done. Announcements are only for club admins.
+#
+# Skips last for this visit only: they ride in the request (skip[]), never the database.
+class UpNext
+  Card = Data.define(:member, :issue, :question)
+  MAX_SKIPS = 200
+
+  attr_reader :user, :skipped
+
+  def initialize(user, skipped: [])
+    @user = user
+    @skipped = Array(skipped).filter_map { |id| id.to_s.match?(/\A\d+\z/) ? id.to_i : nil }.uniq.first(MAX_SKIPS)
+  end
+
+  def cards
+    @cards ||= build_cards
+  end
+
+  def current
+    return @current if defined?(@current)
+
+    @current = cards.find { |card| !skipped.include?(card.question.id) }
+  end
+
+  def caught_up?
+    cards.empty?
+  end
+
+  def all_skipped?
+    cards.any? && current.nil?
+  end
+
+  # What's left after the current card, and in how many clubs.
+  def more_count
+    rest.size
+  end
+
+  def more_club_count
+    rest.map { |card| card.issue.club_id }.uniq.size
+  end
+
+  # Questions still to answer in one issue.
+  def left_in(issue)
+    cards.count { |card| card.issue.id == issue.id }
+  end
+
+  # The skips to carry when the member skips the current card.
+  def skipped_with_current
+    current ? (skipped + [ current.question.id ]).uniq : skipped
+  end
+
+  # The issue that goes out soonest in the member's active clubs.
+  def next_issue
+    @next_issue ||= Issue.unsent.where("issues.deliver_at > ?", Time.current)
+                         .joins(:club).merge(Club.active)
+                         .where(club_id: user.members.active.select(:club_id))
+                         .includes(:club).order(:deliver_at).first
+  end
+
+  private
+
+  def rest
+    cards - [ current ]
+  end
+
+  def build_cards
+    issues = user.open_issues.includes(:issue_questions).to_a
+    members = user.members.active.where(club_id: issues.map(&:club_id)).index_by(&:club_id)
+    answered = Answer.answered
+                     .where(member_id: members.values.map(&:id), issue_question_id: issues.flat_map { |issue| issue.issue_questions.map(&:id) })
+                     .pluck(:issue_question_id).to_set
+
+    issues.sort_by { |issue| [ issue.deliver_at, issue.id ] }.flat_map do |issue|
+      member = members[issue.club_id]
+      next [] unless member
+
+      sections = issue.sections.map(&:to_s)
+      sections -= Club.admin_only_sections.map(&:to_s) unless member.can_manage?
+      issue.issue_questions
+           .select { |question| question.section.in?(sections) && !answered.include?(question.id) }
+           .sort_by { |question| [ sections.index(question.section), question.id ] }
+           .map { |question| Card.new(member: member, issue: issue, question: question) }
+    end
+  end
+end

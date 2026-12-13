@@ -10,17 +10,14 @@ class ClubsController < ApplicationController
   throttle only: :create, to: 5, within: 1.hour, per: :user
   throttle only: :create, to: 10, within: 1.hour, per: :ip
 
-  # GET /clubs or /clubs.json
+  # GET /clubs or /clubs.json. Home: Up next, then the clubs list. Skip for now reloads
+  # it with skip[] (into the up_next frame with Turbo).
   def index
-    clubs = authorized_scope(Club.all)
-
-    if params[:sort_by].present? && (sort_option = helpers.sort_options[params[:sort_by]])
-      clubs = clubs.public_send(sort_option[:scope], sort_option[:direction])
-    else
-      clubs = clubs.order(created_at: :desc) # default sort
+    @up_next = UpNext.new(current_user, skipped: params[:skip])
+    respond_to do |format|
+      format.html { @clubs_list = ClubsList.new(current_user, @up_next) }
+      format.json { @clubs = authorized_scope(Club.all).order(created_at: :desc) }
     end
-    @active_clubs = clubs.active
-    @inactive_clubs = clubs.inactive
   end
 
   # GET /clubs/1 or /clubs/1.json
