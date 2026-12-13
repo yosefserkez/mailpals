@@ -77,6 +77,7 @@ class IssueTest < ActiveSupport::TestCase
 
   test "the one-day reminder uses the final copy and earlier ones don't" do
     add_member(@club, users(:bob))
+    User.update_all(weekly_note_opted_out_at: 1.day.ago) # earlier reminders are for them only
 
     perform_enqueued_jobs { IssueReminderJob.perform_now(@issue.id, 1.day) }
     assert_equal [ "⏰" ], ActionMailer::Base.deliveries.map { |m| m.subject[0] }.uniq

@@ -13,6 +13,8 @@ class User < ApplicationRecord
   end
   # No expiry: one-click unsubscribe links in old emails must keep working.
   generates_token_for :marketing_unsubscribe
+  # Turns off the Sunday note (WeeklyNote). No expiry, like the marketing one.
+  generates_token_for :weekly_note_unsubscribe
   # Sent in invitation emails so a new invitee can set a password. It lasts longer than
   # a reset link, and setting the password uses it up (the salt changes).
   generates_token_for :invitation, expires_in: 7.days do
@@ -177,6 +179,10 @@ class User < ApplicationRecord
 
   def marketing_opted_out?
     marketing_opted_out_at.present?
+  end
+
+  def weekly_note_opted_out?
+    weekly_note_opted_out_at.present?
   end
 
   def tip_dismissed?(tip)

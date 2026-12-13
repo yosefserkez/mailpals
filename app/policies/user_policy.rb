@@ -7,4 +7,9 @@ class UserPolicy < ApplicationPolicy
   def dismiss_tip?
     record == user
   end
+
+  # From the Sunday note's footer, without sign-in: the token names the user.
+  def manage_weekly_note?
+    record == user
+  end
 end

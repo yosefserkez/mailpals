@@ -39,6 +39,9 @@ Rails.application.routes.draw do
   delete "deny_invitation/:club_id", to: "members#deny", as: :deny_invitation
   get  "unsubscribe/marketing/:token", to: "marketing_unsubscribes#show", as: :marketing_unsubscribe
   post "unsubscribe/marketing/:token", to: "marketing_unsubscribes#create"
+  get    "unsubscribe/weekly/:token", to: "weekly_note_unsubscribes#show", as: :weekly_note_unsubscribe
+  post   "unsubscribe/weekly/:token", to: "weekly_note_unsubscribes#create"
+  delete "unsubscribe/weekly/:token", to: "weekly_note_unsubscribes#destroy"
   get "unsubscribe/:token", to: "members#unsubscribe", as: :unsubscribe_club
   delete "unsubscribe/:token", to: "members#process_unsubscribe", as: :process_unsubscribe
   resource :push_subscription, only: %i[ create destroy ]

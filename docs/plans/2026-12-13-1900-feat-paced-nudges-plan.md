@@ -81,7 +81,7 @@ Reminders keep their schedule (`REMINDER_INTERVALS`) and their count. When a rem
 
 ## Not in this plan
 
-- One reminder email that covers several clubs (a digest). It means fewer emails, but it's a different email. Worth discussing.
+- One reminder email that covers several clubs. That became the Sunday note: `2026-12-13-2100-feat-sunday-note-plan.md`.
 - Pacing the "issue is out" nudges when several clubs go out at the same moment.
 - Moving reminder emails onto the planner.
 
