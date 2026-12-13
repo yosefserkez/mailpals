@@ -10,9 +10,11 @@ class UpNext
 
   attr_reader :user, :skipped
 
-  def initialize(user, skipped: [])
+  # first: a question to show first, when it's in the queue (a nudge opens on its question).
+  def initialize(user, skipped: [], first: nil)
     @user = user
     @skipped = Array(skipped).filter_map { |id| id.to_s.match?(/\A\d+\z/) ? id.to_i : nil }.uniq.first(MAX_SKIPS)
+    @first = first.to_s.match?(/\A\d+\z/) ? first.to_i : nil
   end
 
   def cards
@@ -22,7 +24,8 @@ class UpNext
   def current
     return @current if defined?(@current)
 
-    @current = cards.find { |card| !skipped.include?(card.question.id) }
+    waiting = cards.reject { |card| skipped.include?(card.question.id) }
+    @current = waiting.find { |card| card.question.id == @first } || waiting.first
   end
 
   def caught_up?

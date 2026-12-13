@@ -6,6 +6,18 @@ production:
     # Shared photos nobody added to an answer, and abandoned uploads.
     command: "ActiveStorage::Blob.unattached.where(created_at: ...2.days.ago).find_each(&:purge_later)"
     schedule: every day at 4:20am
+  weekly_note:
+    # The Sunday note, at 18:00 in each member's zone (WeeklyNote).
+    class: WeeklyNoteJob
+    schedule: every hour at minute 10
+  plan_nudges:
+    # One answer nudge at a time, when it suits each member (NudgePlanner).
+    class: NudgePlannerJob
+    schedule: every hour at minute 20
+  clear_old_nudges:
+    # The planner learns from the last 60 days.
+    command: "Nudge.where(sent_at: ...90.days.ago).delete_all"
+    schedule: every day at 4:30am
   clear_stale_answer_drafts:
     # Drafts for issues that already went out can never be saved. Their photos go too.
     command: "AnswerDraft.stale.find_each(&:destroy)"

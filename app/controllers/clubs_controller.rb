@@ -13,7 +13,7 @@ class ClubsController < ApplicationController
   # GET /clubs or /clubs.json. Home: Up next, then the clubs list. Skip for now reloads
   # it with skip[] (into the up_next frame with Turbo).
   def index
-    @up_next = UpNext.new(current_user, skipped: params[:skip])
+    @up_next = UpNext.new(current_user, skipped: params[:skip], first: params[:question])
     respond_to do |format|
       format.html { @clubs_list = ClubsList.new(current_user, @up_next) }
       format.json { @clubs = authorized_scope(Club.all).order(created_at: :desc) }

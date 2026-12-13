@@ -44,7 +44,7 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/badge-96.png",
       actions: actions.map(({ action, title }) => ({ action, title })),
-      data: { navigate: notification.navigate || "/clubs", actions }
+      data: { navigate: notification.navigate || "/clubs", actions, declineUrl: notification.data?.decline_url }
     }),
     setBadge(Number(notification.app_badge))
   ]))
@@ -52,7 +52,17 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
-  const { navigate, actions = [] } = event.notification.data || {}
+  const { navigate, actions = [], declineUrl } = event.notification.data || {}
+
+  // "Not this one" on an answer nudge: turn the question down without opening anything.
+  // The signed URL is the key. If it fails, open the question instead.
+  if (event.action === "decline" && declineUrl && new URL(declineUrl).origin === self.location.origin) {
+    event.waitUntil(fetch(declineUrl, { method: "POST", credentials: "omit" }).then((response) => {
+      if (!response.ok && response.status !== 404) return self.clients.openWindow(navigate || "/clubs")
+    }).catch(() => self.clients.openWindow(navigate || "/clubs")))
+    return
+  }
+
   const target = (event.action && actions.find((a) => a.action === event.action)?.navigate) || navigate || "/clubs"
   const url = new URL(target, self.location.origin)
   if (url.origin !== self.location.origin) return

@@ -67,14 +67,26 @@ class ApplicationController < ActionController::Base
                 "comment" => "push_comment_opened" }.freeze
 
   def record_push_tap
+    record_nudge_tap if params[:push] == "answer"
     name = PUSH_TAPS[params[:push].to_s]
     issue = Issue.where(club_id: params[:club_id]).find_by(id: params[:issue_id] || params[:id]) if params[:club_id]
     if name && issue
       AnalyticsEvent.record(name, user: current_user, issue: issue)
       session[:push_reminder_issue_id] = issue.id if params[:push] == "reminder"
     end
-    query = request.query_parameters.except("push").to_query
+    query = request.query_parameters.except("push", "n").to_query
     redirect_to query.present? ? "#{request.path}?#{query}" : request.path
+  end
+
+  # A tap on an answer nudge (NudgePlanner): the planner learns from opens. Only the
+  # user's own nudge counts. The answer it leads to is counted in UpNextController.
+  def record_nudge_tap
+    nudge = current_user.nudges.find_by(id: params[:n])
+    return unless nudge
+
+    nudge.open!
+    AnalyticsEvent.record("push_nudge_opened", member: nudge.member, issue: nudge.issue_question.issue)
+    session[:push_nudge_question_id] = nudge.issue_question_id
   end
 
   def render_too_many_requests

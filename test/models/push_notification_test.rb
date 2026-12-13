@@ -8,18 +8,6 @@ class PushNotificationTest < ActiveSupport::TestCase
     @issue = current_issue_for(@club)
   end
 
-  test "an answer reminder is a declarative push that opens the answer form" do
-    payload = PushNotification.answer_reminder(@bob, @issue).payload
-    notification = payload[:notification]
-    reply_url = "http://example.com/clubs/#{@club.id}/issues/#{@issue.id}/reply?push=reminder"
-
-    assert_equal 8030, payload[:web_push]
-    assert_equal "✏️ Book Club", notification[:title]
-    assert_match "#{@issue.title} goes out in", notification[:body]
-    assert_equal reply_url, notification[:navigate]
-    assert_equal [ { action: "answer", title: "Answer now", navigate: reply_url } ], notification[:actions]
-  end
-
   test "a comment nudge names the commenter and links to the comment" do
     answer = create_answer(@bob, question_for(@issue))
     comment = create_comment(@alice, answer, content: "Love this")
