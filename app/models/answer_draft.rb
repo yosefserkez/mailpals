@@ -1,0 +1,64 @@
+# A member's unsaved changes to one answer. The answer form autosaves here as they type,
+# pick photos or mark saved photos for removal, so nothing is lost when they leave the
+# page. Only saved answers go out in the newsletter; Save turns the draft into the answer
+# (AnswerSubmission) and Discard throws it away.
+#
+# content is nil when the words match the saved answer. Draft photos attach to the draft
+# itself and move to the answer on save.
+class AnswerDraft < ApplicationRecord
+  belongs_to :member
+  belongs_to :issue_question
+
+  has_many_attached :images, dependent: :purge_later do |attachable|
+    attachable.variant :thumb, resize_to_fill: [ 240, 240 ], preprocessed: true
+  end
+
+  validates :issue_question_id, uniqueness: { scope: :member_id }
+
+  scope :for, ->(member, issue) { where(member: member, issue_question: issue.issue_questions) }
+  # Drafts for issues that already went out can never be saved.
+  scope :stale, -> { joins(issue_question: :issue).where.not(issues: { sent_at: nil }) }
+
+  # Records what the form holds for these questions. A question whose form matches its
+  # saved answer, and that has no draft photos, loses its draft.
+  def self.record!(member:, issue:, answers_params:, photo_ids_to_delete:)
+    removing = photo_ids_to_delete.compact_blank.map(&:to_s)
+    transaction do
+      answers_params.to_h.each do |question_id, data|
+        issue_question = issue.issue_questions.find(question_id)
+        answer = Answer.find_by(member: member, issue_question: issue_question)
+        draft = find_or_initialize_by(member: member, issue_question: issue_question)
+
+        typed = normalize(data[:content]) if data.key?(:content)
+        draft.content = typed.nil? || typed == normalize(answer&.content) ? nil : typed
+        draft.removed_image_ids = answer ? answer.images_attachments.where(id: removing).pluck(:id).map(&:to_s) : []
+        draft.keep_or_drop!
+      end
+    end
+  end
+
+  def self.normalize(text)
+    text.to_s.gsub("\r\n", "\n")
+  end
+
+  def changes_answer?
+    !content.nil? || removed_image_ids.any? || images.attached?
+  end
+
+  def keep_or_drop!
+    if changes_answer?
+      save!
+    elsif persisted?
+      destroy!
+    end
+  end
+
+  # On save: the draft's photos join the answer and the draft goes, keeping the files.
+  # Plain SQL deletes skip the purge that destroying the draft would start.
+  def hand_over_images_to(answer)
+    blobs = images.blobs.to_a
+    answer.images.attach(blobs) if blobs.any?
+    ActiveStorage::Attachment.where(record_type: self.class.name, record_id: id).delete_all
+    self.class.where(id: id).delete_all
+  end
+end

@@ -41,7 +41,6 @@
 <% if current_user %>
   <div data-controller="app-badge" data-app-badge-count-value="<%= issues_awaiting_answer.size %>" hidden></div>
   <div data-controller="app-resume" data-app-resume-url-value="<%= claim_app_handoff_path %>" hidden></div>
-  <%= render "shared/install_banner" unless current_user.uses_app? || app_handoff %>
 <% end %>
 
 <main class="mb-8">

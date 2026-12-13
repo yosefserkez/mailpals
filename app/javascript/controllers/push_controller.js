@@ -51,6 +51,7 @@ export default class extends Controller {
 
   render(state) {
     this.element.hidden = false
+    this.element.closest("#on-your-phone")?.removeAttribute("hidden")
     this.onTarget.hidden = state !== "on"
     this.offTarget.hidden = state !== "off"
     this.blockedTarget.hidden = state !== "blocked"

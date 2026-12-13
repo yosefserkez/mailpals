@@ -100,7 +100,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "late" } } }
     assert_response :unprocessable_entity
-    assert_match "This issue already went out, so you can't change your answer.", response.body
+    assert_select "[role=alert]", text: "This issue already went out, so you can't change your answer."
   end
 
   test "answer show page" do
@@ -197,6 +197,50 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_redirected_to club_issues_url(@club)
   end
 
+
+  test "each photo question has its own picker" do
+    photo_question = @issue.issue_questions.find_by!(section: "photo_wall")
+    sign_in_as @bob
+    get club_issue_new_reply_path(@club, @issue)
+    assert_response :success
+    input_id = "answer_photos_#{photo_question.id}"
+    assert_select "input[type=file][id=?]", input_id, count: 1
+    assert_select "label[for=?]", input_id
+    assert_select "input[type=file][name]", count: 1 # the hidden carrier input, not the picker, is named
+  end
+
+  test "each saved photo has its own remove switch on the edit form" do
+    answer = photo_answer_for(@bob_member)
+    answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "two.png", content_type: "image/png")
+    sign_in_as @bob
+    get club_issue_edit_reply_path(@club, @issue)
+    assert_response :success
+    answer.images.each do |photo|
+      assert_select "input[type=checkbox][name='photo_ids_to_delete[]'][value=?]", photo.id.to_s, count: 1
+      assert_select "label[for=?]", "remove_photo_#{photo.id}"
+    end
+  end
+
+  test "a rejected save keeps the words the member typed" do
+    photo_question = @issue.issue_questions.find_by!(section: "photo_wall")
+    file = Rack::Test::UploadedFile.new(StringIO.new("just text"), "text/plain", original_filename: "notes.txt")
+    sign_in_as @bob
+    post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "Keep me please" }, photo_question.id => { images: [ file ] } } }
+    assert_response :unprocessable_entity
+    assert_select "textarea", text: "Keep me please"
+    assert_select "#answer_errors_#{photo_question.id}", text: /must be JPEG, PNG, WebP, GIF or HEIC files/
+  end
+
+  test "a photo answer shows its caption once, under all its photos" do
+    answer = photo_answer_for(@bob_member)
+    answer.update!(content: "Beach day")
+    answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "two.png", content_type: "image/png")
+    sign_in_as @bob
+    get club_issue_path(@club, @issue)
+    assert_response :success
+    assert_select "#answer-#{answer.id} img", count: 2
+    assert_equal 1, response.body.scan("Beach day").size
+  end
 
   test "deliver refuses to send an issue twice" do
     sign_in_as @alice

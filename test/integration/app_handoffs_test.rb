@@ -58,7 +58,7 @@ class AppHandoffsTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test "members who use the app don't see the install banner" do
+  test "members who use the app don't see the install offer" do
     sign_in_as @bob
     get clubs_path
     assert_select "#install-banner"

@@ -22,9 +22,9 @@ class AnswersController < ApplicationController
     submission.save!
     record_push_answer
     redirect_to club_issues_url(@club), notice: "Answers saved.", flash: { confetti: true }
-  rescue ActiveRecord::RecordInvalid => exception
-    @answers = submission.answers
-    flash.now[:alert] = exception.record.errors.full_messages.join("<br/>")
+  rescue ActiveRecord::RecordInvalid
+    @submission = submission
+    flash.now[:alert] = "Your answers weren't saved. Fix the one marked below and save again."
     @sqa = @issue.sections_questions_answers(@member)
     render :new, status: :unprocessable_entity
   end
