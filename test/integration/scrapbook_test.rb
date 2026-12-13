@@ -125,8 +125,32 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
 
     get club_answers_path(@club, member_id: @bob_member.id)
     assert_select "[data-answers-issue]", count: 1
+    assert_select "[data-filters] select[name=member_id] option[selected][value=?]", @bob_member.id.to_s, text: "Bob Member"
+    assert_select "[data-filters] select[name=member_id] option[value='']", text: "Everyone"
+    assert_select "[data-filters] a[href=?]", club_answers_path(@club), text: /Bob Member/
     assert_match "Bob's first page", response.body
     assert_no_match "Alice's second page", response.body
+  end
+
+  test "answers can be read one section at a time, with a pill for each filter" do
+    sign_in_as @alice
+    get club_answers_path(@club)
+    assert_select "[data-filters] select[name=section] option", count: 3
+    assert_select "[aria-label='Filters in use']", count: 0
+
+    get club_answers_path(@club, section: "photo_wall")
+    assert_select "[data-answers-issue]", count: 1
+    assert_no_match "Bob's first page", response.body
+    assert_select "[data-answers-issue] img", minimum: 1
+
+    get club_answers_path(@club, section: "photo_wall", member_id: @alice_member.id)
+    assert_match "Nothing here with these filters.", response.body
+    assert_select "[aria-label='Filters in use'] a[href=?]", club_answers_path(@club, section: "photo_wall"), text: /Alice/
+    assert_select "[aria-label='Filters in use'] a[href=?]", club_answers_path(@club, member_id: @alice_member.id), text: /Photo Wall/
+    assert_select "[aria-label='Filters in use'] a[href=?]", club_answers_path(@club), text: "Clear all"
+
+    get club_answers_path(@club, section: "nonsense")
+    assert_select "[data-answers-issue]", count: 2
   end
 
   test "answers from an open issue stay out of the archive" do
