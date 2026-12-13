@@ -252,6 +252,21 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_select "#awaiting-answer", count: 0
   end
 
+  test "the end of the clubs page offers the app and nudges, hidden until they apply" do
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#on-your-phone[hidden] #install-banner[hidden]"
+  end
+
+  test "the install offer stays off the answer form and the issue page" do
+    issue = current_issue_for(@club)
+    sign_in_as @bob
+    get club_issue_new_reply_path(@club, issue)
+    assert_select "#install-banner", count: 0
+    get club_issue_path(@club, issue)
+    assert_select "#install-banner", count: 0
+  end
+
   test "index shows the nudge toggle only when push is on" do
     sign_in_as @bob
     get clubs_path

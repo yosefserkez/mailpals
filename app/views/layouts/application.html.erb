@@ -44,7 +44,6 @@
   <% unless current_user.timezone_known? %>
     <div data-controller="time-zone" data-time-zone-url-value="<%= time_zone_path %>" hidden></div>
   <% end %>
-  <%= render "shared/install_banner" unless current_user.uses_app? || app_handoff %>
 <% end %>
 
 <main class="mb-8">

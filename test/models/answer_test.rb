@@ -55,7 +55,7 @@ class AnswerTest < ActiveSupport::TestCase
     answer = photo_answer
     files = Array.new(Answer::MAX_IMAGES + 1) { |i| { io: StringIO.new(PNG_BYTES), filename: "p#{i}.png", content_type: "image/png" } }
     assert_not answer.images.attach(files)
-    assert_includes answer.errors[:images], "can't be more than 10 per answer"
+    assert_includes answer.errors[:images], Answer::TOO_MANY_IMAGES
   end
 
   test "valid image uploads attach" do

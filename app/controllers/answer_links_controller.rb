@@ -17,9 +17,9 @@ class AnswerLinksController < ApplicationController
     submission.save!
     AnalyticsEvent.record("answer_link_saved", member: @member, issue: @issue)
     redirect_to answer_link_path(token: params[:token]), notice: "Answers saved.", flash: { confetti: true }
-  rescue ActiveRecord::RecordInvalid => e
-    @answers = submission.answers
-    flash.now[:alert] = e.record.errors.full_messages.join("<br/>")
+  rescue ActiveRecord::RecordInvalid
+    @submission = submission
+    flash.now[:alert] = "Your answers weren't saved. Fix the one marked below and save again."
     @sqa = @issue.sections_questions_answers(@member)
     render :show, status: :unprocessable_entity
   end

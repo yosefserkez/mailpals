@@ -2,12 +2,13 @@
 
 <div id="answer-<%= answer.id %>" class="my-2">
   <% if answer.images.attached? %>
-    <% answer.images.each do |image| %>
-      <div class="mt-5 border-[var(--primary-color)] overflow-hidden">
-        <%= image_tag url_for(image), alt: "Image from #{answer.member.display_name}", class: "max-w-full h-auto align-middle inline-block" %>
-        <p class="px-7 py-2 m-0 text-sm bg-amber-50 rounded rounded-t-none"><strong><%= answer.member.display_name %></strong><%= "<span class='font-normal'> #{answer.content}</span>" if answer.content.present? %></p>
-      </div>
-    <% end %>
+    <%# A resized copy (Answer :display), so the issue page and email load quickly. %>
+    <div class="mt-5 border-[var(--primary-color)] overflow-hidden">
+      <% answer.images.each do |image| %>
+        <%= image_tag Answer.display_image(image), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "max-w-full h-auto align-middle block mb-1" %>
+      <% end %>
+      <p class="px-7 py-2 m-0 text-sm bg-amber-50 rounded rounded-t-none"><strong><%= answer.member.display_name %></strong><% if answer.content.present? %><span class="font-normal"> <%= answer.content %></span><% end %></p>
+    </div>
   <% else %>
     <div class="px-7 py-4 m-0 text-sm bg-amber-50 rounded"><strong><%= answer.member.display_name %></strong><%= format_and_sanitize_text(answer.content) if answer.content.present? %></div>
   <% end %>

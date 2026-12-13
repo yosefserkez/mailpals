@@ -36,14 +36,13 @@ class PwaTest < ActionDispatch::IntegrationTest
     assert_match(/default_url_options = \{ host: "mailpals\.net", protocol: "https" \}/, production)
   end
 
-  test "pages cross-fade and the answer form keeps a draft per member and issue" do
+  test "pages cross-fade and the answer form keeps its draft on the server" do
     club = create_club(owner: users(:alice))
     issue = current_issue_for(club)
     sign_in_as users(:alice)
     get club_issue_new_reply_path(club, issue)
     assert_select "meta[name='view-transition'][content='same-origin']"
-    assert_select "form[data-controller='answer-draft'][data-answer-draft-key-value=?]",
-                  "mailpals:answer-draft:#{users(:alice).id}:#{issue.id}"
+    assert_select "form[data-controller='answer-draft'][data-answer-draft-url-value=?]", club_issue_reply_draft_path(club, issue)
     assert_select "#answer-draft-notice[hidden]"
   end
 end

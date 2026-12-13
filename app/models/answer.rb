@@ -1,13 +1,22 @@
 class Answer < ApplicationRecord
   IMAGE_CONTENT_TYPES = %w[image/jpeg image/png image/webp image/gif image/heic image/heif].freeze
   MAX_IMAGE_SIZE = 10.megabytes
-  MAX_IMAGES = 10
+  MAX_IMAGES = 5
+  TOO_MANY_IMAGES = "are limited to #{MAX_IMAGES} per issue".freeze
+  WRONG_IMAGE_TYPE = "must be JPEG, PNG, WebP, GIF or HEIC files".freeze
+  IMAGE_TOO_BIG = "must be #{MAX_IMAGE_SIZE / 1.megabyte} MB or smaller each".freeze
+  UPLOAD_FAILED = "didn't upload. Something went wrong. Try again.".freeze
 
   belongs_to :member
   belongs_to :issue_question
 
   has_many :comments, dependent: :destroy
-  has_many_attached :images, dependent: :destroy
+  # Removing a photo purges its file once the save commits. The form and the issue page
+  # show resized copies, so nobody downloads a full-size photo to see a thumbnail.
+  has_many_attached :images, dependent: :purge_later do |attachable|
+    attachable.variant :thumb, resize_to_fill: [ 240, 240 ], preprocessed: true
+    attachable.variant :display, resize_to_limit: [ 1600, 1600 ], preprocessed: true
+  end
 
   validates :member_id, presence: true
   validates :issue_question_id, presence: true
@@ -30,6 +39,11 @@ class Answer < ApplicationRecord
     content.blank? && images.empty?
   end
 
+  # A resized copy when the server can make one, else the original.
+  def self.display_image(image, variant = :display)
+    image.variable? ? image.variant(variant) : image
+  end
+
   def self.member_answers(member)
     where(member: member)
   end
@@ -45,13 +59,9 @@ class Answer < ApplicationRecord
   private
 
   def acceptable_images
-    errors.add(:images, "can't be more than #{MAX_IMAGES} per answer") if images.size > MAX_IMAGES
-    if images.any? { |image| !image.content_type.in?(IMAGE_CONTENT_TYPES) }
-      errors.add(:images, "must be JPEG, PNG, WebP, GIF or HEIC files")
-    end
-    if images.any? { |image| image.byte_size > MAX_IMAGE_SIZE }
-      errors.add(:images, "must be #{MAX_IMAGE_SIZE / 1.megabyte} MB or smaller each")
-    end
+    errors.add(:images, TOO_MANY_IMAGES) if images.size > MAX_IMAGES
+    errors.add(:images, WRONG_IMAGE_TYPE) if images.any? { |image| !image.content_type.in?(IMAGE_CONTENT_TYPES) }
+    errors.add(:images, IMAGE_TOO_BIG) if images.any? { |image| image.byte_size > MAX_IMAGE_SIZE }
   end
 
   def no_updates_after_delivery

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -64,6 +64,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
     t.datetime "created_at", null: false
     t.index ["issue_id"], name: "index_analytics_events_on_issue_id"
     t.index ["name", "created_at"], name: "index_analytics_events_on_name_and_created_at"
+  end
+
+  create_table "answer_drafts", force: :cascade do |t|
+    t.integer "member_id", null: false
+    t.integer "issue_question_id", null: false
+    t.text "content"
+    t.json "removed_image_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issue_question_id"], name: "index_answer_drafts_on_issue_question_id"
+    t.index ["member_id", "issue_question_id"], name: "index_answer_drafts_on_member_id_and_issue_question_id", unique: true
+    t.index ["member_id"], name: "index_answer_drafts_on_member_id"
   end
 
   create_table "answers", force: :cascade do |t|
@@ -275,6 +287,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "answer_drafts", "issue_questions"
+  add_foreign_key "answer_drafts", "members"
   add_foreign_key "answers", "issue_questions"
   add_foreign_key "answers", "members"
   add_foreign_key "broadcast_recipients", "broadcasts", on_delete: :cascade

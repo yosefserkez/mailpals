@@ -47,6 +47,10 @@ Rails.application.routes.draw do
   post "wake/:token", to: "club_wakeups#create"
   get  "answer/:token", to: "answer_links#show", as: :answer_link
   post "answer/:token", to: "answer_links#create"
+  patch  "answer/:token/draft", to: "answer_drafts#update", as: :answer_link_draft
+  delete "answer/:token/draft", to: "answer_drafts#destroy"
+  post   "answer/:token/photos", to: "answer_photos#create", as: :answer_link_photos
+  delete "answer/:token/photos/:id", to: "answer_photos#destroy", as: :answer_link_photo
 
   resources :clubs do
     get "random_question", on: :member
@@ -65,6 +69,10 @@ Rails.application.routes.draw do
       post "reply", to: "answers#create", as: :reply
       get "reply", to: "answers#new", as: :new_reply
       get "reply/edit", to: "answers#edit", as: :edit_reply
+      patch  "reply/draft", to: "answer_drafts#update", as: :reply_draft
+      delete "reply/draft", to: "answer_drafts#destroy"
+      post   "reply/photos", to: "answer_photos#create", as: :reply_photos
+      delete "reply/photos/:id", to: "answer_photos#destroy", as: :reply_photo
     end
     resources :questions, only: [ :index, :show ]
   end
