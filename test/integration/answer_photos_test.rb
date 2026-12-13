@@ -77,6 +77,23 @@ class AnswerPhotosTest < ActionDispatch::IntegrationTest
     assert_match "didn't upload", response.parsed_body["error"]
   end
 
+  # The form uploads two photos at once. Both requests can find no draft yet, and the
+  # second to save used to be refused, losing its photo.
+  test "two photos uploading at once both join one draft" do
+    sign_in_as users(:bob)
+    upload = ActiveStorage::Blob.method(:create_and_upload!)
+    other_request = ->(**options) {
+      blob = upload.call(**options)
+      AnswerDraft.create!(member: @bob, issue_question: @photo_question).images.attach(upload.call(io: StringIO.new(PNG_BYTES), filename: "a.png", content_type: "image/png"))
+      blob
+    }
+    stub_method(ActiveStorage::Blob, :create_and_upload!, other_request) do
+      post club_issue_reply_photos_path(@club, @issue), params: { question_id: @photo_question.id, photo: png }
+    end
+    assert_response :created
+    assert_equal 2, AnswerDraft.find_by!(member: @bob, issue_question: @photo_question).images.count
+  end
+
   test "removing the last draft photo drops the draft and its file" do
     sign_in_as users(:bob)
     post club_issue_reply_photos_path(@club, @issue), params: { question_id: @photo_question.id, photo: png }

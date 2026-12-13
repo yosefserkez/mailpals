@@ -16,6 +16,16 @@ class AnswerDraftTest < ActiveSupport::TestCase
                         photo_ids_to_delete: photo_ids_to_delete)
   end
 
+  test "claim! takes the draft another request made at the same moment" do
+    theirs = AnswerDraft.create!(member: @bob, issue_question: @photo_question)
+    first = true
+    find_by = AnswerDraft.method(:find_by)
+    missed_it = ->(*args, **kwargs) { first ? (first = false; nil) : find_by.call(*args, **kwargs) }
+    stub_method(AnswerDraft, :find_by, missed_it) do
+      assert_equal theirs, AnswerDraft.claim!(member: @bob, issue_question: @photo_question)
+    end
+  end
+
   test "words that differ from the saved answer make a draft" do
     create_answer(@bob, @question, content: "Saved")
     record({ @question.id.to_s => { content: "Changed" } })
