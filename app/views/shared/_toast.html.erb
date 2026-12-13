@@ -1,6 +1,7 @@
 <div id="toast-container"
      class="fixed top-4 right-2 lg:right-4 z-50">
   <% flash.each do |type, message| %>
+    <% next if type == "up_next_saved" # the Up next card shows its own "✓ Saved" %>
     <% if type == "confetti" %>
       <div data-controller="confetti"></div>
     <% else %>

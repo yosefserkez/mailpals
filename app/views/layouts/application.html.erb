@@ -39,15 +39,22 @@
 <% end %>
 
 <% if current_user %>
-  <div data-controller="app-badge" data-app-badge-count-value="<%= issues_awaiting_answer.size %>" hidden></div>
+  <%= render "shared/app_badge" %>
   <div data-controller="app-resume" data-app-resume-url-value="<%= claim_app_handoff_path %>" hidden></div>
   <% unless current_user.timezone_known? %>
     <div data-controller="time-zone" data-time-zone-url-value="<%= time_zone_path %>" hidden></div>
   <% end %>
 <% end %>
 
+<% page = content_for?(:content) ? yield(:content) : yield %>
+<% if current_user && !@account_menu_placed %>
+  <header class="mb-4 flex justify-end">
+    <%= render "shared/account_menu" %>
+  </header>
+<% end %>
+
 <main class="mb-8">
-  <div id="content"><%= content_for?(:content) ? yield(:content) : yield %></div>
+  <div id="content"><%= page %></div>
 </main>
 
 <%= component 'footer' unless @hide_footer %>

@@ -3,7 +3,7 @@ title: Home Screen and "Up Next" Answering - Plan
 type: feat
 date: 2026-12-13
 topic: home-up-next
-status: draft, for discussion
+status: parts 1, 3, 4 and 5 built; part 2 (shared answers) deferred
 ---
 
 # Home Screen and "Up Next" Answering - Plan
@@ -37,7 +37,7 @@ The top of home is one card: the next question waiting for the member.
 │ ┌──────────────────────────────────────┐ │
 │ │                                      │ │
 │ └──────────────────────────────────────┘ │
-│ Goes to: [✓ Book Club] [✓ Family]        │  ← only for shared sections (part 2)
+│ Goes to: [✓ Book Club] [✓ Family]        │  ← only for shared sections (part 2, deferred)
 │                                           │
 │ [Save and next]        Skip for now       │
 └──────────────────────────────────────────┘
@@ -55,7 +55,10 @@ The top of home is one card: the next question waiting for the member.
 
 A question qualifies when the member has no real answer (`Answer#unanswered?`) in an open issue of an active club. Admin-only sections (Announcements) show only for admins.
 
-### 2. Answer once, send to several clubs
+### 2. Answer once, send to several clubs (deferred)
+
+> **Deferred.** Not built. Yosef wants to think it through first. Up next shows shared sections as one card per club for now, and nothing below changes until this is picked up again.
+
 
 A shared section that's open in several clubs is **one** card, with a "Goes to" row of club chips. Club-specific questions stay one card per club.
 
@@ -103,13 +106,23 @@ Sign out keeps its confirm and loses the red danger style. The footer becomes ju
 
 1. **Home tidy-up** (small): the clubs list with no repetition, no sort menu, the account menu, tips with "Got it" and "Helpful bits". One PR.
 2. **Up next** (medium): the queue, one-card answering, Skip, the done state, and email and nudge links to `/up-next`. One PR.
-3. **Answer once for several clubs** (medium): grouped shared sections, chips, copies on save, shared photo files. One PR, after 2.
+3. **Answer once for several clubs** (medium): grouped shared sections, chips, copies on save, shared photo files. One PR, after 2. **Deferred.**
+
+Parts 1 and 2 shipped together in one PR. See "What shipped" below.
 
 Each needs a check in the browser on a phone, in the installed app, and from an email link.
 
+## What shipped
+
+- **Up next** at the top of `/clubs` (`UpNext`, `clubs/_up_next`, `UpNextController#create`, `POST /up_next`). One card, in a Turbo Frame (`up_next`). The field is the answer form's own (`answers/_field`), with the same draft autosave (`answer_draft_controller.js` on `club_issue_reply_draft_path`) and photo tiles (`shared/photo_upload`), so drafts carry both ways. Save and next saves through `AnswerSubmission` for that one question and swaps in the next card with a Turbo Stream, which also refreshes the clubs list and the badge. An empty Save says "Write an answer, or tap Skip for now." Skip for now is a GET to `/clubs?skip[]=…` into the frame; skips live only in the request. Done: "You're all caught up ✨" and when the next issue goes out. Without JavaScript both are plain forms that reload `/clubs`. `IssueQuestionPolicy#answer?` allows only active members of active clubs, open issues, and announcements only for admins.
+- **Not yet:** email and nudge links to Up next (`/up-next`). Reminder emails and nudges still link to each issue's answer form.
+- **Clubs list** (`ClubsList`, `clubs/_clubs_list`, `clubs/_club_line`): one line per club, fixed order, paused clubs in a `<details>`, "…" to settings for admins, "Create a club" as a small link, pending invites at the top. The sort menu, `sort_options` and the `by_*` ordering scopes are gone, and so is "Waiting for your answer".
+- **Tips** (`clubs/_tip`, `User::TIPS`, `users.dismissed_tips`, `POST /tips/:tip/dismissal`): the install tip in a phone browser, the nudge tip in the installed app, rendered hidden and shown by `install_banner_controller.js` and `push_controller.js` (`tip` value). "Got it" stores the dismissal. Helpful bits (`shared/_helpful_bits`, formerly `shared/_on_your_phone`) keeps both for good.
+- **Account menu** (`shared/_account_menu`, `account_menu_controller.js`) on every signed-in page, and an account page (`/account`) linking change email, change password and devices and sessions (`/sessions`). The old `home/index` page with the masquerade button is deleted. The footer keeps just the logo.
+
 ## Open questions
 
-1. **Shared answers by default:** should a shared answer go to every club by default (fast) or to one club until the member adds more (careful)? This plan picks "all on, except Shout-outs".
+1. **Shared answers by default** (deferred with part 2): should a shared answer go to every club by default (fast) or to one club until the member adds more (careful)? This plan picks "all on, except Shout-outs".
 2. **Where home lives:** keep `/clubs` as home with Up next on top (this plan), or a separate `/up-next` screen that the app opens on? Keeping one home is simpler; a separate screen can be focus mode later.
 3. **"Responses":** should Up next also bring comments on your answers to reply to? It fits "work through what's waiting", but it's a different kind of item. This plan leaves it for later.
-4. **Skip:** for this visit only (this plan) or until the next issue?
+4. **Skip:** for this visit only (this plan) or until the next issue? Built as this visit only.

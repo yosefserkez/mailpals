@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Offers to put MailPals on the home screen, at the end of the clubs page on a phone
-// browser. Android and Chrome get a real install button. iOS gets the Share-sheet steps.
-// It sits out of the way, so it needs no dismiss. The installed app never shows it.
+// Offers to put MailPals on the home screen, in a phone browser: as the tip at the top of
+// home until "Got it", and always in Helpful bits at the end. Android and Chrome get a
+// real install button. iOS gets the Share-sheet steps. The installed app never shows it.
 
 export default class extends Controller {
   static targets = ["installButton", "iosSteps"]
@@ -32,7 +32,11 @@ export default class extends Controller {
     window.mailpalsInstallPrompt = null
     prompt.prompt()
     const { outcome } = await prompt.userChoice
-    if (outcome === "accepted") this.element.remove()
+    if (outcome === "accepted") {
+      const holder = this.element.closest("[data-tip-holder]")
+      this.element.remove()
+      if (holder && !holder.querySelector("[data-controller]:not([hidden])")) holder.hidden = true
+    }
   }
 
   showInstallButton() {
@@ -43,7 +47,7 @@ export default class extends Controller {
 
   show() {
     this.element.hidden = false
-    this.element.closest("#on-your-phone")?.removeAttribute("hidden")
+    this.element.closest("[data-tip-holder]")?.removeAttribute("hidden")
   }
 
   get installed() {

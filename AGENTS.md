@@ -62,13 +62,22 @@ Every pause records `paused_reason`: `owner`, `admin` or `inactivity`. Read it t
 - Any admin save that leaves a club inactive is an admin suspension (`Club#suspend_by_admin`). It voids old wake links.
 - A newsletter goes out before its issue is marked sent, so a failed job can run again. An empty issue is marked sent first, because the pause deletes unsent issues and the notice links to the next one.
 
+## Home (`/clubs`)
+
+The plan is in `docs/plans/2026-12-13-1500-feat-home-up-next-plan.md`. Home answers "what do I do now?", top to bottom: pending invites, Up next, one tip, the clubs list, Helpful bits.
+
+- **Up next:** one card for the next question the member hasn't really answered (`Answer.answered`) across their open issues, soonest `deliver_at` first, then the answer form's order (`UpNext`). Announcements only for club admins. The field is `answers/_field`, shared with the answer form, with the same drafts and photo uploads, so a draft started in either shows in the other. Save and next (`UpNextController#create`, `IssueQuestionPolicy#answer?`) saves that one answer through `AnswerSubmission` and swaps in the next card (Turbo Frame `up_next`, Turbo Stream on save). Skip for now reloads home with `skip[]` and lasts for that visit only. Without JavaScript both reload `/clubs`. It covers questions only, not replies to comments. Answering once for several clubs is deferred.
+- **Clubs list:** one line per club (`ClubsList`, `club_line_status`): clubs with an open issue first, soonest first, then the rest, then paused clubs folded away. No sort menu. Admins reach settings from the "…" on the line.
+- **Account menu:** a round initial in the top corner of every signed-in page (`shared/_account_menu`, a `<details>` closed by `account_menu_controller.js`). It holds the email, "Account settings" (`/account`) and Sign out. The footer is just the logo.
+
 ## The app (PWA)
 
 The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 
 - **Files:** `app/views/pwa/manifest.json.erb`, `app/views/pwa/service-worker.js`, `public/icons/`, `public/offline.html`. The app opens on `/clubs`.
-- **On your phone:** `shared/_on_your_phone`, at the end of the clubs page, holds the install offer (`install_banner_controller.js`, phone browsers only, never in the installed app) and the nudge toggle. Nothing about the app sits at the top of a page or on the answer form.
-- **Nudges (Web Push):** `PushSubscription` (one row per device), `PushNotification` (builds the payload), `PushDeliveryJob` (sends, drops dead devices, sets the badge). The toggle is in `shared/_on_your_phone`, run by `push_controller.js`.
+- **Helpful bits:** `shared/_helpful_bits`, at the end of the clubs page, holds the install offer (`install_banner_controller.js`, phone browsers only, never in the installed app) and the nudge toggle. Nothing about the app sits on the answer form or the issue page.
+- **Tips:** a new member gets one tip card at the top of home (`clubs/_tip`): "Add MailPals to your home screen" in a phone browser, "Turn on nudges" in the installed app. Only the browser knows which applies, so the server renders the card hidden and `install_banner_controller.js` or `push_controller.js` (with `tip`) shows it. Never more than one. "Got it" is a POST (`TipDismissalsController`, `UserPolicy#dismiss_tip?`) that adds the tip to `users.dismissed_tips` (`User::TIPS`), so it's gone on every device; Helpful bits keeps it.
+- **Nudges (Web Push):** `PushSubscription` (one row per device), `PushNotification` (builds the payload), `PushDeliveryJob` (sends, drops dead devices, sets the badge). The toggle is in `shared/_helpful_bits`, run by `push_controller.js`.
   - Payloads are Declarative Web Push (`web_push: 8030`) with absolute `https` URLs. Safari 18.4+ shows them without the service worker. Keep that format.
   - VAPID keys come from `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (GitHub secrets). Without them, push is off and the toggle is hidden. Never rotate the keys: that voids every subscription.
   - Push endpoints are allowlisted to the big push services. The server POSTs to them, so an open URL is an SSRF hole.

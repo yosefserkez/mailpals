@@ -282,6 +282,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_190000) do
     t.datetime "email_confirmed_at"
     t.datetime "marketing_opted_out_at"
     t.datetime "app_last_opened_at"
+    t.json "dismissed_tips", default: [], null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
