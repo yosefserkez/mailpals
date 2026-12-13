@@ -27,7 +27,8 @@
 
 </head>
 
-<body class="theme--<%= @club&.theme || 'base' %> flex flex-col min-h-full container flex-grow mb-8 mx-auto max-w-2xl p-4 transition-colors duration-1000">
+<%# [overflow-wrap:anywhere]: a long link or word in an answer wraps instead of widening the page past a phone screen. %>
+<body class="[overflow-wrap:anywhere] theme--<%= @club&.theme || 'base' %> flex flex-col min-h-full container flex-grow mb-8 mx-auto max-w-2xl p-4 transition-colors duration-1000">
 <turbo-frame id="flash">
   <%= render 'shared/toast' %>
 </turbo-frame>
