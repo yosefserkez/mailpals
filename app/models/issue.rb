@@ -179,12 +179,19 @@ class Issue < ApplicationRecord
     return unless in_progress? && club.active?
 
     final = interval.present? && interval <= 1.day
+    due = interval.present? ? deliver_at - interval : Time.current
     club.members.active.includes(:user).each do |member|
       next if answered_by?(member)
 
-      IssueMailer.reply_reminder(member, self, final: final).deliver_later
-      PushNotification.answer_reminder(member, self).deliver_later
+      # Phone nudges don't ride along: NudgePlanner paces those, one question at a time.
+      wait = ReminderStagger.wait_for(member, self, due: due)
+      IssueMailer.reply_reminder(member, self, final: final).deliver_later(**{ wait: wait }.compact)
     end
+  end
+
+  # When this issue's reminders go out (see schedule_reminders).
+  def reminder_times
+    REMINDER_INTERVALS.select { |interval| reminder_fits?(interval) }.map { |interval| deliver_at - interval }
   end
 
   # Members with a real answer (words or a picture). The form saves blank rows too.

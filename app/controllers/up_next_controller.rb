@@ -18,6 +18,7 @@ class UpNextController < ApplicationController
     end
 
     submission.save!
+    record_nudge_answer
     respond_to do |format|
       format.turbo_stream { render_next(skipped) }
       format.html do
@@ -31,6 +32,14 @@ class UpNextController < ApplicationController
   end
 
   private
+
+  # Saved after a tap on the nudge for this question (ApplicationController#record_nudge_tap).
+  def record_nudge_answer
+    return unless session[:push_nudge_question_id] == @question.id
+
+    session.delete(:push_nudge_question_id)
+    AnalyticsEvent.record("push_answer_saved", member: @member, issue: @issue)
+  end
 
   # Only this card's question, whatever else the request carries.
   def answer_params

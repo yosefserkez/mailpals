@@ -10,6 +10,8 @@ class AnalyticsEvent < ApplicationRecord
     push_issue_opened
     push_comment_opened
     push_answer_saved
+    push_nudge_opened
+    push_nudge_declined
   ].freeze
 
   validates :name, inclusion: { in: NAMES }

@@ -30,6 +30,7 @@ class User < ApplicationRecord
   has_many :events, dependent: :destroy
   has_many :sent_emails
   has_many :push_subscriptions, dependent: :delete_all
+  has_many :nudges, dependent: :delete_all
 
   before_validation :generate_username, if: -> { username.blank? }
   before_save :downcase_email

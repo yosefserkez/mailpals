@@ -11,15 +11,24 @@ class PushNotification
 
   attr_reader :user, :payload
 
-  def self.answer_reminder(member, issue)
-    when_it_goes_out = ActionController::Base.helpers.distance_of_time_in_words(Time.current, issue.deliver_at)
+  # One question, as the question itself (NudgePlanner picks it). The tap opens home on
+  # that question. The tag is the same for every answer nudge, so a new one replaces an
+  # unread older one instead of stacking up.
+  def self.answer_nudge(nudge, last_day: false)
+    question = nudge.issue_question
+    issue = question.issue
+    line = question.section == "questions" ? question.prompt : "#{I18n.t("clubs.sections.#{question.section}.title")}: #{question.prompt}"
+    if last_day
+      line = "Goes out in #{ActionController::Base.helpers.distance_of_time_in_words(Time.current, issue.deliver_at)}. #{line}"
+    end
     new(
-      user: member.user,
-      title: "✏️ #{issue.club.title}",
-      body: "#{issue.title} goes out in #{when_it_goes_out}. Got a minute to answer?",
-      kind: :answer,
+      user: nudge.user,
+      title: "#{last_day ? "⏰" : "✏️"} #{issue.club.title}",
+      body: line.squish.truncate(180),
+      kind: :nudge,
       issue: issue,
-      tag: "issue-#{issue.id}-reminder"
+      nudge: nudge,
+      tag: "answer-nudge"
     )
   end
 
@@ -47,9 +56,9 @@ class PushNotification
     )
   end
 
-  def initialize(user:, title:, body:, kind:, issue:, tag:, comment: nil)
+  def initialize(user:, title:, body:, kind:, issue:, tag:, comment: nil, nudge: nil)
     @user = user
-    url = url_for_kind(kind, issue, comment)
+    url = url_for_kind(kind, issue, comment, nudge)
     @payload = {
       web_push: DECLARATIVE_PUSH,
       notification: {
@@ -60,9 +69,11 @@ class PushNotification
         lang: "en-US",
         dir: "ltr",
         silent: false,
-        actions: [ action_for_kind(kind, url) ]
+        actions: actions_for_kind(kind, url)
       }
     }
+    # The service worker reads this for "Not this one" (NudgeDeclinesController).
+    @payload[:notification][:data] = { decline_url: decline_nudge_url(token: nudge.generate_token_for(:decline)) } if nudge
   end
 
   def deliver_later
@@ -78,10 +89,10 @@ class PushNotification
 
   private
 
-  def url_for_kind(kind, issue, comment)
+  def url_for_kind(kind, issue, comment, nudge)
     club = issue.club
     case kind
-    when :answer then club_issue_new_reply_url(club, issue, push: "reminder")
+    when :nudge then clubs_url(question: nudge.issue_question_id, push: "answer", n: nudge.id)
     when :issue then club_issue_url(club, issue, push: "issue")
     when :comment
       club_issue_url(club, issue, anchor: "comment_#{comment.id}",
@@ -89,9 +100,16 @@ class PushNotification
     end
   end
 
-  # The button under the nudge (Android and desktop). A tap on the nudge itself goes to the same place.
-  def action_for_kind(kind, url)
-    title = { answer: "Answer now", issue: "Read it", comment: "Reply" }.fetch(kind)
-    { action: kind.to_s, title: title, navigate: url }
+  # The buttons under the nudge (Android and desktop). A tap on the nudge itself goes to
+  # the same place. Declarative Web Push actions can only open a URL, so "Not this one"
+  # opens the question too; where the service worker runs, it turns the question down
+  # without opening anything (data.decline_url).
+  def actions_for_kind(kind, url)
+    case kind
+    when :nudge
+      [ { action: "answer", title: "Answer", navigate: url }, { action: "decline", title: "Not this one", navigate: url } ]
+    else
+      [ { action: kind.to_s, title: { issue: "Read it", comment: "Reply" }.fetch(kind), navigate: url } ]
+    end
   end
 end
