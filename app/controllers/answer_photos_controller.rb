@@ -6,12 +6,11 @@ class AnswerPhotosController < ApplicationController
 
   def create
     issue_question = @issue.issue_questions.find(params.require(:question_id))
-    draft = AnswerDraft.find_or_initialize_by(member: @member, issue_question: issue_question)
-    return render_draft_error(too_many_message) if full?(draft)
+    return render_draft_error(too_many_message) if full?(issue_question)
 
     blob = AnswerPhoto.store!(params[:photo], member: @member)
+    draft = AnswerDraft.claim!(member: @member, issue_question: issue_question)
     draft.images.attach(blob)
-    draft.save!
     attachment = draft.images_attachments.find_by!(blob: blob)
     render json: { id: attachment.id, url: url_for(Answer.display_image(attachment, :thumb)), drafts: draft_question_ids }, status: :created
   rescue AnswerPhoto::Invalid => error
@@ -31,10 +30,11 @@ class AnswerPhotosController < ApplicationController
 
   private
 
-  def full?(draft)
-    answer = Answer.find_by(member: @member, issue_question: draft.issue_question)
-    kept = answer ? answer.images_attachments.where.not(id: draft.removed_image_ids).count : 0
-    kept + draft.images.count >= Answer::MAX_IMAGES
+  def full?(issue_question)
+    draft = AnswerDraft.find_by(member: @member, issue_question: issue_question)
+    answer = Answer.find_by(member: @member, issue_question: issue_question)
+    kept = answer ? answer.images_attachments.where.not(id: draft&.removed_image_ids || []).count : 0
+    kept + (draft ? draft.images.count : 0) >= Answer::MAX_IMAGES
   end
 
   def too_many_message
