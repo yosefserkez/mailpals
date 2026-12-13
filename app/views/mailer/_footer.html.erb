@@ -1,0 +1,21 @@
+<%# locals: (unsubscribe_url: nil, prompt: "Don't want these emails?", link_text: "leave this club") %>
+<%# The small print every member email ends with. The way out stays easy to find
+    but quiet, like an unsubscribe line, so it never competes with the button. %>
+<%# The divider is a 1px colored row: premailer garbles a border-top color. %>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin-top: 40px;" data-email-footer>
+  <tr>
+    <td height="1" bgcolor="#e5e7eb" style="height: 1px; line-height: 1px; font-size: 1px; background-color: #e5e7eb;">&nbsp;</td>
+  </tr>
+  <tr>
+    <td align="center" style="padding-top: 24px;">
+      <a href="<%= root_url %>" style="text-decoration: none;">
+        <img src="<%= image_url("mailpals_logo_rect.png") %>" alt="MailPals" width="80" style="display: block; width: 80px; max-width: 80px; height: auto; margin: 0 auto; border: 0;">
+      </a>
+      <% if unsubscribe_url %>
+        <p style="margin: 16px 0 0; font-size: 12px; line-height: 1.5; color: #9ca3af;">
+          <%= prompt %> You can <a href="<%= unsubscribe_url %>" style="color: #9ca3af; text-decoration: underline;"><%= link_text %></a>.
+        </p>
+      <% end %>
+    </td>
+  </tr>
+</table>

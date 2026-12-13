@@ -51,7 +51,7 @@
             <td align="left" valign="top" style="padding: 25px;">
               <!-- Header -->
               <h1 style="margin: 5px 0; font-size: 24px; color: #333333;"><%= @issue.club.title %></h1>
-              <h3 style="margin: 5px 0; font-size: 18px; color: #333333;"><%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %></h3>
+              <h3 style="margin: 5px 0; font-size: 18px; color: #333333;"><%= @issue.title %> | <%= email_date(@issue.deliver_at, @member.time_zone) %></h3>
               <hr style="border: 0; height: 1px; background-color: #e2e2e2; margin: 5px 0;">
               <p style="margin: 0; font-size: 14px; color: #666666;">Made by <%= @issue.club.members.active.pluck(:display_name).to_sentence %></p>
 
@@ -95,45 +95,20 @@
                       <hr style="border: 0; height: 1px; background-color: #e2e2e2; margin: 5px 0 15px;">
                       <h3 style="font-size: 18px; font-weight: 600; margin: 10px 0; color: #333333;">Next up: <%= @next_issue.title %></h3>
                       <% if @next_answer_url %>
-                        <p style="margin: 10px 0; color: #333333;">It's open now and goes out on <strong><%= @next_issue.deliver_at.strftime("%B %d, %Y") %></strong>. Here are the questions:</p>
+                        <p style="margin: 10px 0; color: #333333;">It's open now and goes out on <strong><%= email_date(@next_issue.deliver_at, @member.time_zone) %></strong>. Here are the questions:</p>
                       <% else %>
                         <p style="margin: 10px 0; color: #333333;">Answers open on <strong><%= @next_opens_on %></strong>. Here are the questions, so you can think it over:</p>
                       <% end %>
                       <%= render "issue_mailer/questions", sections: @next_sections %>
                       <% if @next_answer_url %>
-                        <p style="margin: 20px 0 0; text-align: center;">
-                          <a href="<%= @next_answer_url %>" style="color: #3366CC; text-decoration: underline;">Answer now</a>
-                        </p>
+                        <%= render "mailer/button", label: "Answer now", url: @next_answer_url %>
                       <% end %>
                     </td>
                   </tr>
                 </table>
               <% end %>
 
-              <!-- Unsubscribe -->
-              <% if @unsubscribe_token&.present? %>
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 40px;">
-                  <tr>
-                    <td>
-                      <p style="margin: 0; font-size: 12px; color: #999999;">
-                        Don't want these emails? You can
-                        <a href="<%= unsubscribe_club_url(token: @unsubscribe_token) %>" style="color: #3366CC; text-decoration: underline;">leave this club</a>.
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-              <% end %>
-
-              <!-- Footer -->
-              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 30px;">
-                <tr>
-                  <td align="center">
-                    <a href="<%= root_url %>" style="text-decoration: none; color: #333333;">
-                      <img src="<%= image_url('mailpals_logo_rect.png') %>" alt="MailPals Logo" width="96" style="width: 96px; max-width: 96px; margin: 0 auto;" />
-                    </a>
-                  </td>
-                </tr>
-              </table>
+              <%= render "mailer/footer", unsubscribe_url: (unsubscribe_club_url(token: @unsubscribe_token) if @unsubscribe_token.present?) %>
             </td>
           </tr>
         </table>

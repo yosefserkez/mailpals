@@ -2,6 +2,7 @@
 <html>
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
     <style>
@@ -9,7 +10,22 @@
     </style>
   </head>
 
-  <body class="flex flex-col min-h-full container flex-grow mb-8 md:mx-auto md:max-w-2xl p-4">
-    <%= yield %>
+  <%# No flexbox or grid here. Gmail keeps display: flex but drops flex-direction, so
+      the body's children sat side by side and the footer became a right-hand column.
+      Plain blocks inside a table stack the same way in every mail client. %>
+  <body style="margin: 0; padding: 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
+      <tr>
+        <td align="center" valign="top" style="padding: 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 650px;">
+            <tr>
+              <td align="left" valign="top">
+                <%= yield %>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

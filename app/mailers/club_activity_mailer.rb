@@ -31,6 +31,7 @@ class ClubActivityMailer < ApplicationMailer
     @waker = waker
     return unless member_of_club? && @club.active?
 
+    @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     log_recipient @member.user
     mail to: @member.email, subject: "☀️ #{@club.title} is awake"
   end
