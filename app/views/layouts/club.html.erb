@@ -5,6 +5,8 @@
 
   if @club.present? && @club.persisted?
     items << { name: 'Issues', path: club_issues_path(@club), active: active_page == 'issues#index', icon: 'newspaper' }
+    items << { name: 'Photos', path: club_photos_path(@club), active: active_page == 'clubs/photos#index', icon: 'image' }
+    items << { name: 'Answers', path: club_answers_path(@club), active: active_page == 'clubs/answers#index', icon: 'book-open' }
     items << { name: 'Members', path: club_members_path(@club), active: active_page == 'members#index', icon: 'users' }
     items << { name: 'Settings', path: edit_club_path(@club), active: active_page == 'clubs#edit', icon: 'settings' } if allowed_to?(:manage?, @club)
   end
@@ -40,17 +42,17 @@
       </div>
     </div>
 
-    <ul class="flex space-x-4 mt-2 items-center overflow-x-scroll">
+    <ul class="flex gap-x-1 sm:gap-x-4 mt-2 items-center overflow-x-auto">
       <% items.each do |item| %>
         <li class="ml-0 text-left">
-          <%= link_to item[:path], class: "button minimal #{item[:active] ? 'font-black' : ''}" do %>
-            <span class="flex items-center gap-2">
+          <%= link_to item[:path], class: "button minimal whitespace-nowrap #{item[:active] ? 'font-black' : ''}", aria: { current: (item[:active] ? "page" : nil) } do %>
+            <span class="flex items-center gap-1 sm:gap-2">
               <%= icon item[:icon], class: 'w-4 h-4' %>
               <%= item[:name] %>
             </span>
           <% end %>
         </li>
-        <span class="text-gray-500 last:hidden">|</span>
+        <span class="text-gray-500 last:hidden hidden sm:inline" aria-hidden="true">|</span>
       <% end %>
     </ul>
   </nav>

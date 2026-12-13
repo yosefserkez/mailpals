@@ -105,3 +105,18 @@ h5 {
 body.modal-open {
   overflow: hidden;
 }
+/* A sent issue is a page in the club's scrapbook: a little paper stack behind it, and a
+   soft fade in as the page turns. */
+.journal-page {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 5px 5px 0 -1px var(--bg-color, #fff), 5px 5px 0 0 rgba(0, 0, 0, 0.12);
+  animation: page-turn 0.25s ease-out;
+}
+
+@keyframes page-turn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-page { animation: none; }
+}

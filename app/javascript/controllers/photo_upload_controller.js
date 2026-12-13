@@ -104,6 +104,8 @@ export default class extends Controller {
 
   failed(item, message, canRetry = true) {
     item.photo.state = "failed"
+    item.photo.error = message
+    item.photo.canRetry = canRetry
     this.part(item, "bar").hidden = true
     this.setTag(item, "Not uploaded")
     this.showRetry(item, canRetry)
@@ -185,7 +187,9 @@ export default class extends Controller {
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) return resolve(xhr.response || {})
         const error = new Error(xhr.response?.error || "")
-        error.retry = xhr.status !== 422
+        // Only a refusal with a reason (not a photo, too many) is final. Anything else
+        // can work a second time, so it gets Try again.
+        error.retry = !(xhr.status === 422 && xhr.response?.error)
         reject(error)
       }
       xhr.onerror = () => reject(new Error(""))
@@ -196,10 +200,13 @@ export default class extends Controller {
   // Save waits for uploads still running, then goes on by itself. A failed photo stops
   // it: the member either tries again or removes it, so no photo is lost quietly.
   holdSubmit(event) {
-    if (this.hasFailed) {
+    const failed = this.draftTargets.find((item) => item.photo?.state === "failed")
+    if (failed) {
       event.preventDefault()
       event.stopImmediatePropagation()
-      this.showError("A photo didn't upload. Tap Try again or remove it, then save.")
+      this.showError(failed.photo.canRetry
+        ? "A photo didn't upload. Tap Try again on it, or remove it, then save."
+        : `${failed.photo.error} Remove it with ✕, then save.`)
       return
     }
     if (this.busy) {
@@ -216,10 +223,6 @@ export default class extends Controller {
     this.waitingSubmitter = undefined
     this.refresh()
     this.form.requestSubmit(submitter) // a failed photo stops it again in holdSubmit
-  }
-
-  get hasFailed() {
-    return this.draftTargets.some((item) => item.photo?.state === "failed")
   }
 
   get busy() {

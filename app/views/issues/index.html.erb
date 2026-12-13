@@ -1,21 +1,53 @@
-
-<% if @in_progress.empty? && @upcoming.empty?%>
-<div class="frame my-4 py-8">
-  <p class="text-center text-gray-500">No open issues</p>
-  <% if current_user.can_manage?(@club) && @club.inactive? %>
-    <p class="text-center text-gray-500 my-2">This club is paused. Activate it in
-      <%= link_to 'Club settings', edit_club_path(@club), class: "underline font-bold"%>.
-    </p>
+<% if @in_progress.empty? && @upcoming.empty? %>
+  <div class="frame my-4 py-8">
+    <p class="text-center text-gray-500">No open issues</p>
+    <% if current_user.can_manage?(@club) && @club.inactive? %>
+      <p class="text-center text-gray-500 my-2">This club is paused. Activate it in
+        <%= link_to 'Club settings', edit_club_path(@club), class: "underline font-bold" %>.
+      </p>
     <% end %>
   </div>
 <% end %>
 
-<div class="grid gap-4 md:grid-cols-2">
-  <div class="col-span-2">
-  <%= render @in_progress %>
-  </div>
-  <h3 class="text-lg font-bold border-t col-span-2 text-left pt-4">Next Up</h3>
-  <%= render @upcoming %>
-  <h3 class="text-lg font-bold border-t col-span-2 text-left pt-4">Past Issues</h3>
-  <%= render @sent %>
+<div class="space-y-10">
+  <% if @in_progress.any? %>
+    <section aria-label="Open now">
+      <%= render @in_progress %>
+    </section>
+  <% end %>
+
+  <% if @upcoming.any? %>
+    <section aria-labelledby="next-up">
+      <h3 id="next-up" class="text-lg font-bold border-t text-left pt-4">Next up</h3>
+      <div class="grid gap-4 md:grid-cols-2">
+        <%= render @upcoming %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if @club.show_stats? && @scrapbook.records.any? %>
+    <%= render "issues/club_records", club: @club, records: @scrapbook.records, mine: @scrapbook.mine %>
+  <% end %>
+
+  <% if @sent.any? %>
+    <section id="past-issues" aria-labelledby="past-issues-heading" class="border-t pt-4 space-y-4">
+      <div class="flex justify-between items-baseline gap-4">
+        <h3 id="past-issues-heading" class="text-lg font-bold m-0">📖 Past issues</h3>
+        <%= link_to (@oldest_first ? "Newest first" : "Oldest first"),
+              club_issues_path(@club, order: (@oldest_first ? nil : "oldest"), anchor: "past-issues"),
+              class: "text-xs underline underline-offset-2 whitespace-nowrap" %>
+      </div>
+
+      <% @sent.group_by { |issue| issue.deliver_at.in_time_zone(@club.timezone).year }.each do |year, issues| %>
+        <div>
+          <h4 class="text-xs uppercase tracking-widest secondary-color mt-4 mb-1"><%= year %></h4>
+          <ul class="list-none p-0 m-0 divide-y">
+            <% issues.each do |issue| %>
+              <%= render "issues/past_issue", issue: issue, scrapbook: @scrapbook %>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
 </div>

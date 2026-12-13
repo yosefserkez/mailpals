@@ -37,6 +37,14 @@ class AnswerDraft < ApplicationRecord
     end
   end
 
+  # The member's draft for a question, made if there is none. The form uploads two photos
+  # at once, so two requests can both find none: the one that loses takes the other's row.
+  def self.claim!(member:, issue_question:)
+    find_or_create_by!(member: member, issue_question: issue_question)
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+    find_by!(member: member, issue_question: issue_question)
+  end
+
   def self.normalize(text)
     text.to_s.gsub("\r\n", "\n")
   end

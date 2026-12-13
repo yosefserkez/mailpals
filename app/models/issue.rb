@@ -95,6 +95,26 @@ class Issue < ApplicationRecord
     sent_at.nil?
   end
 
+  # Turning the pages of the club's scrapbook: sent issues in the order they went out.
+  def older_issue
+    return unless sent?
+
+    club.issues.where("sent_at < ? OR (sent_at = ? AND id < ?)", sent_at, sent_at, id).order(sent_at: :desc, id: :desc).first
+  end
+
+  def newer_issue
+    return unless sent?
+
+    club.issues.where("sent_at > ? OR (sent_at = ? AND id > ?)", sent_at, sent_at, id).order(:sent_at, :id).first
+  end
+
+  # This issue's page number among the club's sent issues, counting from 1.
+  def page_number
+    return unless sent?
+
+    club.issues.where("sent_at < ? OR (sent_at = ? AND id <= ?)", sent_at, sent_at, id).count
+  end
+
   def waiting_for_reply?(member)
     in_progress? && !answered_by?(member)
   end
