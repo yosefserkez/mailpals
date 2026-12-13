@@ -1,0 +1,25 @@
+<%# locals: (issue:, scrapbook:) %>
+<% answers = scrapbook.answer_counts[issue.id].to_i %>
+<% photos = scrapbook.photo_counts[issue.id].to_i %>
+<% cover = scrapbook.cover_photos[issue.id] %>
+<li id="<%= dom_id issue %>" class="ml-0">
+  <%= link_to club_issue_path(issue.club, issue), class: "flex items-center gap-3 py-2 group" do %>
+    <% if cover %>
+      <%= image_tag Answer.display_image(cover, :thumb), alt: "", loading: "lazy", class: "w-12 h-12 object-cover rounded shrink-0" %>
+    <% else %>
+      <span class="w-12 h-12 rounded shrink-0 flex items-center justify-center bg-amber-50 text-xl" aria-hidden="true"><%= answers.zero? ? "🦗" : "✉️" %></span>
+    <% end %>
+    <span class="flex-1 min-w-0">
+      <span class="block font-semibold truncate group-hover:underline"><%= issue.title %></span>
+      <span class="block text-xs secondary-color">
+        <%= issue.deliver_at.in_time_zone(issue.club.timezone).strftime("%B %-d") %> ·
+        <% if answers.zero? %>
+          Nobody wrote in this one
+        <% else %>
+          <%= pluralize(answers, "answer") %><%= " · #{pluralize(photos, 'photo')}" if photos.positive? %>
+        <% end %>
+      </span>
+    </span>
+    <span aria-hidden="true" class="secondary-color">›</span>
+  <% end %>
+</li>

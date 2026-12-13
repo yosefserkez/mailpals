@@ -19,6 +19,15 @@ Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
 <% end %>
 <% end %>
 
+<% if @records.any? %>
+Club records
+<% @records.each do |record| %>
+<%= record.emoji %> <%= record.title %>: <%= record.members.map(&:display_name).join(" & ") %> (<%= record.summary %>)
+<% end %>
+
+<% end %>
+Flip back through past issues and photos: <%= club_issues_url(@club) %>
+
 <% if @next_issue %>
 Next up: <%= @next_issue.title %>
 <% if @next_answer_url %>

@@ -1,0 +1,71 @@
+<% content_for :title, "Answers · #{@club.title}" %>
+<div class="space-y-6">
+  <header class="space-y-2">
+    <h2 class="m-0">✍️ Answers</h2>
+    <p class="subtitle m-0">
+      <% if @picked %>
+        Everything <%= @picked.display_name %> has written in <%= @club.title %>, newest first.
+      <% else %>
+        Every answer from <%= @club.title %>, newest first. Pick someone to read only theirs.
+      <% end %>
+    </p>
+  </header>
+
+  <% if @members.any? %>
+    <nav aria-label="Whose answers" class="flex flex-wrap gap-2">
+      <%= link_to "Everyone", club_answers_path(@club), class: "text-xs px-3 py-1 rounded-full border border-[var(--primary-color)] #{@picked ? '' : 'font-black'}", aria: { current: (@picked ? nil : "page") } %>
+      <% @members.each do |member| %>
+        <%= link_to member.display_name, club_answers_path(@club, member_id: member.id),
+              class: "text-xs px-3 py-1 rounded-full border border-[var(--primary-color)] #{member == @picked ? 'font-black' : ''}", aria: { current: (member == @picked ? "page" : nil) } %>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <% if @issues.empty? %>
+    <div class="frame p-6 text-center">
+      <p class="m-0">No answers yet.</p>
+      <p class="text-sm secondary-color mt-2 mb-0">They land here once an issue goes out.</p>
+    </div>
+  <% end %>
+
+  <% @issues.each do |issue| %>
+    <section class="frame journal-page p-4 md:p-6" data-answers-issue="<%= issue.id %>">
+      <h3 class="m-0">
+        <%= link_to issue.title, club_issue_path(@club, issue), class: "underline underline-offset-2" %>
+      </h3>
+      <p class="text-xs secondary-color mt-1"><%= issue.deliver_at.strftime("%B %-d, %Y") %></p>
+
+      <% answers = @answers_by_issue.fetch(issue.id, []) %>
+      <% answers.group_by(&:issue_question).sort_by { |question, _| [ Club.sections.index(question.section.to_sym) || 99, question.id ] }.each do |question, question_answers| %>
+        <div class="mt-5">
+          <p class="font-semibold text-sm mb-2">
+            <%= question.section == "questions" ? question.prompt : t("clubs.sections.#{question.section}.title") %>
+          </p>
+          <div class="space-y-2">
+            <% question_answers.each do |answer| %>
+              <div id="archive-answer-<%= answer.id %>" class="px-4 py-3 text-sm bg-amber-50 text-gray-900 rounded">
+                <strong><%= link_to answer.member.display_name, club_answers_path(@club, member_id: answer.member_id), class: "hover:underline" %></strong>
+                <%= format_and_sanitize_text(answer.content) if answer.content.present? %>
+                <% if answer.images.attached? %>
+                  <div class="flex flex-wrap gap-2 mt-2">
+                    <% answer.images.each do |image| %>
+                      <%= link_to club_issue_path(@club, issue, anchor: "answer-#{answer.id}") do %>
+                        <%= image_tag Answer.display_image(image, :thumb), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "w-20 h-20 object-cover rounded" %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <nav class="flex justify-between text-sm" aria-label="More answers">
+    <%= link_to "← Newer", club_answers_path(@club, member_id: @picked&.id, page: @page - 1), class: "underline underline-offset-2" if @page > 1 %>
+    <span></span>
+    <%= link_to "Older →", club_answers_path(@club, member_id: @picked&.id, page: @page + 1), class: "underline underline-offset-2" if @more %>
+  </nav>
+</div>

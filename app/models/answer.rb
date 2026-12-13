@@ -21,7 +21,7 @@ class Answer < ApplicationRecord
   validates :member_id, presence: true
   validates :issue_question_id, presence: true
   validates :member_id, uniqueness: { scope: :issue_question_id }
-  validate :no_updates_after_delivery, on: :update
+  validate :no_updates_after_delivery
   # Check only on new uploads, so a legacy image doesn't block edits to the answer text.
   validate :acceptable_images, if: -> { attachment_changes.key?("images") }
 
@@ -64,8 +64,9 @@ class Answer < ApplicationRecord
     errors.add(:images, IMAGE_TOO_BIG) if images.any? { |image| image.byte_size > MAX_IMAGE_SIZE }
   end
 
+  # Answers to a sent issue are final: no new ones and no changes.
   def no_updates_after_delivery
-    if issue_question.issue.sent?
+    if issue_question&.issue&.sent?
       errors.add(:base, "This issue already went out, so you can't change your answer.")
     end
   end

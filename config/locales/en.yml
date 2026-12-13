@@ -44,6 +44,9 @@ en:
       sections:
         title: "Sections"
         description: "Pick the sections for each issue."
+      show_stats:
+        title: "Club records"
+        description: "Show who answers most, shares the most photos and is on a roll, on the club page and in each issue."
       delivery_frequency:
         title: "Delivery Frequency"
         description: "How often do you want to receive your MailPals?"

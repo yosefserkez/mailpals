@@ -23,6 +23,7 @@ module ClubsHelper
       title: create_option("title", :text_field, "options"),
       theme: create_option("theme", :select, "options", options: Club::THEMES.map { |theme| [ theme.capitalize, theme ] }, additional_options: { data: { controller: "theme-switcher", theme_switcher_target: "themeSelect", action: "change->theme-switcher#change" } }),
       sections: create_option("sections", :collection_check_boxes, "options", options: section_options),
+      show_stats: create_option("show_stats", :toggle_switch, "options"),
       delivery_frequency: create_option("delivery_frequency", :select, "options", options: format_select_options(Club.delivery_frequencies)),
       delivery_time: create_option("delivery_time", :select, "options", options: format_select_options(Club.delivery_times)),
       delivery_day: create_option("delivery_day", :select, "options", options: format_select_options(Club.delivery_days)),

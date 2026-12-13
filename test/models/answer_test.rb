@@ -18,6 +18,13 @@ class AnswerTest < ActiveSupport::TestCase
     assert duplicate.errors.of_kind?(:member_id, :taken)
   end
 
+  test "can't add an answer after the issue is delivered" do
+    @issue.update_column(:sent_at, Time.current)
+    answer = Answer.new(member: @member, issue_question: @question.reload, content: "late")
+    assert_not answer.valid?
+    assert_includes answer.errors[:base], "This issue already went out, so you can't change your answer."
+  end
+
   test "can't update after the issue is delivered" do
     answer = create_answer(@member, @question)
     @issue.update_column(:sent_at, Time.current)

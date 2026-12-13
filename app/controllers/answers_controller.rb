@@ -1,6 +1,7 @@
 class AnswersController < ApplicationController
   layout "issue"
   before_action :set_current
+  before_action :refuse_sent_issue, only: %i[ new edit create destroy ]
 
   def index
     redirect_to club_issues_url(@club)
@@ -13,7 +14,6 @@ class AnswersController < ApplicationController
   end
 
   def edit
-    flash.now[:alert] = "This issue already went out. Changes you make now show up only on the MailPals website." if @issue.sent?
     @sqa = @issue.sections_questions_answers(@member)
   end
 
@@ -35,6 +35,13 @@ class AnswersController < ApplicationController
   end
 
   private
+
+  # Answers to a sent issue are final.
+  def refuse_sent_issue
+    return unless @issue.sent?
+
+    redirect_to club_issue_path(@club, @issue), alert: "This issue already went out, so its answers are final."
+  end
 
   # Answers saved after a tap on the reminder nudge (see ApplicationController#record_push_tap).
   def record_push_answer
