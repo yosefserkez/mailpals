@@ -1,5 +1,6 @@
-# Every answer from the club's sent issues, newest issue first. Picking a member shows
-# only theirs: what Bob said over two years, in one place.
+# Every answer from the club's sent issues, newest issue first. Filters narrow it to one
+# member (what Bob said over two years, in one place) and/or one section (every One
+# Good Thing).
 module Clubs
   class AnswersController < ApplicationController
     layout "club"
@@ -14,9 +15,13 @@ module Clubs
       # be picked by id.
       @members = Member.where(id: scrapbook.answers.distinct.select(:member_id)).order(:display_name).to_a
       @picked = @members.find { |member| member.id.to_s == params[:member_id].to_s }
+      @sections = scrapbook.answers.distinct.pluck("issue_questions.section")
+                           .sort_by { |section| Club.sections.index(section.to_sym) || 99 }
+      @section = @sections.find { |section| section == params[:section] }
 
       @page = [ params[:page].to_i, 1 ].max
       answers = scrapbook.answers(member: @picked)
+      answers = answers.where(issue_questions: { section: @section }) if @section
       issues = scrapbook.sent_issues.where(id: answers.select("issue_questions.issue_id"))
                         .order(sent_at: :desc, id: :desc)
                         .offset((@page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a

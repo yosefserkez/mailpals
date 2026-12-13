@@ -6,25 +6,27 @@
       <% if @picked %>
         Everything <%= @picked.display_name %> has written in <%= @club.title %>, newest first.
       <% else %>
-        Every answer from <%= @club.title %>, newest first. Pick someone to read only theirs.
+        Every answer from <%= @club.title %>, newest first.
       <% end %>
     </p>
   </header>
 
-  <% if @members.any? %>
-    <nav aria-label="Whose answers" class="flex flex-wrap gap-2">
-      <%= link_to "Everyone", club_answers_path(@club), class: "text-xs px-3 py-1 rounded-full border border-[var(--primary-color)] #{@picked ? '' : 'font-black'}", aria: { current: (@picked ? nil : "page") } %>
-      <% @members.each do |member| %>
-        <%= link_to member.display_name, club_answers_path(@club, member_id: member.id),
-              class: "text-xs px-3 py-1 rounded-full border border-[var(--primary-color)] #{member == @picked ? 'font-black' : ''}", aria: { current: (member == @picked ? "page" : nil) } %>
-      <% end %>
-    </nav>
-  <% end %>
+  <%= render "shared/filters", url: club_answers_path(@club), groups: [
+        { param: :member_id, label: "Member", any: "Everyone", selected: @picked&.id,
+          options: @members.map { |member| [ member.display_name, member.id ] } },
+        { param: :section, label: "Section", any: "All sections", selected: @section,
+          options: @sections.map { |section| [ t("clubs.sections.#{section}.title"), section ] } }
+      ] %>
 
   <% if @issues.empty? %>
     <div class="frame p-6 text-center">
-      <p class="m-0">No answers yet.</p>
-      <p class="text-sm secondary-color mt-2 mb-0">They land here once an issue goes out.</p>
+      <% if @picked || @section %>
+        <p class="m-0">Nothing here with these filters.</p>
+        <p class="text-sm mt-2 mb-0"><%= link_to "See every answer", club_answers_path(@club), class: "underline underline-offset-2" %></p>
+      <% else %>
+        <p class="m-0">No answers yet.</p>
+        <p class="text-sm secondary-color mt-2 mb-0">They land here once an issue goes out.</p>
+      <% end %>
     </div>
   <% end %>
 
@@ -44,7 +46,7 @@
           <div class="space-y-2">
             <% question_answers.each do |answer| %>
               <div id="archive-answer-<%= answer.id %>" class="px-4 py-3 text-sm bg-amber-50 text-gray-900 rounded">
-                <strong><%= link_to answer.member.display_name, club_answers_path(@club, member_id: answer.member_id), class: "hover:underline" %></strong>
+                <strong><%= link_to answer.member.display_name, club_answers_path(@club, member_id: answer.member_id, section: @section), class: "hover:underline" %></strong>
                 <%= format_and_sanitize_text(answer.content) if answer.content.present? %>
                 <% if answer.images.attached? %>
                   <div class="flex flex-wrap gap-2 mt-2">
@@ -64,8 +66,8 @@
   <% end %>
 
   <nav class="flex justify-between text-sm" aria-label="More answers">
-    <%= link_to "← Newer", club_answers_path(@club, member_id: @picked&.id, page: @page - 1), class: "underline underline-offset-2" if @page > 1 %>
+    <%= link_to "← Newer", club_answers_path(@club, member_id: @picked&.id, section: @section, page: @page - 1), class: "underline underline-offset-2" if @page > 1 %>
     <span></span>
-    <%= link_to "Older →", club_answers_path(@club, member_id: @picked&.id, page: @page + 1), class: "underline underline-offset-2" if @more %>
+    <%= link_to "Older →", club_answers_path(@club, member_id: @picked&.id, section: @section, page: @page + 1), class: "underline underline-offset-2" if @more %>
   </nav>
 </div>
