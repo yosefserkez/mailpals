@@ -38,6 +38,7 @@ Rails.application.routes.draw do
   get "unsubscribe/:token", to: "members#unsubscribe", as: :unsubscribe_club
   delete "unsubscribe/:token", to: "members#process_unsubscribe", as: :process_unsubscribe
   resource :push_subscription, only: %i[ create destroy ]
+  resource :time_zone, only: :update
   resource :share, only: %i[ show create update destroy ]
   resource :app_handoff, only: :create do
     post :claim

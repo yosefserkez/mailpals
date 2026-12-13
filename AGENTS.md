@@ -84,6 +84,8 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 - Authorization uses `action_policy` (`app/policies`). Check every new controller action against a policy.
 - Mailers have HTML views. Premailer inlines the CSS and builds the text part. Every email to a member carries an unsubscribe link.
 - Put mail previews in `test/mailers/previews`.
+- Member emails end with `mailer/_footer` (the leave link, small and grey) and use `mailer/_button` for the one main action. No flexbox or grid in mail: Gmail drops `flex-direction`.
+- Times in member emails use `Member#time_zone` (the user's zone, else the club's) through `email_date` and `email_time`. A user's UTC means "not known yet".
 - Use `generates_token_for` for links that act without login. Bind the token to the state it acts on, so a state change voids it.
 - A GET request never changes state. Mail scanners open links.
 

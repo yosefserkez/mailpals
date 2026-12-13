@@ -89,6 +89,11 @@ class Member < ApplicationRecord
     end
   end
 
+  # The zone for times in this member's emails: their own, else the club's.
+  def time_zone
+    user.timezone_known? ? user.timezone : club.timezone
+  end
+
   def hidden?(other_member)
     hidden_members.include?(other_member)
   end

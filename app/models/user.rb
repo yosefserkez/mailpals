@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  UNSET_TIMEZONE = "UTC"
+
   has_secure_password
 
   generates_token_for :email_verification, expires_in: 2.days do
@@ -174,6 +176,25 @@ class User < ApplicationRecord
     marketing_opted_out_at.present?
   end
 
+
+  # Most people never pick a zone, so UTC (the default) means "not known yet".
+  def timezone_known?
+    timezone.present? && timezone != UNSET_TIMEZONE
+  end
+
+  # Saves the zone the browser reports, an IANA name like "America/New_York", unless
+  # the user already has one. Returns true when it saved.
+  def adopt_browser_timezone(iana_name)
+    return false if timezone_known?
+
+    # Several names share a zone ("Osaka", "Sapporo", "Tokyo"). Prefer the city's own.
+    names = ActiveSupport::TimeZone::MAPPING.select { |_, iana| iana == iana_name.to_s }.keys
+    name = names.find { |n| iana_name.to_s.end_with?("/#{n.tr(' ', '_')}") } || names.first
+    return false if name.blank? || name == UNSET_TIMEZONE
+
+    update(timezone: name)
+  end
+
   private
 
   def downcase_email
@@ -190,6 +211,6 @@ class User < ApplicationRecord
   end
 
   def set_default_timezone
-    self.timezone ||= Time.zone.name
+    self.timezone ||= UNSET_TIMEZONE
   end
 end

@@ -9,14 +9,8 @@
     <p class="mt-5"><%= @waker.display_name %> just woke <%= @club.title %> up from its nap. A new issue is open, and the next one goes out on the usual schedule.</p>
     <p class="mt-5">Someone missed you all. Maybe answer first this time?</p>
 
-    <div class="mt-5 text-center">
-      <%= link_to "Go to #{@club.title}", club_issues_url(@club), class: "underline" %>
-    </div>
+    <%= render "mailer/button", label: "Go to #{@club.title}", url: club_issues_url(@club) %>
 
-    <div class="mt-10 text-center">
-      <%= link_to root_url do %>
-        <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto' %>
-      <% end %>
-    </div>
+    <%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>
   </div>
 </div>
