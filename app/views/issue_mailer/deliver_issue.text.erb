@@ -1,5 +1,5 @@
 <%= @issue.club.title %>
-<%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %>
+<%= @issue.title %> | <%= email_date(@issue.deliver_at, @member.time_zone) %>
 
 Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
 
@@ -22,7 +22,7 @@ Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
 <% if @next_issue %>
 Next up: <%= @next_issue.title %>
 <% if @next_answer_url %>
-It's open now and goes out on <%= @next_issue.deliver_at.strftime("%B %d, %Y") %>.
+It's open now and goes out on <%= email_date(@next_issue.deliver_at, @member.time_zone) %>.
 <% else %>
 Answers open on <%= @next_opens_on %>.
 <% end %>

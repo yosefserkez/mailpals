@@ -207,4 +207,46 @@ class IssueMailerTest < ActionMailer::TestCase
     assert token, "expected the answer link to carry a handoff token"
     assert_equal users(:bob), User.find_by_token_for(:app_handoff, CGI.unescape(token))
   end
+
+  test "reply_reminder gives the deadline in the member's own time zone" do
+    @club.update!(timezone: "Pacific Time (US & Canada)")
+    users(:bob).update!(timezone: "Tokyo")
+    @issue.update_column(:deliver_at, Time.utc(2026, 12, 18, 17, 0))
+
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+    assert_equal "Saturday, December 19 at 1:59 AM JST", html.at_css("[data-deadline]").text.strip
+  end
+
+  test "reply_reminder falls back to the club's time zone when the member never set one" do
+    @club.update!(timezone: "Pacific Time (US & Canada)")
+    users(:bob).update!(timezone: "UTC")
+    @issue.update_column(:deliver_at, Time.utc(2026, 12, 18, 17, 0))
+
+    message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
+    html = Nokogiri::HTML(message.html_part.body.to_s)
+    assert_equal "Friday, December 18 at 8:59 AM PST", html.at_css("[data-deadline]").text.strip
+    assert_no_match "UTC", message.html_part.body.to_s
+  end
+
+  test "reply_reminder leads with a big answer button and keeps leaving the club in the small print" do
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+
+    button = html.at_css("[data-email-button] a")
+    assert_equal "Answer now", button.text.strip
+    assert_match %r{/answer/}, button["href"]
+    assert_includes button["style"], "font-weight: 700"
+
+    leave = html.at_css("[data-email-footer] a[href*='/unsubscribe/']")
+    assert leave, "expected the leave link in the footer"
+    assert_includes leave["style"], "#9ca3af"
+    assert_empty html.css("[data-email-footer] [data-email-button]")
+  end
+
+  test "member emails stack in one column, with no flexbox for Gmail to break" do
+    [ IssueMailer.reply_reminder(@bob_member, @issue), IssueMailer.deliver_issue(@bob_member, @issue) ].each do |mail|
+      html = Nokogiri::HTML(deliver(mail).html_part.body.to_s)
+      assert_no_match(/display:\s*flex/, html.at_css("body")["style"].to_s)
+      assert html.at_css("[data-email-footer]"), "expected the shared footer"
+    end
+  end
 end

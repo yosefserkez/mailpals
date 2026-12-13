@@ -96,4 +96,30 @@ class UserTest < ActiveSupport::TestCase
 
     assert_empty users(:bob).issues_awaiting_answer.where(club: [ paused, pending ])
   end
+
+  test "a user with the UTC default has no known time zone" do
+    assert_not User.new(timezone: "UTC").timezone_known?
+    assert_not User.new(timezone: nil).timezone_known?
+    assert User.new(timezone: "Tokyo").timezone_known?
+  end
+
+  test "adopts the browser's time zone once, and never overrides a known one" do
+    user = users(:bob)
+    user.update!(timezone: "UTC")
+
+    assert user.adopt_browser_timezone("America/Los_Angeles")
+    assert_equal "Pacific Time (US & Canada)", user.reload.timezone
+
+    assert_not user.adopt_browser_timezone("Asia/Tokyo")
+    assert_equal "Pacific Time (US & Canada)", user.reload.timezone
+  end
+
+  test "ignores a browser time zone it can't name" do
+    user = users(:bob)
+    user.update!(timezone: "UTC")
+
+    assert_not user.adopt_browser_timezone("Not/AZone")
+    assert_not user.adopt_browser_timezone("Etc/UTC")
+    assert_equal "UTC", user.reload.timezone
+  end
 end
