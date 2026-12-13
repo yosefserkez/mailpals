@@ -1,0 +1,86 @@
+<%# locals: (up_next:, saved: false, focus: false, failed: nil) %>
+<%
+  # The top of home: one card for the next question the member hasn't really answered,
+  # across their open issues. It drafts and uploads photos exactly like the answer form
+  # (AnswerDraft, AnswerPhotosController), so a draft follows the member between the two.
+  # Save and next and Skip for now are plain forms; with Turbo they swap this frame.
+  card = up_next.current
+%>
+<%= turbo_frame_tag "up_next" do %>
+  <section id="up-next" class="frame p-4 grid gap-3" aria-label="Up next"
+           data-controller="up-next" data-up-next-focus-value="<%= focus.present? %>">
+    <% if card %>
+      <%
+        issue = card.issue
+        club = issue.club
+        question = card.question
+        saved_answer = Answer.find_by(member: card.member, issue_question: question) || Answer.new(member: card.member, issue_question: question)
+        draft = AnswerDraft.includes(images_attachments: :blob).find_by(member: card.member, issue_question: question)
+        mine = failed && failed[:question] == question
+        content = mine ? failed[:content] : (draft&.content || saved_answer.content)
+        paths = { draft: club_issue_reply_draft_path(club, issue), photos: club_issue_reply_photos_path(club, issue),
+                  photo: club_issue_reply_photo_path(club, issue, id: "__ID__") }
+      %>
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-sm text-[var(--secondary-color)]">
+          <%= club.title %> · <%= issue.title %> · goes out <%= I18n.l(issue.deliver_at, format: "%a %b %-d") %>
+        </p>
+        <% if saved %>
+          <p class="shrink-0 text-sm font-bold text-[var(--success-color)] animate-fade-out" role="status">✓ Saved</p>
+        <% end %>
+      </div>
+
+      <%= form_with url: up_next_path, method: :post, id: "up-next-form", class: "grid gap-3",
+                    data: { controller: "answer-draft",
+                            answer_draft_url_value: paths[:draft],
+                            action: "input->answer-draft#save change->answer-draft#save answer-draft:changed->answer-draft#refresh turbo:submit-start->answer-draft#submitting click@window->answer-draft#closeMarks" } do |form| %>
+        <%= hidden_field_tag :question_id, question.id, id: nil %>
+        <% up_next.skipped.each do |id| %>
+          <%= hidden_field_tag "skip[]", id, id: nil %>
+        <% end %>
+
+        <div data-draft-question="<%= question.id %>">
+          <div class="flex items-baseline justify-between gap-3">
+            <h2 class="text-lg font-bold"><%= t("#{question.section}.title", scope: [:clubs, :sections]) %></h2>
+            <%= render "answers/draft_mark", question_id: question.id, drafted: draft.present?, saved_content: saved_answer.content %>
+          </div>
+          <p class="mb-2"><%= question.prompt %></p>
+          <%= render "answers/field", form: form, answer: saved_answer, saved: saved_answer, draft: draft, drafting: true, paths: paths,
+                     content: content, removing: draft&.removed_image_ids.to_a, autofocus: focus.present?, error: (failed[:error] if mine) %>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="submit" class="button success" data-turbo-submits-with="Saving…">Save and next</button>
+          <button type="submit" form="up-next-skip" class="button minimal">Skip for now</button>
+          <%= link_to "See the whole issue", club_issue_new_reply_path(club, issue), class: "ml-auto text-sm underline", data: { turbo_frame: "_top" } %>
+        </div>
+        <p class="text-xs text-[var(--secondary-color)] empty:hidden" data-answer-draft-target="status" aria-live="polite"></p>
+      <% end %>
+
+      <%= form_with url: clubs_path, method: :get, id: "up-next-skip", hidden: true do %>
+        <% up_next.skipped_with_current.each do |id| %>
+          <%= hidden_field_tag "skip[]", id, id: nil %>
+        <% end %>
+      <% end %>
+
+      <% if up_next.more_count.positive? %>
+        <p class="text-sm text-[var(--secondary-color)]">
+          <%= up_next.more_count %> more to answer<%= up_next.more_club_count > 1 ? ", across #{up_next.more_club_count} clubs" : "" %>
+        </p>
+      <% end %>
+    <% elsif up_next.all_skipped? %>
+      <p class="text-lg font-bold">That's the lot for now.</p>
+      <p>You skipped the rest for now. They'll wait. <%= link_to "Go through them again", clubs_path, class: "underline" %></p>
+    <% else %>
+      <% if saved %>
+        <p class="text-sm font-bold text-[var(--success-color)]" role="status">✓ Saved</p>
+      <% end %>
+      <p class="text-lg font-bold">You're all caught up ✨</p>
+      <% if (next_issue = up_next.next_issue) %>
+        <p class="text-[var(--secondary-color)]">
+          <%= next_issue.club.title %>'s <%= next_issue.title %> goes out <%= I18n.l(next_issue.deliver_at, format: "%a %b %-d") %>.
+        </p>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

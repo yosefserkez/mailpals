@@ -18,6 +18,13 @@ module.exports = {
       fontFamily: {
         sans: ['Inter var', ...defaultTheme.fontFamily.sans],
       },
+      // "✓ Saved" on the Up next card shows for a moment, then fades.
+      keyframes: {
+        'fade-out': { '0%, 70%': { opacity: '1' }, '100%': { opacity: '0', visibility: 'hidden' } },
+      },
+      animation: {
+        'fade-out': 'fade-out 2.5s ease-in forwards',
+      },
     },
   },
   plugins: [

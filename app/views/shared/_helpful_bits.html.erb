@@ -1,9 +1,10 @@
-<%# The end of the clubs page: putting MailPals on the home screen, and nudges for this
-    phone. It sits below the clubs, out of the way, and is always in the same place.
-    Each part shows itself only where it works (install_banner_controller.js,
-    push_controller.js), and the section stays hidden when neither does. %>
-<section id="on-your-phone" class="mt-12 border-t border-gray-200 pt-4 grid gap-3 text-sm" hidden>
-  <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">📲 On your phone</h2>
+<%# Helpful bits, at the end of home: putting MailPals on the home screen, and nudges for
+    this phone. It sits below the clubs, out of the way, and is always in the same place,
+    so a tip dismissed with "Got it" (clubs/_tip) is still here. Each part shows itself
+    only where it works (install_banner_controller.js, push_controller.js), and the
+    section stays hidden when neither does. %>
+<section id="helpful-bits" class="mt-12 border-t border-gray-200 pt-4 grid gap-3 text-sm" data-tip-holder hidden>
+  <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">💡 Helpful bits</h2>
 
   <% unless current_user.uses_app? || app_handoff %>
     <div id="install-banner" class="grid gap-2" data-controller="install-banner" hidden>

@@ -51,29 +51,8 @@
           </div>
           <p class="subtitle mb-2"><i><%= t("#{sqa[:key]}.description", scope: [:clubs, :sections]) %></i></p>
         <% end %>
-        <% if answer.issue_question.kind == "select" || answer.issue_question.kind == "radio" %>
-          <% answer.issue_question.options.each do |option| %>
-            <p class="flex items-center">
-              <%= form.radio_button "answers[#{answer.issue_question_id}][content]", option, class: "mr-2 h-5 w-5" %>
-              <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "text-lg" %>
-            </p>
-          <% end %>
-        <% elsif answer.issue_question.kind == "checkbox" %>
-          <% answer.issue_question.options.each do |option| %>
-            <p class="flex items-center">
-              <%= form.check_box "answers[#{answer.issue_question_id}][content][#{option}]", class: "mr-2 h-5 w-5" %>
-              <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "text-lg" %>
-            </p>
-          <% end %>
-        <% elsif answer.issue_question.kind == "image" %>
-          <%= render "shared/photo_upload", answer: saved, draft: draft, drafting: drafting, paths: draft_paths,
-                     removing: @submission ? @submission.photo_ids_to_delete : draft&.removed_image_ids.to_a %>
-        <% else %>
-          <%= form.text_area "answers[#{answer.issue_question_id}][content]", rows: 4, placeholder: "Write something here...", value: content, class: "w-full" %>
-        <% end %>
-        <% if answer.errors.any? %>
-          <p id="answer_errors_<%= answer.issue_question_id %>" class="mt-2 text-sm text-red-600" role="alert"><%= answer.errors.full_messages.to_sentence %></p>
-        <% end %>
+        <%= render "answers/field", form: form, answer: answer, saved: saved, draft: draft, drafting: drafting, paths: draft_paths, content: content,
+                   removing: @submission ? @submission.photo_ids_to_delete : draft&.removed_image_ids.to_a %>
       </div>
     <% end %>
   <% end %>

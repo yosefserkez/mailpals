@@ -2,20 +2,23 @@ import { Controller } from "@hotwired/stimulus"
 
 // Turns phone nudges (Web Push) on or off for this device.
 // On iOS, push works only in the installed app, so the controls stay hidden in Safari.
+// As the tip on home (tip: true), it shows only in the installed app, and only while
+// nudges are still off here.
 export default class extends Controller {
-  static values = { publicKey: String, url: String }
-  static targets = ["on", "off", "blocked", "error"]
+  static values = { publicKey: String, url: String, tip: Boolean }
+  static targets = ["on", "off", "blocked", "error", "enable"]
 
   async connect() {
     if (!this.supported) return
+    if (this.tipValue && !this.installed) return
 
     const subscription = await this.currentSubscription()
     if (Notification.permission === "granted" && subscription) {
       // Keep the server in step: the browser can renew the subscription on its own.
       this.save(subscription)
-      this.render("on")
+      if (!this.tipValue) this.render("on")
     } else if (Notification.permission === "denied") {
-      this.render("blocked")
+      if (!this.tipValue) this.render("blocked")
     } else {
       this.render("off")
     }
@@ -51,10 +54,11 @@ export default class extends Controller {
 
   render(state) {
     this.element.hidden = false
-    this.element.closest("#on-your-phone")?.removeAttribute("hidden")
+    this.element.closest("[data-tip-holder]")?.removeAttribute("hidden")
     this.onTarget.hidden = state !== "on"
     this.offTarget.hidden = state !== "off"
     this.blockedTarget.hidden = state !== "blocked"
+    if (this.hasEnableTarget) this.enableTarget.hidden = state !== "off"
   }
 
   async currentSubscription() {
@@ -77,6 +81,10 @@ export default class extends Controller {
       body: JSON.stringify(body),
       credentials: "same-origin"
     })
+  }
+
+  get installed() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true
   }
 
   get supported() {

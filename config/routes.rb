@@ -17,7 +17,10 @@ Rails.application.routes.draw do
   post "sign_up", to: "registrations#create"
   get "join/:invite_code", to: "clubs#join_by_code", as: :join_by_code
   post "join/:invite_code", to: "clubs#join"
-  resources :sessions, only: [ :destroy ]
+  resources :sessions, only: [ :index, :destroy ]
+  resource  :account, only: :show
+  resource  :up_next, only: :create, controller: "up_next"
+  post "tips/:tip/dismissal", to: "tip_dismissals#create", as: :tip_dismissal
   resource  :password, only: [ :edit, :update ]
   namespace :identity do
     resource :email,              only: [ :edit, :update ]

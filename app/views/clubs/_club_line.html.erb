@@ -1,0 +1,12 @@
+<%# locals: (line:) %>
+<li id="<%= dom_id line.club %>" class="ml-0 flex items-center gap-2" data-club-line>
+  <%= link_to club_issues_path(line.club), class: "block min-w-0 flex-1 py-3", data: { turbo_frame: "_top" } do %>
+    <strong><%= line.club.title %></strong><span class="text-sm text-[var(--secondary-color)]"> · <%= club_line_status(line) %></span>
+  <% end %>
+  <% if line.member&.can_manage? %>
+    <%= link_to edit_club_path(line.club), class: "shrink-0 px-2 py-3 text-lg font-bold leading-none text-gray-500",
+                title: "Settings", data: { turbo_frame: "_top" } do %>
+      <span aria-hidden="true">…</span><span class="sr-only"><%= line.club.title %> settings</span>
+    <% end %>
+  <% end %>
+</li>

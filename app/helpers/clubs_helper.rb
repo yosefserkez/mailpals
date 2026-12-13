@@ -30,26 +30,19 @@ module ClubsHelper
     }
   end
 
-  def sort_option(key)
-    sort_options[key] || raise("Invalid sort option: #{key}")
-  end
+  # "Issue #12 · Sun Dec 27 · 2 to answer" on the clubs list (ClubsList::Line).
+  def club_line_status(line)
+    return "Paused" unless line.club.active?
+    return "No issue yet" unless line.issue
 
-  def sort_options
-    {
-      "next_delivery_asc" => { scope: :by_next_delivery, direction: :asc, label: "Next Delivery (Earliest)" },
-      "next_delivery_desc" => { scope: :by_next_delivery, direction: :desc, label: "Next Delivery (Latest)" },
-      "title_asc" => { scope: :by_title, direction: :asc, label: "Title (A-Z)" },
-      "title_desc" => { scope: :by_title, direction: :desc, label: "Title (Z-A)" },
-      "member_count_asc" => { scope: :by_member_count, direction: :asc, label: "Member Count (Lowest)" },
-      "member_count_desc" => { scope: :by_member_count, direction: :desc, label: "Member Count (Highest)" }
-    }
-  end
-
-  def sort_options_for_select
-    options_for_select(
-      sort_options.map { |key, option| [ option[:label], key ] },
-      params[:sort_by]
-    )
+    parts = [ line.issue.title ]
+    if line.open
+      parts << I18n.l(line.issue.deliver_at, format: "%a %b %-d")
+      parts << (line.left.zero? ? "✓\u00A0answered" : "#{line.left}\u00A0to answer")
+    else
+      parts << "opens #{I18n.l(line.issue.open_at, format: "%a %b %-d")}"
+    end
+    parts.join(" · ")
   end
 
   private
