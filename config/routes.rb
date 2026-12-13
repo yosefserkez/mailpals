@@ -75,6 +75,10 @@ Rails.application.routes.draw do
       delete "reply/photos/:id", to: "answer_photos#destroy", as: :reply_photo
     end
     resources :questions, only: [ :index, :show ]
+    scope module: :clubs do
+      resources :photos, only: :index
+      resources :answers, only: :index
+    end
   end
 
   post "webhooks/resend", to: "webhooks/resend#create", as: :resend_webhook

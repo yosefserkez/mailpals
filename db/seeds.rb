@@ -753,12 +753,11 @@ if Rails.env.development?
     end
   end
 
-  # Create a past issue
+  # Create a past issue. It is marked sent after its answers: answers to a sent issue are final.
   past_issue = Issue.find_or_create_by!(
     club: book_lovers,
     open_at: 2.weeks.ago,
     deliver_at: 2.weeks.ago,
-    sent_at: 2.weeks.ago,
     sections: [ "questions" ]
   )
 
@@ -788,6 +787,7 @@ if Rails.env.development?
       )
     end
   end
+  past_issue.update_column(:sent_at, 2.weeks.ago) unless past_issue.sent?
 end
 
 if Rails.env.production?

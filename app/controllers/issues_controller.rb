@@ -11,8 +11,12 @@ class IssuesController < ApplicationController
     @club = Club.find(params[:club_id])
     authorize! @club, to: :show?
     @in_progress = @club.issues.in_progress
-    @upcoming = @club.issues.upcoming
-    @sent = @club.issues.sent
+    # The open issue also delivers in the future; it shows once, above "Next up".
+    @upcoming = @club.issues.upcoming.unsent.where.not(id: @in_progress.select(:id)).chronological
+    @scrapbook = Scrapbook.new(@club, @club.membership(current_user))
+    @oldest_first = params[:order] == "oldest"
+    direction = @oldest_first ? :asc : :desc
+    @sent = @club.issues.where.not(sent_at: nil).reorder(sent_at: direction, id: direction)
   end
 
   # GET /issues/1 or /issues/1.json

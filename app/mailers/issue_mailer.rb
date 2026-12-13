@@ -26,6 +26,7 @@ class IssueMailer < ApplicationMailer
     log_recipient @member.user
     @answers = @issue.enabled_answers.where(member: @club.visible_members(@member))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
+    @records = @club.show_stats? ? Scrapbook.new(@club, @member).records : []
     set_next_issue
     mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
   end

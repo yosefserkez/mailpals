@@ -43,6 +43,15 @@ A push to `main` deploys to production (`.github/workflows/deploy.yml`). The con
 - A real answer has words or a photo (`Answer.answered`, `Answer#unanswered?`). The form saves a row for every question, so a row alone is not an answer. Use `Issue#answered_by?` and `User#issues_awaiting_answer`.
 - Pausing a club (`active: false`) deletes its unsent issues. Activating it generates new ones.
 
+### The scrapbook
+
+A club's sent issues are its scrapbook. The plan is in `docs/plans/2026-12-13-1900-feat-club-scrapbook-plan.md`.
+
+- Answers to a sent issue are final. `Answer` refuses new and changed rows, and the answer pages send members back to the issue. In tests, `create_answer` writes history for a sent issue as if it came in before the send.
+- A sent issue's page turns to the older and newer one (`Issue#older_issue`, `#newer_issue`, `page_flip_controller.js`).
+- `Scrapbook` is the one place for "what can this member see of the club's past": sent issues, the sections each had on, members they can see, real answers. The club page, Photos (`Clubs::PhotosController`), Answers (`Clubs::AnswersController`) and club records read from it.
+- Club records show on the club page and in the newsletter unless an owner or admin turns off `show_stats`.
+
 ### Inactive club wind-down
 
 An issue with no real answers does not go out as a newsletter. The club counts empty issues in a row (`empty_issue_count`, `first_empty_issue_at`). Members get a "crickets" email on the first one and a "last call" email before the pause. After 3 empty issues and at least 14 days (club-local dates), the club pauses and members get a "taking a nap" email. Any active member can wake the club from that email (`/wake/:token`). The plan is in `docs/plans/2026-12-09-1307-feat-inactive-club-wind-down-plan.md`.

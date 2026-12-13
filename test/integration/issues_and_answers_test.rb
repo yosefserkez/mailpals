@@ -95,12 +95,51 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
   end
 
   test "post reply to an existing answer after delivery is rejected" do
-    create_answer(@bob_member, @question, content: "v1")
+    answer = create_answer(@bob_member, @question, content: "v1")
     @issue.update_column(:sent_at, Time.current)
     sign_in_as @bob
     post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "late" } } }
-    assert_response :unprocessable_entity
-    assert_select "[role=alert]", text: "This issue already went out, so you can't change your answer."
+    assert_redirected_to club_issue_path(@club, @issue)
+    assert_equal "This issue already went out, so its answers are final.", flash[:alert]
+    assert_equal "v1", answer.reload.content
+  end
+
+  test "a first answer to a sent issue is refused" do
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    assert_no_difference "Answer.count" do
+      post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "late" } } }
+    end
+    assert_redirected_to club_issue_path(@club, @issue)
+  end
+
+  test "the answer form for a sent issue goes back to the issue" do
+    create_answer(@bob_member, @question, content: "v1")
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    get club_issue_edit_reply_path(@club, @issue)
+    assert_redirected_to club_issue_path(@club, @issue)
+    get club_issue_new_reply_path(@club, @issue)
+    assert_redirected_to club_issue_path(@club, @issue)
+  end
+
+  test "deleting answers to a sent issue is refused" do
+    create_answer(@bob_member, @question, content: "v1")
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    assert_no_difference "Answer.count" do
+      delete club_issue_answer_path(@club, @issue, @bob_member.answers.first)
+    end
+    assert_redirected_to club_issue_path(@club, @issue)
+  end
+
+  test "a sent issue's card offers no answer edits" do
+    create_answer(@bob_member, @question, content: "v1")
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    get club_issues_path(@club)
+    assert_select "a[href=?]", club_issue_new_reply_path(@club, @issue), count: 0
+    assert_select "a[href=?]", club_issue_edit_reply_path(@club, @issue), count: 0
   end
 
   test "answer show page" do

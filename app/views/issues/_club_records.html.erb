@@ -1,0 +1,23 @@
+<%# locals: (club:, records:, mine:) %>
+<%# Club records (Scrapbook#records). An owner or admin can turn them off in settings. %>
+<section class="frame p-4" aria-labelledby="club-records" data-club-records>
+  <h3 id="club-records" class="m-0">🏆 Club records</h3>
+  <ul class="grid grid-cols-2 gap-4 mt-3 mb-0 list-none p-0">
+    <% records.each do |record| %>
+      <li class="ml-0" data-record="<%= record.key %>">
+        <p class="text-xs secondary-color m-0"><%= record.emoji %> <%= record.title %></p>
+        <p class="font-semibold m-0">
+          <%= safe_join(record.members.map { |member| link_to(member.display_name, club_answers_path(club, member_id: member.id), class: "hover:underline") }, " & ") %>
+        </p>
+        <p class="text-xs m-0"><%= record.summary %></p>
+      </li>
+    <% end %>
+  </ul>
+  <% if mine %>
+    <p class="text-xs secondary-color mt-4 mb-0" data-my-record>
+      You: <%= [ pluralize(mine[:answers], "answer"),
+                 (pluralize(mine[:photos], "photo") if mine[:photos].positive?),
+                 ("#{mine[:streak]} in a row" if mine[:streak] > 1) ].compact.join(" · ") %>
+    </p>
+  <% end %>
+</section>

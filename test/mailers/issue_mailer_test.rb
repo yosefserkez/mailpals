@@ -115,6 +115,29 @@ class IssueMailerTest < ActionMailer::TestCase
     assert_match "Bob Member: Bob answered this", text
   end
 
+  test "deliver_issue carries club records and a way back to past issues" do
+    create_answer(@bob_member, @question, content: "Bob answered this")
+    @issue.update_column(:sent_at, Time.current)
+
+    message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
+    html = assert_premailer_rendered(message)
+    records = html.at_css("[data-club-records]")
+    assert records, "expected club records"
+    assert_match "Most answers: Bob Member (1 answer)", records.text.squish
+    assert html.at_css("a[href*='/clubs/#{@club.id}/issues?'][href$='#past-issues']"), "expected a link to past issues"
+    assert_match "Most answers: Bob Member (1 answer)", message.text_part.body.to_s
+  end
+
+  test "deliver_issue leaves club records out when the club turned them off" do
+    create_answer(@bob_member, @question, content: "Bob answered this")
+    @issue.update_column(:sent_at, Time.current)
+    @club.update!(show_stats: false)
+
+    message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
+    assert_nil assert_premailer_rendered(message).at_css("[data-club-records]")
+    assert_no_match "Most answers", message.text_part.body.to_s
+  end
+
   test "deliver_issue hides answers from hidden members" do
     create_answer(@bob_member, @question, content: "Secret from Bob")
     HiddenMember.create!(hider: @alice_member, hidden: @bob_member)
