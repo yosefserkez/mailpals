@@ -26,8 +26,8 @@
           <% end unless issue.sent? %>
           <%= link_to "View issue", club_issue_path(issue.club, issue), class: "menu-item" if issue.sent? %>
           <% if allowed_to?(:update?, issue) %>
-            <%# The admin part of the menu, labelled like the Admin menu (DESIGN.md, "Admin actions"). %>
-            <div class="mt-1 border-t border-dashed border-faint pt-1" data-admin-menu>
+            <%# The admin part of the menu, labelled like Admin tools (DESIGN.md, "Admin tools"). %>
+            <div class="mt-1 border-t border-dashed border-faint pt-1" data-admin-section>
               <p class="kicker mb-1 mt-1 px-3">For club admins</p>
               <%= render "issues/admin_actions", issue: issue %>
             </div>

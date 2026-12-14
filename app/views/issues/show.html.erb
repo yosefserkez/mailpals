@@ -67,4 +67,11 @@
     </p>
   <% end %>
 
+  <%# Admin tools last, folded: an admin reads the newsletter like everyone else. %>
+  <% if allowed_to?(:update?, @issue) %>
+    <%= component "admin_tools" do %>
+      <%= render "issues/admin_actions", issue: @issue %>
+    <% end %>
+  <% end %>
+
 </div>

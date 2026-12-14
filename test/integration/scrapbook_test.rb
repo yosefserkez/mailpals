@@ -60,10 +60,10 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
   test "admins find their tools on a sent issue, members don't" do
     sign_in_as @alice
     get club_issue_path(@club, @first)
-    assert_select "[data-masthead] [data-admin-menu]"
+    assert_select "[data-admin-tools]"
     sign_in_as @bob
     get club_issue_path(@club, @first)
-    assert_select "[data-masthead] [data-admin-menu]", count: 0
+    assert_select "[data-admin-tools]", count: 0
   end
 
   test "the club page lists the open issue once and the past issues as pages" do

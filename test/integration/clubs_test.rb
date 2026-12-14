@@ -24,19 +24,20 @@ class ClubsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a club's admin actions are in its Admin menu, which members don't see" do
+  test "a club's admin tools fold away at the bottom, and members don't see them" do
     sign_in_as @alice
     get club_issues_path(@club)
-    assert_select "details[data-admin-menu]" do
-      assert_select "summary", /Admin/
+    assert_select "details[data-admin-tools]:not([open])" do
+      assert_select "summary", /Admin tools/
       assert_select "a[href=?]", edit_club_path(@club), text: "Club settings"
     end
-    # Every member sees the same tabs: Settings is in the Admin menu, not a tab.
+    # Nothing admin sits by the title, and every member sees the same tabs.
+    assert_select "h1 + [data-admin-tools]", count: 0
     assert_select "nav a[href=?]", edit_club_path(@club), count: 0
 
     sign_in_as @bob
     get club_issues_path(@club)
-    assert_select "[data-admin-menu]", count: 0
+    assert_select "[data-admin-tools]", count: 0
     assert_select "a[href=?]", edit_club_path(@club), count: 0
   end
 

@@ -118,23 +118,28 @@ underline that appears on hover, doesn't count. Pick by what the link is:
 Menu items live inside a menu, so they need no mark. Photos open the viewer and say so
 with a zoom cursor; they never navigate.
 
-## Admin actions
+## Admin tools
 
-Club admins (owners and admins) see their actions in one of two marked places, never loose
-at the bottom of a page. Both are dashed (`border-dashed border-faint`), carry a shield
-and say "For club admins", so it's always clear the rest of the club doesn't see them.
+Club admins (owners and admins) read the newsletter like everyone else and rarely need to
+do anything, so their tools stay out of the way: folded, at the end of the page, never by
+a title or between answers. Admin things are dashed (`border-dashed border-faint`), carry
+a small shield and say "For club admins" when open, so it's clear the rest of the club
+doesn't see them.
 
-- **The Admin menu** (`component "admin_menu"`, its block is the `.menu-item`s): a dashed
-  "Admin" chip at the top right, across from the title. On a club page: Club settings,
-  Invite people, Edit the next issue's questions. On an issue: Edit issue, Deliver now or
-  again, Delete issue (`issues/_admin_actions`).
-- **The Admin panel** (`component "admin_panel", title:`): a dashed section on a page, for
-  admin work that needs room, like inviting people on Members.
-- In a "…" menu that mixes both (an issue card), the admin items sit under a dashed rule
-  and the same "For club admins" label.
+- **Admin tools** (`component "admin_tools"`, its block is the `.menu-item`s): one quiet
+  line, "Admin tools ›", at the very bottom of every club page and every issue. Open, it
+  lists the tools in place. On a club: Club settings, Invite people, Edit the next issue's
+  questions. On an issue: Edit issue, Deliver now or again, Delete issue
+  (`issues/_admin_actions`).
+- **Admin panel** (`component "admin_panel", title:`): a folded, dashed section at the end
+  of a page, for admin work that needs room, like inviting people on Members. A link can
+  open it (`?invite=1`), and it opens by itself when it's the obvious next step (a club
+  with no one else in it yet).
+- In a "…" menu that mixes both (an issue card), the admin items sit last, under a dashed
+  rule and the same "For club admins" label.
 - Per-row admin controls (a member's "…" menu on Members) stay on their row.
 
-Every member sees the same tabs. Settings is in the Admin menu, not a tab.
+Every member sees the same tabs. Settings is in Admin tools, not a tab.
 
 ## Space and layout
 
@@ -183,8 +188,8 @@ Render them with `component "name", locals` (`ApplicationHelper#component`), fro
 | `section_label` | A section heading on a page ("Up next", "Past issues"). |
 | `empty_state` | Nothing here yet: a line, a hint and an optional `action:`. |
 | `notice` | An inline note: `tone: :info`, `:warning` or `:danger`. |
-| `admin_menu` | The dashed "Admin" menu at the top right of a club or issue. Takes a block of `.menu-item`s. |
-| `admin_panel` | A dashed "For club admins" section on a page. Takes a block. |
+| `admin_tools` | The folded "Admin tools" line at the bottom of a club or issue page. Takes a block of `.menu-item`s. |
+| `admin_panel` | A folded, dashed "For club admins" section at the end of a page. Takes a block. |
 | `field` | A label, a field, a hint and its error, for a form builder. |
 | `submit_button` | A form's Save, with an optional Cancel. |
 | `auth_frame` | Sign in, sign up, password pages: a centred card. Takes a block. |
@@ -256,7 +261,7 @@ or grid, so email is built differently but looks the same.
 3. One `.button` (primary) per screen; everything else `secondary` or `minimal`.
 4. Reuse a shared partial; if you copy markup twice, make a partial.
 5. Every link looks like one without hover (`.link`, `.go`, `.go-row`, a button).
-6. Admin-only actions go in the Admin menu or an Admin panel.
+6. Admin-only actions go in Admin tools or an Admin panel, folded at the end.
 7. Works at 360px wide, in light and dark, in the installed app (its own way back).
 8. Text contrast 4.5:1 or better; touch targets 44px.
 9. Email: masthead, one button, footer, inline styles from `MailerHelper`, no flex or

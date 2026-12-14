@@ -24,7 +24,7 @@ class IssuesController < ApplicationController
   end
 
   # GET /issues/new. Issues come from the club's schedule, so there's no form: back to
-  # the club, where the Admin menu edits the next issue.
+  # the club, where Admin tools edits the next issue.
   def new
     redirect_to club_issues_path(params[:club_id])
   end

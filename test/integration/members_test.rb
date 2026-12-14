@@ -15,8 +15,10 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_select "#members-table-body" do
       assert_select "##{ActionView::RecordIdentifier.dom_id(@bob_member)}", /bob@example.com/
     end
-    # Inviting lives in one admin panel.
-    assert_select "[data-admin-panel]#invite" do
+    # Inviting lives in one admin panel at the end: folded, open when Admin tools asks.
+    assert_select "details[data-admin-panel]#invite:not([open])"
+    get club_members_path(@club, invite: 1)
+    assert_select "details[data-admin-panel][open]#invite" do
       assert_select "input[readonly][value=?]", @club.invite_code_url
       assert_select "#new-member-modal"
     end

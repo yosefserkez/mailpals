@@ -4,16 +4,8 @@
     "Made by" is every active member: the club makes each issue together. The ones who
     wrote in it are in bold (IssuesHelper#made_by). %>
 <header class="mb-10" data-masthead>
-  <%# The club's name is the way up to the club: there's no breadcrumb. Club admins get
-      the Admin menu across from it (DESIGN.md, "Admin actions"). %>
-  <div class="flex items-start justify-between gap-4">
-    <h1 class="m-0 min-w-0 break-words font-serif text-[2rem] font-semibold leading-tight tracking-tight sm:text-masthead"><%= link_to issue.club.title, club_issues_path(issue.club), class: "go title-link", data: { club_link: true } %></h1>
-    <% if allowed_to?(:update?, issue) %>
-      <%= component "admin_menu" do %>
-        <%= render "issues/admin_actions", issue: issue %>
-      <% end %>
-    <% end %>
-  </div>
+  <%# The club's name is the way up to the club: there's no breadcrumb. %>
+  <h1 class="m-0 break-words font-serif text-[2rem] font-semibold leading-tight tracking-tight sm:text-masthead"><%= link_to issue.club.title, club_issues_path(issue.club), class: "go title-link", data: { club_link: true } %></h1>
   <p class="kicker mb-0 mt-3"><span class="text-accent"><%= issue.title %></span> · <%= issue_date(issue) %></p>
   <hr class="my-4">
   <p class="meta m-0" data-made-by>Made by <%= made_by(issue, visible: visible) %></p>

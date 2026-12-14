@@ -7,9 +7,22 @@
     </div>
   </section>
 
+  <% end %>
+
+  <section>
+    <h3 class="m-0">Your name here</h3>
+    <p class="hint mb-3">Your name next to your answers and comments in this club. You can use a different name in each club.</p>
+    <%= form_with(model: [@club, @club.membership(current_user)], local: true, class: "grid gap-4") do |form| %>
+      <%= form.label :display_name, "Display name", class: "sr-only" %>
+      <%= form.text_field :display_name, class: "input" %>
+      <%= component "submit_button", form: form, text: "Save", cancel_path: club_issues_path(@club) %>
+    <% end %>
+  </section>
+
   <% if allowed_to?(:manage?, @club) %>
-    <%# Everything about bringing people in, in one admin panel (DESIGN.md, "Admin actions"). %>
-    <%= component "admin_panel", title: "Invite people", id: "invite" do %>
+    <%# Everything about bringing people in, in one admin panel at the end, folded unless
+        the Admin tools' "Invite people" asked for it or the club is still just you. %>
+    <%= component "admin_panel", title: "Invite people", id: "invite", open: params[:invite].present? || @members.size <= 1 do %>
       <div class="grid gap-4" data-controller="clipboard">
         <div>
           <%= render "shared/modal",
@@ -30,15 +43,4 @@
         </div>
       </div>
     <% end %>
-  <% end %>
-
-  <section>
-    <h3 class="m-0">Your name here</h3>
-    <p class="hint mb-3">Your name next to your answers and comments in this club. You can use a different name in each club.</p>
-    <%= form_with(model: [@club, @club.membership(current_user)], local: true, class: "grid gap-4") do |form| %>
-      <%= form.label :display_name, "Display name", class: "sr-only" %>
-      <%= form.text_field :display_name, class: "input" %>
-      <%= component "submit_button", form: form, text: "Save", cancel_path: club_issues_path(@club) %>
-    <% end %>
-  </section>
 </div>
