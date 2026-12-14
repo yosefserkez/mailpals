@@ -55,7 +55,7 @@ class ClubWakeupsTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_equal "admin", @club.reload.pause_reason
-    assert_match "can't be woken", response.body
+    assert_select "h1", "This club can't be woken from here"
   end
 
   test "an owner-paused club stays paused" do
@@ -77,7 +77,7 @@ class ClubWakeupsTest < ActionDispatch::IntegrationTest
   test "a garbage token shows the friendly message" do
     get club_wakeup_path(token: "nope")
     assert_response :unprocessable_entity
-    assert_match "can't be woken", response.body
+    assert_select "h1", "This club can't be woken from here"
   end
 
   private
