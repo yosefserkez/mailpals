@@ -16,6 +16,8 @@ class Answer < ApplicationRecord
   # show resized copies, so nobody downloads a full-size photo to see a thumbnail.
   has_many_attached :images, dependent: :purge_later do |attachable|
     attachable.variant :thumb, resize_to_fill: [ 240, 240 ], preprocessed: true
+    # Whole, not cropped: the answer form's row of photos.
+    attachable.variant :preview, resize_to_limit: [ 480, 480 ]
     attachable.variant :display, resize_to_limit: [ 1600, 1600 ], preprocessed: true
   end
 

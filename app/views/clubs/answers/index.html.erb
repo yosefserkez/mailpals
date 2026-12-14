@@ -47,15 +47,21 @@
             <% question_answers.each do |answer| %>
               <div id="archive-answer-<%= answer.id %>" class="px-4 py-3 text-sm bg-amber-50 text-gray-900 rounded">
                 <strong><%= link_to answer.member.display_name, club_answers_path(@club, member_id: answer.member_id, section: @section), class: "hover:underline" %></strong>
-                <%= format_and_sanitize_text(answer.content) if answer.content.present? %>
+                <%# A photo answer is its photos, each with its own caption: no words of its own. %>
+                <%= format_and_sanitize_text(answer.content) if answer.content.present? && !answer.images.attached? %>
                 <% if answer.images.attached? %>
                   <div class="flex flex-wrap gap-2 mt-2" data-photo-gallery>
                     <% answer.images.each do |image| %>
-                      <%= photo_button image, caption: answer.member.display_name, text: answer.caption_for(image),
-                            link: club_issue_path(@club, issue, anchor: "answer-#{answer.id}"), link_text: "See it in #{issue.title}",
-                            class: "cursor-zoom-in" do %>
-                        <%= image_tag Answer.display_image(image, :thumb), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "w-20 h-20 object-cover rounded" %>
-                      <% end %>
+                      <figure class="m-0 w-20">
+                        <%= photo_button image, caption: answer.member.display_name, text: answer.caption_for(image),
+                              link: club_issue_path(@club, issue, anchor: "answer-#{answer.id}"), link_text: "See it in #{issue.title}",
+                              class: "block cursor-zoom-in" do %>
+                          <%= image_tag Answer.display_image(image, :thumb), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "w-20 h-20 object-cover rounded" %>
+                        <% end %>
+                        <% if (caption = answer.caption_for(image)) %>
+                          <figcaption class="mt-1 text-xs leading-tight line-clamp-2"><%= caption %></figcaption>
+                        <% end %>
+                      </figure>
                     <% end %>
                   </div>
                 <% end %>

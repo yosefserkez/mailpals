@@ -12,6 +12,8 @@ class AnswerDraft < ApplicationRecord
 
   has_many_attached :images, dependent: :purge_later do |attachable|
     attachable.variant :thumb, resize_to_fill: [ 240, 240 ], preprocessed: true
+    # Whole, not cropped: the answer form's row of photos.
+    attachable.variant :preview, resize_to_limit: [ 480, 480 ]
   end
 
   validates :issue_question_id, uniqueness: { scope: :member_id }

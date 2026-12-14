@@ -25,7 +25,8 @@ app get a sideways row and a photo viewer.
   (`overflow-x: auto`, scroll snap). One photo still shows full width.
 - Every photo in the row is the same height, and its width comes from its own shape, so a
   portrait and a landscape photo sit side by side uncropped.
-- A photo's caption sits under it, as wide as the photo.
+- Under each photo: the member's name in bold, then that photo's caption, as wide as the
+  photo. A photo answer has no words of its own and no name bar.
 - Nothing moves while photos load: each `<img>` carries the photo's `width` and `height`
   (from the blob's metadata, scaled to the `:display` size), so the browser saves the space
   before the file arrives. A photo without metadata falls back to a square.
@@ -64,15 +65,20 @@ a `<dialog>` in the layout).
 Members can add a caption to each photo they share, and it shows with their name wherever
 the photo does.
 
-- In the answer form, each photo sits on its own line with a caption box beside it
-  ("Add a caption", up to 200 characters). Captions autosave with the draft like the words
+- In the answer form, photos sit in the same sideways row as the issue page (a shorter
+  one, 10rem, from a 480px `:preview` copy, whole and uncropped), with a caption box under
+  each ("Add a caption", up to 200 characters). The add tile ends the row. Captions autosave with the draft like the words
   do, and Save puts them in the newsletter. A photo still uploading gets its box once it's
   stored.
 - Captions live on the answer (`answers.photo_captions`), keyed by the photo's blob, so a
   caption follows its photo from the draft to the answer. Unsaved caption changes live on
   the draft (`answer_drafts.photo_captions`). Removing a photo drops its caption.
 - Like the words, captions are final once the issue goes out.
-- Issue page: the caption sits under its photo, the width of the photo. Email: under each
+- A photo answer is only its photos: each says the name and its own caption. There is no
+  answer-wide text for the photo section. Older photo answers had words; a data migration
+  copies them into the first photo's caption (when it has none) and keeps the column, so
+  nothing is lost. The archive (Answers) also shows captions, not the words.
+- Issue page: name and caption under its photo, the width of the photo. Email: under each
   photo, small. Viewer: the name, then the caption. Club photos: under the name.
 - Without JavaScript, saved photos get caption boxes; a new photo can take a caption after
   it's saved.
