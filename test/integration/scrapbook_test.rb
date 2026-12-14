@@ -47,7 +47,7 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
     quiet.update_column(:sent_at, Time.current)
     sign_in_as @bob
     get club_issue_path(@club, quiet)
-    assert_select "[data-blank-page]", text: "Nobody wrote in this one. 🦗"
+    assert_select "[data-blank-page]", text: "Nobody wrote in this one."
   end
 
   test "a past page leaves out sections nobody wrote in" do

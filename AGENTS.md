@@ -109,7 +109,7 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 2. Each page has its own way back. The installed app has no browser back button on iOS.
 3. Internal links never use `target="_blank"`: that leaves the app.
 4. If members get an email for a new event, ask whether they also want a nudge. Send it through `PushNotification`.
-5. Copy for nudges follows COPY.md: emoji, club name, then a short line.
+5. Copy for nudges follows COPY.md: the club name, then a short line. No emoji anywhere: the picture is a doodle (`PushNotification` sends its tile as `icon`).
 6. It follows the DESIGN.md checklist: tokens only, light and dark, shared partials, visible links, admin actions folded at the end, 44px targets.
 
 ## Code conventions
@@ -120,6 +120,7 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 - Views use the design tokens (`text-ink`, `bg-sheet`, `border-rule`, `text-muted`…) and component classes (`.button`, `.card`, `.kicker`…) from DESIGN.md, never raw greys, hex or `var(--…)` classes. Repeated page parts are partials in `app/views/shared/components/`, rendered with `component "name", …`.
 - Admin-only actions go in Admin tools (`component "admin_tools"`, a folded line at the bottom of a club or issue page) or an Admin panel (`component "admin_panel"`, folded at the end of a page), never by a title or in the reading. Admins mostly read. Settings is in Admin tools, not a tab.
 - Every link must look like a link without hover (`.link`, `.go`, `.go-row`, a button). See DESIGN.md, "Links".
+- No emoji, in views, emails, subject lines or pushes. Our pictures are hand-drawn doodles: `doodle "name"` on the web, `email_doodle` in mail, a push `icon` (DESIGN.md, "Doodles").
 - There are no club themes. Light and dark follow the device (`prefers-color-scheme`).
 - Member emails start with `mailer/_masthead`, end with `mailer/_footer` (the leave link, small and grey) and use `mailer/_button` for the one main action. Colours and fonts come from `MailerHelper::COLORS`, `SERIF` and `SANS` as inline styles. No flexbox or grid in mail: Gmail drops `flex-direction`.
 - The newsletter keeps every answer, but "Read it on MailPals" comes before the first answer, above Gmail's 102 KB clip. Keep it under that size (DESIGN.md, "Email").

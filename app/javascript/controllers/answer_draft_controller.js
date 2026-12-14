@@ -49,7 +49,7 @@ export default class extends Controller {
     try {
       const drafts = await this.request("PATCH", this.urlValue, this.formBody(), keepalive)
       this.mark(drafts)
-      this.status("📝 Your draft is kept. Only saved answers go in the newsletter.")
+      this.status("Your draft is kept. Only saved answers go in the newsletter.")
     } catch (_) {
       this.dirty = true
       this.status("Your draft isn't kept right now. Check your connection, or save your answers.")

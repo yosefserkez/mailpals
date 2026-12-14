@@ -17,6 +17,15 @@ module MailerHelper
     highlight: "#fbefc4"
   }.freeze
 
+  # A doodle in an email: its PNG copy (DoodlesHelper), since mail clients don't show SVG.
+  # Light only, like every email. Decorative: alt is empty, the words beside it carry it.
+  def email_doodle(name, size: 24)
+    raise ArgumentError, "No doodle called #{name.inspect}" unless DoodlesHelper::NAMES.include?(name.to_s)
+
+    tag.img(src: image_url("doodles/#{name}.png"), alt: "", width: size, height: size,
+            style: "display: inline-block; width: #{size}px; height: #{size}px; vertical-align: middle; border: 0; margin: 0 6px 0 0;")
+  end
+
   # Georgia stands in for Source Serif 4: every mail client has it.
   SERIF = "Georgia, 'Times New Roman', serif".freeze
   SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif".freeze

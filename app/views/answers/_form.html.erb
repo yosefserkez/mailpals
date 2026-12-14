@@ -62,7 +62,7 @@
     <% if drafting %>
       <div class="meta mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p data-answer-draft-target="status" aria-live="polite">
-          <%= drafts.any? ? "📝 Your draft is kept. Only saved answers go in the newsletter." : "Your draft is kept as you go. Only saved answers go in the newsletter." %>
+          <%= drafts.any? ? "Your draft is kept. Only saved answers go in the newsletter." : "Your draft is kept as you go. Only saved answers go in the newsletter." %>
         </p>
         <button type="button" id="answer-draft-notice" class="underline underline-offset-4 hover:text-ink" data-answer-draft-target="notice" data-action="answer-draft#discardAll" <%= "hidden" if drafts.empty? %>>Discard all drafts</button>
       </div>

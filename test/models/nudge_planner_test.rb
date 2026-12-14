@@ -34,7 +34,8 @@ class NudgePlannerTest < ActiveSupport::TestCase
     assert_equal @member, nudge.member
 
     push = pushes.sole
-    assert_equal "✏️ Book Club", push["title"]
+    assert_equal "Book Club", push["title"]
+    assert_equal "http://example.com/icons/doodles/draft.png", push["icon"]
     assert_equal @cards.first.prompt, push["body"]
     assert_equal "answer-nudge", push["tag"]
     url = "http://example.com/clubs?n=#{nudge.id}&push=answer&question=#{@cards.first.id}"
@@ -49,7 +50,7 @@ class NudgePlannerTest < ActiveSupport::TestCase
     (@cards - [ photo ]).each { |question| Nudge.create!(user: @bob, member: @member, issue_question: question, sent_at: 3.days.ago, declined_at: 3.days.ago) }
 
     plan
-    assert_equal "📸 Photo Wall: #{photo.prompt}", pushes.sole["body"]
+    assert_equal "Photo Wall: #{photo.prompt}", pushes.sole["body"]
   end
 
   test "several clubs open at once still get one nudge, not a blast" do
@@ -101,7 +102,8 @@ class NudgePlannerTest < ActiveSupport::TestCase
     @issue.update_columns(deliver_at: 5.hours.from_now + 3.hours) # Monday 20:20
     travel_to ZONE.parse("2026-12-14 15:20")
     plan
-    assert_equal "⏰ Book Club", pushes.sole["title"]
+    assert_equal "Book Club", pushes.sole["title"]
+    assert_equal "http://example.com/icons/doodles/alarm.png", pushes.sole["icon"]
     assert_equal "Goes out in about 5 hours. #{@cards.first.prompt}", pushes.sole["body"]
 
     travel_to ZONE.parse("2026-12-14 19:20")

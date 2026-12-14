@@ -1,5 +1,5 @@
 <% colors = MailerHelper::COLORS %>
-<%= render "mailer/masthead", title: @answer.issue.club.title, kicker: "💬 New comment · #{@answer.issue.title}" %>
+<%= render "mailer/masthead", title: @answer.issue.club.title, kicker: "New comment · #{@answer.issue.title}" %>
 
 <p style="margin: 0 0 16px;">Hello <%= @author.display_name %>,</p>
 

@@ -1,7 +1,7 @@
 <% content_for :title, "Photos · #{@club.title}" %>
 <%# data-photo-gallery: the photo viewer goes through every photo on this page. %>
 <div class="space-y-8" data-photo-gallery>
-  <%= component "page_header", title: "📸 Photos", level: 2,
+  <%= component "page_header", title: safe_join([ doodle("photo_wall"), "Photos" ], " "), level: 2,
         subtitle: "Every photo #{@club.title} has shared, newest first. Tap one to see it big." %>
 
   <% if @photos.empty? %>

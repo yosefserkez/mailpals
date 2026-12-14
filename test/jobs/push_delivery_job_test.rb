@@ -5,7 +5,7 @@ class PushDeliveryJobTest < ActiveJob::TestCase
     @user = users(:bob)
     @club = create_club(owner: users(:alice))
     add_member(@club, @user)
-    @payload = { web_push: 8030, notification: { title: "📬 Book Club", body: "Here", navigate: "http://example.com/clubs", tag: "t" } }
+    @payload = { web_push: 8030, notification: { title: "Book Club", body: "Here", navigate: "http://example.com/clubs", tag: "t" } }
   end
 
   def response(code)
@@ -24,7 +24,7 @@ class PushDeliveryJobTest < ActiveJob::TestCase
     assert_equal 2, sent.size
     message = JSON.parse(sent.first[:message])
     assert_equal 8030, message["web_push"]
-    assert_equal "📬 Book Club", message.dig("notification", "title")
+    assert_equal "Book Club", message.dig("notification", "title")
     assert_equal "1", message.dig("notification", "app_badge"), "the open issue waits for Bob's answer"
   end
 

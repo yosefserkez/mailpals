@@ -24,7 +24,7 @@ Read it on MailPals: <%= club_issue_url(@club, @issue) %>
 <% if @records.any? %>
 Club records
 <% @records.each do |record| %>
-<%= record.emoji %> <%= record.title %>: <%= record.members.map(&:display_name).join(" & ") %> (<%= record.summary %>)
+- <%= record.title %>: <%= record.members.map(&:display_name).join(" & ") %> (<%= record.summary %>)
 <% end %>
 
 <% end %>

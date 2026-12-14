@@ -1,6 +1,6 @@
 <% content_for :title, "Answers · #{@club.title}" %>
 <div class="space-y-8">
-  <%= component "page_header", title: "✍️ Answers", level: 2,
+  <%= component "page_header", title: safe_join([ doodle("writing"), "Answers" ], " "), level: 2,
         subtitle: (@picked ? "Everything #{@picked.display_name} has written in #{@club.title}, newest first." : "Every answer from #{@club.title}, newest first.") %>
 
   <%= render "shared/filters", url: club_answers_path(@club), groups: [
@@ -27,7 +27,7 @@
       <% answers.group_by(&:issue_question).sort_by { |question, _| [ Club.sections.index(question.section.to_sym) || 99, question.id ] }.each do |question, question_answers| %>
         <div class="mt-6 border-t border-rule pt-5">
           <p class="mb-3 mt-0 font-serif text-lg font-semibold leading-snug">
-            <%= question.section == "questions" ? question.prompt : t("clubs.sections.#{question.section}.title") %>
+            <%= question.section == "questions" ? question.prompt : section_heading(question.section) %>
           </p>
           <div class="grid gap-5">
             <% question_answers.each do |answer| %>

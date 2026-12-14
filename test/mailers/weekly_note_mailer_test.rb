@@ -25,7 +25,7 @@ class WeeklyNoteMailerTest < ActionMailer::TestCase
     sent.update_columns(sent_at: 3.days.ago)
 
     message = deliver(WeeklyNoteMailer.weekly_note(@pat))
-    assert_equal "🗓️ Your week in MailPals", message.subject
+    assert_equal "Your week in MailPals", message.subject
     assert_equal [ @pat.email ], message.to
 
     html = assert_premailer_rendered(message)

@@ -161,6 +161,32 @@ Every member sees the same tabs. Settings is in Admin tools, not a tab.
 - Every sideways row gets `.scroll-row`: no scrollbar on touch screens, a thin one with a
   mouse. The next item peeking in shows there's more.
 
+## Doodles
+
+**No emoji.** Our pictures are hand-drawn doodles, one set in one hand: ink lines in the
+text colour over a soft red patch printed a little off, like a risograph. They're how
+MailPals says "crickets", "taking a nap" or "Photo Wall".
+
+- **Files:** one SVG each in `app/assets/doodles` (48×48, round 2.2 pen, the patch is
+  `.doodle-tint`). The wobble is in the lines themselves, not a filter: a filter breaks
+  when its first copy sits in a hidden element.
+- **Web:** `doodle "crickets"` inlines it at 1.5em, on the text's line; pass `class:
+  "h-12 w-12"` to size it alone. The lines are `currentColor` and the patch is the
+  accent, so it follows light and dark. Decorative by default (`aria-hidden`): the words
+  next to it carry the meaning. Pass `label:` when it stands alone.
+  `section_heading(section)` is a section's title with its doodle (each section has one of
+  the same name).
+- **Email:** `email_doodle "crickets", size: 28` is the PNG copy
+  (`app/assets/images/doodles`): mail clients don't show SVG. `alt` is empty, so the
+  heading reads the same with images off. `mailer/_masthead` takes `doodle:`.
+- **Push:** the push's `icon` is the doodle on a paper tile (`public/icons/doodles`).
+  Android and desktop show it; iOS shows the app icon.
+- **Subject lines and push titles** are plain text: the club name, then the hook. No
+  emoji there either (COPY.md).
+- **A new doodle:** draw it on the same grid and pen, then `node script/doodle_pngs.js`
+  to make its email and push copies. `doodles_helper_test.rb` fails without them.
+- **Symbols are not emoji.** `✓`, `✕`, `←`, `›` and `▾` are type and stay.
+
 ## Components
 
 ### CSS classes
@@ -177,7 +203,7 @@ Every member sees the same tabs. Settings is in Admin tools, not a tab.
 | `.link`, `.go`, `.go-row` | Links: see "Links". |
 | `.meta` | A muted 13px line. |
 | `.label`, `.hint`, `.field-error`, `.input` | Form parts. |
-| `.chip` | A small rounded count or state ("📝 Draft", "3 to answer"). |
+| `.chip` | A small rounded count or state ("Draft", "3 to answer"). |
 | `.menu`, `.menu-item`, `.menu-item.danger` | A pop-over menu (`<details>` + `menu_controller.js`). |
 | `.rows` | A list split by hairlines: settings, members, sessions. |
 
@@ -274,3 +300,4 @@ or grid, so email is built differently but looks the same.
 8. Text contrast 4.5:1 or better; touch targets 44px.
 9. Email: masthead, one button, footer, inline styles from `MailerHelper`, no flex or
    grid, and the main link to the page on the first screen.
+10. No emoji, in views, emails, subject lines or pushes. Use a doodle ("Doodles").

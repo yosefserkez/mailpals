@@ -12,7 +12,7 @@ class CommentMailer < ApplicationMailer
     log_recipient @author.user
     mail(
       to: @author.user.email,
-      subject: "💬 #{@answer.issue.club.title}: new comment on your answer"
+      subject: "#{@answer.issue.club.title}: new comment on your answer"
     )
   end
 

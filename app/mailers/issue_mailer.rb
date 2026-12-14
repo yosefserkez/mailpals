@@ -13,7 +13,7 @@ class IssueMailer < ApplicationMailer
     @answered_names = answered_names
     @answer_url = answer_link_url(token: AnswerLink.token_for(@member, @issue))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
-    hook = final ? "⏰ #{@club.title}: last day to answer" : "✏️ #{@club.title}: new questions are open"
+    hook = final ? "#{@club.title}: last day to answer" : "#{@club.title}: new questions are open"
     mail to: @member.email, subject: hook
   end
 
@@ -29,7 +29,7 @@ class IssueMailer < ApplicationMailer
     @records = @club.show_stats? ? Scrapbook.new(@club, @member).records : []
     set_summary
     set_next_issue
-    mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
+    mail to: @member.email, subject: "#{@club.title}: #{@issue.title}"
   end
 
   private
