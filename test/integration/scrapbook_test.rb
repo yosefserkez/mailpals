@@ -111,6 +111,9 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     get club_issue_path(@club, @second)
     assert_select "cite", @club.title
+    # The date is its own line, so a long club name never splits it.
+    date = @club.upcoming_issue.deliver_at.strftime("%B %-d, %Y")
+    assert_select "[data-next-issue] strong.block.whitespace-nowrap", date
   end
 
   test "club records show on the club page" do
