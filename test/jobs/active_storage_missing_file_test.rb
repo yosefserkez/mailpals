@@ -18,6 +18,40 @@ class ActiveStorageMissingFileTest < ActiveJob::TestCase
     assert_nothing_raised { ActiveStorage::TransformJob.perform_now(@blob, resize_to_limit: [ 100, 100 ]) }
   end
 
+  test "an answer photo whose file is gone drops out of the answer" do
+    club = create_club(owner: users(:alice))
+    answer = create_answer(club.membership(users(:alice)), question_for(current_issue_for(club)), content: "")
+    answer.images.attach(@blob)
+    kept = ActiveStorage::Blob.create_and_upload!(io: file_fixture_or_png, filename: "kept.png", content_type: "image/png")
+    answer.images.attach(kept)
+
+    ActiveStorage::AnalyzeJob.perform_now(@blob)
+
+    assert_equal [ kept ], answer.reload.images.map(&:blob)
+    assert_not ActiveStorage::Blob.exists?(@blob.id)
+  end
+
+  test "a photo-only answer with its only file gone stops counting as answered" do
+    club = create_club(owner: users(:alice))
+    answer = create_answer(club.membership(users(:alice)), question_for(current_issue_for(club)), content: "")
+    answer.images.attach(@blob)
+
+    ActiveStorage::AnalyzeJob.perform_now(@blob)
+
+    assert_not answer.reload.images.attached?
+    assert_not Answer.answered.exists?(answer.id)
+  end
+
+  test "a draft photo whose file is gone drops out of the draft" do
+    club = create_club(owner: users(:alice))
+    draft = AnswerDraft.claim!(member: club.membership(users(:alice)), issue_question: question_for(current_issue_for(club)))
+    draft.images.attach(@blob)
+
+    ActiveStorage::AnalyzeJob.perform_now(@blob)
+
+    assert_not draft.reload.images.attached?
+  end
+
   private
 
   def file_fixture_or_png
