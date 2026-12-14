@@ -7,7 +7,7 @@
   card = up_next.current
 %>
 <%= turbo_frame_tag "up_next" do %>
-  <section id="up-next" class="card grid gap-4 p-4 shadow-[3px_3px_0_0_rgb(var(--ink))] sm:p-6" aria-label="Up next"
+  <section id="up-next" class="card grid grid-cols-[minmax(0,1fr)] gap-4 p-4 shadow-[3px_3px_0_0_rgb(var(--ink))] sm:p-6" aria-label="Up next"
            data-controller="up-next" data-up-next-focus-value="<%= focus.present? %>">
     <% if card %>
       <%
