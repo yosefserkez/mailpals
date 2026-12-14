@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Offers to put MailPals on the home screen, in a phone browser: as the tip at the top of
-// home until "Got it", and always in Helpful bits at the end. Android and Chrome get a
+// home until "Got it", and always in Account settings (accounts/_app). Android and Chrome get a
 // real install button. iOS gets the Share-sheet steps. The installed app never shows it.
 
 export default class extends Controller {

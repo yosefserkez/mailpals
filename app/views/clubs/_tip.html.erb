@@ -4,7 +4,7 @@
   # controller shows it when it applies: the install tip in a phone browser
   # (install_banner_controller.js), the nudge tip in the installed app (push_controller.js
   # with tip). The two never apply at once. "Got it" hides the tip on every device
-  # (User#dismissed_tips); Helpful bits at the end of home keeps it.
+  # (User#dismissed_tips); Account settings keeps both (accounts/_app).
   install = !current_user.tip_dismissed?("install") && !current_user.uses_app? && !app_handoff
   nudges = PushSubscription.enabled? && !current_user.tip_dismissed?("nudges")
 %>

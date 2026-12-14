@@ -60,11 +60,13 @@ class AppHandoffsTest < ActionDispatch::IntegrationTest
 
   test "members who use the app don't see the install offer" do
     sign_in_as @bob
-    get clubs_path
+    get account_path
     assert_select "#install-banner"
+    assert_select "#account-menu [data-app-offer]"
 
     @bob.opened_app!
-    get clubs_path
+    get account_path
     assert_select "#install-banner", count: 0
+    assert_select "#account-menu [data-app-offer]", count: 0
   end
 end

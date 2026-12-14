@@ -1,0 +1,60 @@
+<%# The app, in Account settings: putting MailPals on the home screen, and nudges for this
+    phone. The menu links here ("Add to home screen") until the member has opened the
+    installed app (User#uses_app?). The install offer shows only in a phone browser
+    (install_banner_controller.js) and the nudge toggle only where push works
+    (push_controller.js); the steps for each phone always show, so a laptop can read them
+    too. Nothing about the app sits on home, the answer form or the issue page, apart from
+    the one tip for new members (clubs/_tip). %>
+<section id="app" class="grid gap-4" aria-labelledby="app-title">
+  <h2 id="app-title" class="m-0 flex items-center gap-2 font-serif text-xl font-semibold"><%= doodle "app" %> The app</h2>
+
+  <% if current_user.uses_app? %>
+    <p class="m-0 text-muted">MailPals is on your home screen. Open it from there and you'll land on home.</p>
+  <% else %>
+    <p class="m-0 text-muted">
+      Add MailPals to your phone's home screen and it opens like an app: a nudge when it's
+      your turn, a badge for what's waiting, and answers in a tap. No app store. Email still
+      does everything.
+    </p>
+
+    <% unless app_handoff %>
+      <div id="install-banner" class="flex flex-wrap items-center gap-3" data-controller="install-banner" hidden>
+        <button type="button" class="button" data-install-banner-target="installButton" data-action="install-banner#install" hidden>Add to home screen</button>
+        <p class="m-0" data-install-banner-target="iosSteps" hidden>
+          Tap <%= icon "share", class: "w-4 h-4 inline align-text-bottom", aria: { label: "Share" } %> <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+        </p>
+      </div>
+    <% end %>
+
+    <dl class="m-0 grid gap-3 text-sm sm:grid-cols-2 sm:gap-6">
+      <div>
+        <dt class="font-semibold">iPhone and iPad</dt>
+        <dd class="m-0 text-muted">Open mailpals.net in Safari, tap <strong class="text-ink">Share</strong>, then <strong class="text-ink">Add to Home Screen</strong>.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Android</dt>
+        <dd class="m-0 text-muted">Open mailpals.net in Chrome, tap the <strong class="text-ink">⋮</strong> menu, then <strong class="text-ink">Add to Home screen</strong> or <strong class="text-ink">Install app</strong>.</dd>
+      </div>
+    </dl>
+  <% end %>
+
+  <% if PushSubscription.enabled? %>
+    <div id="push-toggle" class="text-sm" data-controller="push"
+         data-push-public-key-value="<%= PushSubscription.public_key %>"
+         data-push-url-value="<%= push_subscription_path %>"
+         hidden>
+      <div data-push-target="off" class="flex items-center justify-between gap-3" hidden>
+        <p class="m-0"><%= doodle "bell" %> Get a nudge on this phone when an issue needs your answer, goes out, or gets a comment.</p>
+        <button type="button" class="button secondary shrink-0" data-action="push#enable">Turn on</button>
+      </div>
+      <div data-push-target="on" class="flex items-center justify-between gap-3" hidden>
+        <p class="m-0"><%= doodle "bell" %> Nudges are on for this phone.</p>
+        <button type="button" class="button minimal shrink-0" data-action="push#disable">Turn off</button>
+      </div>
+      <p data-push-target="blocked" class="m-0 text-muted" hidden>
+        <%= doodle "bell_off" %> Nudges are blocked for MailPals on this phone. Allow them in your phone's settings, then come back.
+      </p>
+      <p data-push-target="error" class="m-0 text-danger" hidden>Something went wrong. Try again.</p>
+    </div>
+  <% end %>
+</section>

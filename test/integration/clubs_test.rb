@@ -345,11 +345,36 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='app-badge'][data-app-badge-count-value='1']"
   end
 
-  test "the end of the clubs page holds helpful bits, hidden until they apply" do
+  test "home has no app section: the app lives in the menu and Account settings" do
     sign_in_as @bob
     get clubs_path
-    assert_select "#helpful-bits[hidden] #install-banner[hidden]"
-    assert_select "#helpful-bits h2", text: "Helpful bits"
+    assert_select "#helpful-bits", count: 0
+    assert_select "#account-menu a[href=?][data-app-offer]", account_path(anchor: "app"), text: /Add to home screen/
+  end
+
+  test "the menu stops offering the app once the member has opened it" do
+    @bob.update!(app_last_opened_at: Time.current)
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#account-menu [data-app-offer]", count: 0
+    assert_select "#account-menu a[href=?]", account_path
+  end
+
+  test "Account settings holds the app: the install offer and the steps for each phone" do
+    sign_in_as @bob
+    get account_path
+    assert_select "#app h2", text: /The app/
+    assert_select "#app #install-banner[hidden] button", "Add to home screen"
+    assert_select "#app dt", "iPhone and iPad"
+    assert_select "#app dt", "Android"
+  end
+
+  test "Account settings says the app is on the home screen once it's been opened" do
+    @bob.update!(app_last_opened_at: Time.current)
+    sign_in_as @bob
+    get account_path
+    assert_select "#app", text: /MailPals is on your home screen/
+    assert_select "#app #install-banner", count: 0
   end
 
   test "the install offer stays off the answer form and the issue page" do
@@ -363,14 +388,14 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_select "#tip", count: 0
   end
 
-  test "index shows the nudge toggle only when push is on" do
+  test "Account settings shows the nudge toggle only when push is on" do
     sign_in_as @bob
-    get clubs_path
+    get account_path
     assert_select "#push-toggle", count: 0
 
     with_web_push do
-      get clubs_path
-      assert_select "#helpful-bits #push-toggle[data-push-public-key-value=?]", PushSubscription.public_key
+      get account_path
+      assert_select "#app #push-toggle[data-push-public-key-value=?]", PushSubscription.public_key
     end
   end
 end

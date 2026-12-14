@@ -1,6 +1,6 @@
 class User < ApplicationRecord
   UNSET_TIMEZONE = "UTC"
-  # One-time cards at the top of home. "Got it" keeps them in Helpful bits instead.
+  # One-time cards at the top of home. "Got it" leaves them in Account settings (accounts/_app).
   TIPS = %w[install nudges].freeze
   # How an issue page shows an answer's photos: a sideways row, or stacked like the email.
   PHOTO_LAYOUTS = %w[row stacked].freeze
