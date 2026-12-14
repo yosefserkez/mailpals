@@ -1,7 +1,7 @@
 <%# The menu in the top corner of every signed-in page: your initial and a menu mark. A
     <details>, so a tap opens it with or without JavaScript and nothing needs hover.
     menu_controller.js closes it on a tap elsewhere. It's the one way around the app:
-    Home, each of your clubs, then your account. The installed app has no back button on
+    Home, each of your clubs and Create a club, then your account. The installed app has no back button on
     iOS, so this has to be enough on its own. shared/_site_header puts it across from the logo. %>
 <% @account_menu_placed = true %>
 <% my_clubs = current_user.members.active.includes(:club).map(&:club).compact.sort_by { it.title.to_s.downcase } %>
@@ -16,11 +16,12 @@
   </summary>
   <nav class="menu max-h-[80vh] overflow-y-auto" aria-label="Menu">
     <%= link_to "Home", clubs_path, class: "menu-item font-semibold", aria: { current: (current_page?(clubs_path) ? "page" : nil) } %>
-    <% if my_clubs.any? %>
-      <p class="kicker mb-0 mt-2 px-3">Your clubs</p>
-      <% my_clubs.each do |club| %>
-        <%= link_to club.title, club_issues_path(club), class: "menu-item truncate #{'bg-ink/5' if club == here_club}", aria: { current: (club == here_club ? "true" : nil) } %>
-      <% end %>
+    <p class="kicker mb-0 mt-2 px-3">Your clubs</p>
+    <% my_clubs.each do |club| %>
+      <%= link_to club.title, club_issues_path(club), class: "menu-item truncate #{'bg-ink/5' if club == here_club}", aria: { current: (club == here_club ? "true" : nil) } %>
+    <% end %>
+    <%= link_to new_club_path, class: "menu-item flex items-center gap-2 font-medium text-action" do %>
+      <%= icon "plus", class: "h-4 w-4" %> Create a club
     <% end %>
     <hr class="my-1">
     <p class="meta truncate px-3 pb-1 pt-1"><%= current_user.email %></p>

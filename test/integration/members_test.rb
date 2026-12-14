@@ -15,8 +15,11 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_select "#members-table-body" do
       assert_select "##{ActionView::RecordIdentifier.dom_id(@bob_member)}", /bob@example.com/
     end
-    assert_select "input[readonly][value=?]", @club.invite_code_url
-    assert_select "#new-member-modal"
+    # Inviting lives in one admin panel.
+    assert_select "[data-admin-panel]#invite" do
+      assert_select "input[readonly][value=?]", @club.invite_code_url
+      assert_select "#new-member-modal"
+    end
   end
 
   test "members index for plain member hides management" do
@@ -25,6 +28,7 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#members-table-body"
     assert_select "input[readonly]", count: 0
+    assert_select "[data-admin-panel]", count: 0
   end
 
   test "owner invites a member who starts pending" do

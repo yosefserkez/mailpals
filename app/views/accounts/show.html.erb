@@ -5,7 +5,7 @@
 <ul class="rows m-0 list-none p-0">
   <% [ [ "Change email", edit_identity_email_path ], [ "Change password", edit_password_path ], [ "Devices and sessions", sessions_path ] ].each do |label, path| %>
     <li class="ml-0">
-      <%= link_to label, path, class: "flex items-center justify-between py-4 after:text-muted after:content-['→']" %>
+      <%= link_to label, path, class: "go-row block py-4" %>
     </li>
   <% end %>
 </ul>

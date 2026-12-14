@@ -67,7 +67,4 @@
     </p>
   <% end %>
 
-  <% if @issue.sent? && allowed_to?(:update?, @issue) %>
-    <%= render "issues/admin_tools", issue: @issue %>
-  <% end %>
 </div>

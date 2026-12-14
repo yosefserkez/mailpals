@@ -20,11 +20,11 @@
             <header class="min-w-0">
               <% unless just_out.club %>
                 <p class="kicker m-0 break-words">
-                  <%= link_to club.title, club_issues_path(club), class: "hover:text-ink" %>
+                  <%= link_to club.title, club_issues_path(club), class: "go hover:text-ink" %>
                 </p>
               <% end %>
               <h3 class="m-0 font-serif text-2xl font-semibold tracking-tight">
-                <%= link_to issue.title, club_issue_path(club, issue) %>
+                <%= link_to issue.title, club_issue_path(club, issue), class: "go" %>
               </h3>
               <p class="meta m-0"><%= issue_date(issue) %></p>
             </header>

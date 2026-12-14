@@ -1,7 +1,3 @@
-<div class="">
-  <h1 class="font-bold text-4xl">New member</h1>
+<%= component "page_header", title: "Invite a member", level: 2, back: club_members_path(@club), back_label: "Members" %>
 
-  <%= render "form", member: @member %>
-
-  <%= link_to "Cancel", club_members_path, class: "ml-2 rounded-lg py-3 px-5 bg-ink/5 inline-block font-medium" %>
-</div>
+<%= render "form", member: @member %>

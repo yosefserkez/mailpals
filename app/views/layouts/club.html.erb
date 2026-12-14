@@ -9,7 +9,6 @@
     items << { name: "Photos", path: club_photos_path(@club), active: active_page == "clubs/photos#index", icon: "image" }
     items << { name: "Answers", path: club_answers_path(@club), active: active_page == "clubs/answers#index", icon: "book-open" }
     items << { name: "Members", path: club_members_path(@club), active: active_page == "members#index", icon: "users" }
-    items << { name: "Settings", path: edit_club_path(@club), active: active_page == "clubs#edit", icon: "settings" } if allowed_to?(:manage?, @club)
   end
 %>
 <% content_for :content do %>
@@ -20,7 +19,21 @@
   <% end %>
 
   <% if items.any? %>
-    <h1 class="mb-4 break-words"><%= @club.title %></h1>
+    <%# The club's name, and for its admins the Admin menu across from it: the one place
+        for club-wide admin actions (DESIGN.md, "Admin actions"). Every member sees the
+        same tabs. %>
+    <div class="mb-4 flex items-start justify-between gap-4">
+      <h1 class="m-0 min-w-0 break-words"><%= @club.title %></h1>
+      <% if allowed_to?(:manage?, @club) %>
+        <%= component "admin_menu" do %>
+          <%= link_to "Club settings", edit_club_path(@club), class: "menu-item" %>
+          <%= link_to "Invite people", club_members_path(@club, anchor: "invite"), class: "menu-item" %>
+          <% if (next_issue = @club.issues.unsent.order(:deliver_at).first) %>
+            <%= link_to "Edit the next issue's questions", edit_club_issue_path(@club, next_issue), class: "menu-item" %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
     <%# On phones the tabs share the row evenly, icon over label, so all of them fit
         without scrolling. From sm up they sit in one line. The page you're on is ink
         with a rule under it; the rest are muted. %>

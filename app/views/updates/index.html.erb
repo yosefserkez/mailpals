@@ -5,7 +5,7 @@
 <ul class="rows m-0 list-none p-0">
   <% @updates.each do |update| %>
     <li class="ml-0">
-      <%= link_to update_path(update[:filename].gsub('.md', '')), class: "group block py-5" do %>
+      <%= link_to update_path(update[:filename].gsub('.md', '')), class: "go-row group block py-5" do %>
         <p class="kicker m-0"><%= update[:date].strftime("%B %-d, %Y") %></p>
         <h2 class="mb-0 mt-1 group-hover:underline underline-offset-4"><%= update[:title] %></h2>
         <p class="m-0 mt-2 max-w-measure text-muted"><%= truncate(strip_tags(markdown(update[:content])), length: 150) %></p>

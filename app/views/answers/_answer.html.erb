@@ -68,7 +68,7 @@
       <%= render "comments/thread", answer: answer %>
     <% else %>
       <p class="meta mb-0 mt-2">
-        <%= link_to "Reply", club_issue_url(@issue.club, @issue, anchor: "answer-#{answer.id}", params: { answer: answer.id, comment_on: answer.id }), class: "hover:text-ink hover:underline underline-offset-4" %>
+        <%= link_to "Reply", club_issue_url(@issue.club, @issue, anchor: "answer-#{answer.id}", params: { answer: answer.id, comment_on: answer.id }), class: "link hover:text-ink" %>
       </p>
     <% end %>
   </article>

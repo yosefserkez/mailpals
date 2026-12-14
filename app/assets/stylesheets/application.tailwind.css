@@ -190,9 +190,40 @@
     @apply font-serif text-reading text-ink;
   }
 
-  /* A link inside text. Links that are the whole row (a club line, a menu item) skip it. */
+  /* Every link shows that it's a link without hover: phones have none (DESIGN.md,
+     "Links"). Three looks, by what the link is: */
+
+  /* 1. A link inside text or a meta line: always underlined. */
   .link {
     @apply underline decoration-faint decoration-1 underline-offset-[3px] hover:decoration-ink;
+  }
+
+  /* 2. A name or title that leads somewhere (a club's name, an issue's title): the words,
+     then a small chevron, like a signpost. No underline, so big titles stay calm. */
+  .go {
+    @apply hover:underline underline-offset-4;
+  }
+  .go::after {
+    content: "\203A"; /* › */
+    @apply ml-[0.25em] inline-block font-sans font-normal text-faint no-underline;
+  }
+
+  /* The masthead's club name: use with .go, for a smaller chevron and a hairline on hover. */
+  .go.title-link {
+    @apply decoration-faint decoration-2 underline-offset-[6px];
+  }
+  .go.title-link::after {
+    @apply text-[0.7em] align-[0.1em];
+  }
+
+  /* 3. A whole row or card that opens something ends with a chevron too: add .go-row,
+     and put the text in the link. */
+  .go-row {
+    @apply relative pr-6;
+  }
+  .go-row::after {
+    content: "\203A";
+    @apply absolute right-1 top-1/2 -translate-y-1/2 font-sans text-xl text-faint;
   }
 
   /* A meta line: who, when, how many. */

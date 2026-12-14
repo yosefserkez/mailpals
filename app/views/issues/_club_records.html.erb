@@ -7,7 +7,7 @@
       <li class="ml-0" data-record="<%= record.key %>">
         <p class="meta m-0"><%= record.emoji %> <%= record.title %></p>
         <p class="m-0 font-serif text-lg font-semibold">
-          <%= safe_join(record.members.map { |member| link_to(member.display_name, club_answers_path(club, member_id: member.id), class: "hover:underline underline-offset-4") }, " & ") %>
+          <%= safe_join(record.members.map { |member| link_to(member.display_name, club_answers_path(club, member_id: member.id), class: "link") }, " & ") %>
         </p>
         <p class="meta m-0"><%= record.summary %></p>
       </li>

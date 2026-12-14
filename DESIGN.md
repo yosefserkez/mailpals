@@ -93,13 +93,48 @@ There's no breadcrumb. Three things get you anywhere:
 
 - **The logo** goes home (`/clubs`) when signed in, the front page when not.
 - **The menu** in the top corner (a menu mark and your initial): Home, each of your clubs,
-  then your account. The installed app has no back button on iOS, so this must be enough
+  "Create a club", then your account. "Create a club" is also a button under the clubs
+  list on home. The installed app has no back button on iOS, so this must be enough
   on its own.
 - **The club's name on the page** is the way up from an issue to its club: the masthead,
   the answer form's kicker, an answer page's kicker. Inside a club, its tabs.
 
 A page with its own parent outside this (an account sub-page, an issue's question editor)
 gets a back link in its `page_header`.
+
+## Links
+
+Phones have no hover, so every link shows it's a link at rest. Colour alone, or an
+underline that appears on hover, doesn't count. Pick by what the link is:
+
+| Look | Class | For |
+|---|---|---|
+| Underlined text | `.link` | A link inside text or a meta line: "Reply", a name in club records, "Oldest first". |
+| Words, then a small `›` | `.go` | A name or title that leads somewhere: a club's name, an issue's title. The masthead adds `.title-link`. |
+| A row that ends in `›` | `.go-row` | A whole row or card that opens something: a club on home, account settings, updates. |
+| A button | `.button` | An action. |
+| An arrow | `←` / `→` in the text | Turning pages and going back ("← Members"). |
+
+Menu items live inside a menu, so they need no mark. Photos open the viewer and say so
+with a zoom cursor; they never navigate.
+
+## Admin actions
+
+Club admins (owners and admins) see their actions in one of two marked places, never loose
+at the bottom of a page. Both are dashed (`border-dashed border-faint`), carry a shield
+and say "For club admins", so it's always clear the rest of the club doesn't see them.
+
+- **The Admin menu** (`component "admin_menu"`, its block is the `.menu-item`s): a dashed
+  "Admin" chip at the top right, across from the title. On a club page: Club settings,
+  Invite people, Edit the next issue's questions. On an issue: Edit issue, Deliver now or
+  again, Delete issue (`issues/_admin_actions`).
+- **The Admin panel** (`component "admin_panel", title:`): a dashed section on a page, for
+  admin work that needs room, like inviting people on Members.
+- In a "…" menu that mixes both (an issue card), the admin items sit under a dashed rule
+  and the same "For club admins" label.
+- Per-row admin controls (a member's "…" menu on Members) stay on their row.
+
+Every member sees the same tabs. Settings is in the Admin menu, not a tab.
 
 ## Space and layout
 
@@ -128,7 +163,7 @@ gets a back link in its `page_header`.
 | `.card` | `sheet` box with a `rule` border. |
 | `.kicker` | Small caps line over a title: "ISSUE #32 · DECEMBER 7, 2026". |
 | `.reading` | Serif reading text. |
-| `.link` | An inline link in running text: thin `faint` underline that darkens on hover. |
+| `.link`, `.go`, `.go-row` | Links: see "Links". |
 | `.meta` | A muted 13px line. |
 | `.label`, `.hint`, `.field-error`, `.input` | Form parts. |
 | `.chip` | A small rounded count or state ("📝 Draft", "3 to answer"). |
@@ -148,6 +183,8 @@ Render them with `component "name", locals` (`ApplicationHelper#component`), fro
 | `section_label` | A section heading on a page ("Up next", "Past issues"). |
 | `empty_state` | Nothing here yet: a line, a hint and an optional `action:`. |
 | `notice` | An inline note: `tone: :info`, `:warning` or `:danger`. |
+| `admin_menu` | The dashed "Admin" menu at the top right of a club or issue. Takes a block of `.menu-item`s. |
+| `admin_panel` | A dashed "For club admins" section on a page. Takes a block. |
 | `field` | A label, a field, a hint and its error, for a form builder. |
 | `submit_button` | A form's Save, with an optional Cancel. |
 | `auth_frame` | Sign in, sign up, password pages: a centred card. Takes a block. |
@@ -218,7 +255,9 @@ or grid, so email is built differently but looks the same.
 2. Serif for what people read, sans for what they tap.
 3. One `.button` (primary) per screen; everything else `secondary` or `minimal`.
 4. Reuse a shared partial; if you copy markup twice, make a partial.
-5. Works at 360px wide, in light and dark, in the installed app (its own way back).
-6. Text contrast 4.5:1 or better; touch targets 44px.
-7. Email: masthead, one button, footer, inline styles from `MailerHelper`, no flex or
+5. Every link looks like one without hover (`.link`, `.go`, `.go-row`, a button).
+6. Admin-only actions go in the Admin menu or an Admin panel.
+7. Works at 360px wide, in light and dark, in the installed app (its own way back).
+8. Text contrast 4.5:1 or better; touch targets 44px.
+9. Email: masthead, one button, footer, inline styles from `MailerHelper`, no flex or
    grid, and the main link to the page on the first screen.

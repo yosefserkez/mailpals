@@ -10,7 +10,7 @@
 <div id="comment-thread-<%= answer.id %>" class="meta mt-2 grid grid-cols-[auto_1fr] items-start gap-x-3" data-comment-thread>
   <%= render "shared/modal",
         modal_id: "new-comment-modal-#{answer.id}",
-        button_classes: "-my-2 py-2 hover:text-ink hover:underline underline-offset-4",
+        button_classes: "link -my-2 py-2 hover:text-ink",
         button_text: "Reply",
         title: "Reply to #{answer.member.display_name}",
         subtitle: answer.issue_question.prompt,

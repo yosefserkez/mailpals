@@ -1,5 +1,5 @@
 <%# An open or upcoming issue on the club page: where it stands, its title, when it opens
-    or goes out, and the one thing to do. Admin actions live in the "…" menu. %>
+    or goes out, and the one thing to do. Admin actions sit in the "…" menu's "For club admins" part. %>
 <% membership = issue.club.membership(current_user) %>
 <% status, tone = if issue.in_progress? then [ "Open", "text-action" ]
                   elsif issue.upcoming? then [ "Upcoming", "text-muted" ]
@@ -15,9 +15,8 @@
         <button type="button" data-action="click->dropdown#toggle" class="-m-2 rounded p-2 text-lg font-bold leading-none text-muted hover:text-ink" aria-label="More for <%= issue.title %>">…</button>
         <div data-dropdown-target="menu" class="menu hidden">
           <%= link_to "Edit answer", club_issue_new_reply_path(issue.club, issue), class: "menu-item" unless issue.sent? %>
-          <%= link_to "Edit issue", edit_club_issue_path(issue.club, issue), class: "menu-item" unless issue.sent? || !allowed_to?(:update?, issue) %>
           <%= render "shared/modal",
-                modal_id: "see-issue-modal",
+                modal_id: "see-issue-modal-#{issue.id}",
                 button_classes: "menu-item",
                 button_text: "Preview issue",
                 title: "Preview issue",
@@ -26,25 +25,13 @@
             <p class="m-0 text-muted">It's more fun to wait until it lands in your inbox, after everyone answers.</p>
           <% end unless issue.sent? %>
           <%= link_to "View issue", club_issue_path(issue.club, issue), class: "menu-item" if issue.sent? %>
-          <%= render "shared/modal",
-                modal_id: "deliver-issue-modal",
-                button_classes: "menu-item",
-                button_text: issue.sent? ? "Deliver again" : "Deliver now",
-                title: issue.sent? ? "Deliver again" : "Deliver now",
-                confirm_button: link_to(issue.sent? ? "Deliver again" : "Deliver now", club_issue_deliver_path(issue.club, issue), class: "button", data: { turbo_method: :post }) do %>
-            <p class="m-0"><%= issue.sent? ? "Send this issue to every member again, right now?" : "Send this issue to every member now?" %></p>
-          <% end if allowed_to?(:update?, issue) %>
-          <%= render "shared/modal",
-                modal_id: "delete-issue-modal",
-                button_classes: "menu-item danger",
-                button_text: "Delete issue",
-                title: "Delete issue",
-                required_input: "DELETE",
-                required_input_message: "Type DELETE to confirm",
-                confirm_button: link_to("Delete issue", club_issue_path(issue.club, issue), class: "button danger", data: { turbo_method: :delete }) do %>
-            <p class="m-0">Delete this issue and its answers?</p>
-            <p class="m-0 text-danger">You can't undo this.</p>
-          <% end if allowed_to?(:destroy?, issue) %>
+          <% if allowed_to?(:update?, issue) %>
+            <%# The admin part of the menu, labelled like the Admin menu (DESIGN.md, "Admin actions"). %>
+            <div class="mt-1 border-t border-dashed border-faint pt-1" data-admin-menu>
+              <p class="kicker mb-1 mt-1 px-3">For club admins</p>
+              <%= render "issues/admin_actions", issue: issue %>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>

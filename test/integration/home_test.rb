@@ -20,6 +20,7 @@ class HomeTest < ActionDispatch::IntegrationTest
         assert_select "*", text: @bob.email
         assert_select "a[href=?]", account_path, text: "Account settings"
         assert_select "a[href=?]", clubs_path, text: "Home"
+        assert_select "a[href=?]", new_club_path, text: /Create a club/
         assert_select "a[href=?]", club_issues_path(@club), text: @club.title
         assert_select "form[action=?] button[data-turbo-confirm]", session_path(@bob.sessions.last), text: "Sign out"
         assert_select "button.danger", count: 0

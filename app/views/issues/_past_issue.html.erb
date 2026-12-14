@@ -27,7 +27,7 @@
       <span class="flex aspect-square items-center justify-center rounded bg-ink/5 text-4xl" aria-hidden="true"><%= answers.zero? ? "🦗" : "✉️" %></span>
     <% end %>
     <span class="block px-1 pb-1">
-      <span class="block font-serif text-lg font-semibold leading-snug group-hover:underline underline-offset-4"><%= issue.title %></span>
+      <span class="go block font-serif text-lg font-semibold leading-snug group-hover:underline"><%= issue.title %></span>
       <span class="meta block"><%= issue.deliver_at.in_time_zone(issue.club.timezone).strftime("%B %-d") %></span>
       <span class="meta block">
         <% if answers.zero? %>

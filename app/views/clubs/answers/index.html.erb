@@ -21,7 +21,7 @@
 
   <% @issues.each do |issue| %>
     <section class="card -mx-4 rounded-none border-x-0 px-5 py-6 sm:mx-0 sm:rounded-lg sm:border-x sm:px-8" data-answers-issue="<%= issue.id %>">
-      <h3 class="kicker m-0"><%= link_to issue.title, club_issue_path(@club, issue), class: "text-accent hover:underline underline-offset-4" %> · <%= issue_date(issue) %></h3>
+      <h3 class="kicker m-0"><%= link_to issue.title, club_issue_path(@club, issue), class: "go text-accent" %> · <%= issue_date(issue) %></h3>
 
       <% answers = @answers_by_issue.fetch(issue.id, []) %>
       <% answers.group_by(&:issue_question).sort_by { |question, _| [ Club.sections.index(question.section.to_sym) || 99, question.id ] }.each do |question, question_answers| %>
@@ -32,7 +32,7 @@
           <div class="grid gap-5">
             <% question_answers.each do |answer| %>
               <div id="archive-answer-<%= answer.id %>">
-                <p class="m-0 text-sm font-semibold"><%= link_to answer.member.display_name, club_answers_path(@club, member_id: answer.member_id, section: @section), class: "hover:underline underline-offset-4" %></p>
+                <p class="m-0 text-sm font-semibold"><%= link_to answer.member.display_name, club_answers_path(@club, member_id: answer.member_id, section: @section), class: "link" %></p>
                 <%# A photo answer is its photos, each with its own caption: no words of its own. %>
                 <% if answer.content.present? && !answer.images.attached? %>
                   <div class="reading mt-1 max-w-measure text-base [&_p+p]:mt-3 [&_p]:m-0"><%= format_and_sanitize_text(answer.content) %></div>
