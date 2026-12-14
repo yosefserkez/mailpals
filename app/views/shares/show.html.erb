@@ -12,7 +12,7 @@
     <div class="card p-4 grid gap-3">
       <p class="kicker m-0"><%= doodle "paperclip" %> Add this to an answer</p>
       <% if @blobs.any? %>
-        <div class="scroll-row flex min-w-0 gap-2 overflow-x-auto" data-photo-gallery data-photo-strip>
+        <div class="scroll-row bleed flex min-w-0 gap-2 overflow-x-auto" data-photo-gallery data-photo-strip>
           <% @blobs.each do |blob| %>
             <%= tag.button type: "button", class: "shrink-0 cursor-zoom-in", aria: { label: "Open #{blob.filename}" },
                   data: { action: "photo-viewer#open", photo_src: rails_blob_path(blob, only_path: true) } do %>

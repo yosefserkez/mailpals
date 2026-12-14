@@ -16,7 +16,7 @@ import { Controller } from "@hotwired/stimulus"
 // bottom of the screen, so when the field takes the focus and the keyboard opens, the card
 // scrolls to keep Save and next in view.
 const PLACES = ["top", "behind-1", "behind-2"]
-const TURN_MS = 260
+const TURN_MS = 320
 const DRAG_START_PX = 10
 // A quick flick turns the deck even when it's short (px per ms).
 const FLICK_SPEED = 0.5
