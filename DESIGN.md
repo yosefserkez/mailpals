@@ -205,6 +205,17 @@ MailPals says "crickets", "taking a nap" or "Photo Wall".
   to make its email and push copies. `doodles_helper_test.rb` fails without them.
 - **Symbols are not emoji.** `✓`, `✕`, `←`, `›` and `▾` are type and stay.
 
+## Icons
+
+- **The browser tab** shows the planet from our notification badge, in white on the
+  logo's red (`#e52736`): `public/icon.svg`, with `public/icon.png` (512px) and
+  `public/favicon.ico` (16, 32, 48) made from it. The full logo's wordmark is unreadable
+  at tab size.
+- **The home screen** (`public/icons/icon-*.png`, `apple-touch-icon.png`) keeps the full
+  logo.
+- **The notification badge** (`public/icons/badge-planet-96.png`) is the same planet,
+  white on clear: Android tints it.
+
 ## Components
 
 ### CSS classes
