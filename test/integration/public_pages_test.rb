@@ -39,6 +39,17 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", sign_up_path, count: 0
   end
 
+  test "landing page footer links to the source code" do
+    get root_path
+    assert_select "footer a[href=?]", "https://github.com/yosefserkez/mailpals", text: "Source on GitHub"
+  end
+
+  test "footer links to the source code for a signed in user" do
+    sign_in_as users(:alice)
+    get clubs_path
+    assert_select "footer a[href=?]", "https://github.com/yosefserkez/mailpals"
+  end
+
   test "health check" do
     get rails_health_check_path
     assert_response :success

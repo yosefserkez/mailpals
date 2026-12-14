@@ -1,4 +1,4 @@
-<%# Every page ends with the contact email. Most pages have the logo above it; pages that
+<%# Every page ends with the contact email and a link to the source code. Most pages have the logo above it; pages that
     hide the footer (hide_footer: sign up, password reset, unsubscribe) keep just the email. %>
 <footer class="mx-auto mt-auto flex w-full flex-col items-center gap-3 pt-6 text-center <%= 'border-t border-rule' unless @hide_footer %>">
   <% unless @hide_footer %>
@@ -6,7 +6,12 @@
       <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "mx-auto w-20" %>
     <% end %>
   <% end %>
-  <%= mail_to "hi@mailpals.net", class: "meta link" %>
+  <%# MailPals is open source; the code is one tap away, on every page. External, so it
+      opens a new tab. %>
+  <p class="meta m-0">
+    <%= mail_to "hi@mailpals.net", class: "link" %> ·
+    <%= link_to "Source on GitHub", "https://github.com/yosefserkez/mailpals", class: "link", target: "_blank", rel: "noopener" %>
+  </p>
   <% unless @hide_footer || current_user.present? %>
     <%= link_to "Sign in", sign_in_path, class: "button secondary" %>
   <% end %>
