@@ -1,0 +1,16 @@
+<%# Row or Stack for the photos on this page. With JavaScript the page switches at once and
+    saves in the background (photo_layout_controller.js); without it, this form saves and
+    comes back. Either way it is the member's choice on every issue page and device. %>
+<%= form_with url: preferences_path, method: :patch, class: "meta flex shrink-0 items-center gap-1 pt-1",
+      data: { action: "submit->photo-layout#choose", turbo: false } do %>
+  <span class="sr-only">Show photos</span>
+  <% [ [ "row", "Row" ], [ "stacked", "Stack" ] ].each_with_index do |(value, label), index| %>
+    <% if index.positive? %><span aria-hidden="true">·</span><% end %>
+    <button type="submit" name="photo_layout" value="<%= value %>"
+            aria-pressed="<%= layout == value %>"
+            data-photo-layout-target="option"
+            class="rounded px-1.5 py-1 text-muted underline-offset-4 hover:text-ink aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:underline">
+      <%= label %>
+    </button>
+  <% end %>
+<% end %>

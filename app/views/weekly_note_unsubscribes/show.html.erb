@@ -1,0 +1,19 @@
+<% content_for :title, "The Sunday note" %>
+<% hide_footer %>
+<% if @user.weekly_note_opted_out? %>
+  <%= component "message_page", title: "The Sunday note is off" do %>
+    <p class="m-0 text-muted"><%= @user.email %> won't get it anymore. Each club's reminders and newsletters still arrive as usual.</p>
+    <div class="flex items-center justify-between gap-4">
+      <%= link_to "Go to your clubs", clubs_path, class: "button minimal" %>
+      <%= button_to "Turn it back on", weekly_note_unsubscribe_path(params[:token]), method: :delete, class: "button secondary" %>
+    </div>
+  <% end %>
+<% else %>
+  <%= component "message_page", title: "Turn off the Sunday note?" do %>
+    <p class="m-0 text-muted">Once a week, MailPals sends <%= @user.email %> one email with what's open across your clubs. Without it, each club sends its own reminders instead.</p>
+    <div class="flex items-center justify-between gap-4">
+      <%= link_to "Go to your clubs", clubs_path, class: "button minimal" %>
+      <%= button_to "Turn it off", weekly_note_unsubscribe_path(params[:token]), class: "button" %>
+    </div>
+  <% end %>
+<% end %>

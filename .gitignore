@@ -48,3 +48,5 @@
 !/app/assets/builds/.keep
 
 .idea
+/lib/assets/builds/*
+!/lib/assets/builds/.keep

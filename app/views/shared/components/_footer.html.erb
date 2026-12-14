@@ -1,15 +1,13 @@
-<footer class="mx-auto flex flex-col justify-between mt-auto text-center border-t border-gray-200 py-4">
+<%# Every page ends with the contact email. Most pages have the logo above it; pages that
+    hide the footer (hide_footer: sign up, password reset, unsubscribe) keep just the email. %>
+<footer class="mx-auto mt-auto flex w-full flex-col items-center gap-3 pt-6 text-center <%= 'border-t border-rule' unless @hide_footer %>">
+  <% unless @hide_footer %>
     <%= link_to root_path do %>
-      <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto mb-4' %>
+      <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "mx-auto w-20" %>
     <% end %>
-    <% if current_user.present? %>
-      <div class="flex flex-col text-xs items-center gap-2">
-        <div class="grid items-center items-center">
-          <span class="subtitle">Signed in as <%= current_user.email %></span>
-        </div>
-        <%= button_to "Sign out", Current.session, method: :delete, class: "button minimal danger", data: { turbo_confirm: "Sign out of MailPals?" } %>
-      </div>
-    <% else %>
-      <%= link_to "Sign in", sign_in_path, class: "button outline success" %>
-    <% end %>
+  <% end %>
+  <%= mail_to "hi@mailpals.net", class: "meta link" %>
+  <% unless @hide_footer || current_user.present? %>
+    <%= link_to "Sign in", sign_in_path, class: "button secondary" %>
+  <% end %>
 </footer>

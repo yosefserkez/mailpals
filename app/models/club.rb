@@ -5,12 +5,10 @@ class Club < ApplicationRecord
   has_many :pending_issues, -> { unsent.chronological }, class_name: "Issue"
 
 
-  THEMES = %w[base cute retro dark].freeze
   PAUSE_REASONS = %w[owner admin inactivity].freeze
   SCHEDULE_ATTRIBUTES = %w[delivery_frequency delivery_day delivery_time timezone].freeze
   QUIET_ISSUES_BEFORE_PAUSE = 3
   QUIET_DAYS_BEFORE_PAUSE = 14
-  validates :theme, inclusion: { in: THEMES }
 
   validates :title, presence: true
   validates :title, length: { maximum: 60 }, safe_text: true, if: :will_save_change_to_title?
@@ -50,16 +48,6 @@ class Club < ApplicationRecord
     left_joins(:pending_issues)
       .select("clubs.*, MIN(issues.deliver_at) as next_delivery")
       .group(:id)
-  }
-
-  # Ordering scopes
-  scope :by_title, ->(direction = :asc) { order(title: direction) }
-  scope :by_member_count, ->(direction = :asc) {
-    with_member_count.order(member_count: direction)
-  }
-  scope :by_next_delivery, ->(direction = :asc) {
-    with_next_delivery
-      .order(Arel.sql("MIN(issues.deliver_at) #{direction.to_s.upcase} NULLS LAST"))
   }
 
   def self.delivery_frequencies
@@ -127,6 +115,27 @@ class Club < ApplicationRecord
 
   def membership(user)
     members.find_by(user: user)
+  end
+
+  # Everyone in the club, accepted and pending, can't pass this (InviteLimits).
+  def member_cap
+    member_limit || InviteLimits::MAX_MEMBERS_PER_CLUB
+  end
+
+  def full?
+    members.count >= member_cap
+  end
+
+  # A club people actually use: invitees accepted, and an issue went out with answers
+  # from more than one person. It's what earns its owner more clubs (ClubLimits) and
+  # lifts the cap on pending invitations (InviteLimits::MAX_PENDING_UNPROVEN).
+  def proven?
+    return false if active_members.where.not(role: :owner).count < ClubLimits::PROVEN_MEMBERS
+
+    Answer.answered.joins(issue_question: :issue)
+          .where(issues: { club_id: id }).where.not(issues: { sent_at: nil })
+          .group("issues.id").having("COUNT(DISTINCT answers.member_id) >= ?", ClubLimits::PROVEN_WRITERS)
+          .exists?
   end
 
   # Pending invitees (activated_at: nil) are not members yet. They can only accept or

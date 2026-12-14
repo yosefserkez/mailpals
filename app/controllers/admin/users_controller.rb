@@ -11,6 +11,7 @@ class Admin::UsersController < AdminController
       term = "%#{User.sanitize_sql_like(params[:q].strip.downcase)}%"
       scope = scope.where("LOWER(name) LIKE :t OR LOWER(email) LIKE :t OR LOWER(username) LIKE :t", t: term)
     end
+    scope = scope.where.not(invites_held_at: nil) if params[:held].present?
     @users = paginate(apply_sort(scope, SORTS, default: "created_at"))
   end
 
@@ -61,14 +62,34 @@ class Admin::UsersController < AdminController
     redirect_to admin_user_path(@user), notice: "Password reset email sent to #{@user.email}"
   end
 
+  # Invitations held by InviteLimits.hold?: send them and lift the hold.
+  def release_invites
+    count = held_invitations.count
+    MemberInvitation.release_held(@user)
+    audit!("user.release_invites", @user, { count: count })
+    redirect_to admin_user_path(@user), notice: "Sent #{count} held invitations and lifted the hold."
+  end
+
+  # Drops the held invitations. The hold stays, so new ones wait too.
+  def delete_held_invites
+    count = held_invitations.count
+    held_invitations.destroy_all
+    audit!("user.delete_held_invites", @user, { count: count })
+    redirect_to admin_user_path(@user), notice: "Deleted #{count} held invitations. The hold stays on."
+  end
+
   private
+
+  def held_invitations
+    Member.pending.where(invited_by: @user).where.not(invitation_held_at: nil)
+  end
 
   def set_user
     @user = User.find(params[:id])
   end
 
   def user_params
-    permitted = params.require(:user).permit(:name, :email, :username, :timezone, :verified, :marketing_opted_out)
+    permitted = params.require(:user).permit(:name, :email, :username, :timezone, :verified, :marketing_opted_out, :club_limit)
     if permitted.key?(:marketing_opted_out)
       opted_out = ActiveModel::Type::Boolean.new.cast(permitted.delete(:marketing_opted_out))
       permitted[:marketing_opted_out_at] = opted_out ? (@user.marketing_opted_out_at || Time.current) : nil

@@ -1,6 +1,8 @@
 class IssueQuestion < ApplicationRecord
   belongs_to :issue
   has_many :answers, dependent: :destroy
+  has_many :nudges, dependent: :delete_all
+  has_many :answer_drafts, dependent: :destroy
 
   validates :prompt, presence: true
   validates :asked_by, presence: true

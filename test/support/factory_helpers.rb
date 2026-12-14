@@ -33,8 +33,15 @@ module FactoryHelpers
     issue.questions.first || flunk("expected #{issue.title} to have a generated question")
   end
 
+  # Answers to a sent issue are final, so history for a sent issue is written as if it
+  # came in just before the issue went out.
   def create_answer(member, issue_question, content: "My answer")
+    issue = issue_question.issue
+    sent_at = issue.sent_at
+    issue.update_column(:sent_at, nil) if sent_at
     Answer.create!(member: member, issue_question: issue_question, content: content)
+  ensure
+    issue&.update_column(:sent_at, sent_at) if sent_at
   end
 
   def create_comment(member, answer, content: "Nice answer!")

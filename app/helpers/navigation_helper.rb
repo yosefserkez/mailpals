@@ -10,7 +10,6 @@ module NavigationHelper
     end
 
     def current_active_page
-        recognized_path = Rails.application.routes.recognize_path(request.path)
-        "#{recognized_path[:controller]}##{recognized_path[:action]}"
+        "#{controller_path}##{action_name}"
     end
 end

@@ -1,0 +1,44 @@
+<%# The inbox preview names the clubs waiting on you, soonest first. %>
+<% waiting = (@note.this_week + @note.still_open).reject { |entry| entry.answered || entry.opens_later }.map { |entry| entry.issue.club.title }.uniq %>
+<% content_for :preheader, waiting.any? ? "#{waiting.first(3).to_sentence} #{waiting.size == 1 ? "is" : "are"} waiting on your answers." : "What went out and what's coming up in your clubs." %>
+<%= render "mailer/masthead", title: "Your week", doodle: "calendar" %>
+
+<p>Hello <%= @user.name.presence || "there" %>,</p>
+<p>Here's what's happening in your clubs this week.</p>
+
+<% if @note.this_week.any? %>
+  <div data-this-week>
+    <h3><%= email_doodle "letter" %>Going out this week</h3>
+    <% @note.this_week.each do |entry| %>
+      <%= render "weekly_note_mailer/entry", entry: entry, date_format: "%A", answer_url: @answer_urls[entry.issue.id] %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @note.still_open.any? %>
+  <div data-still-open>
+    <h3><%= email_doodle "draft" %>Still open</h3>
+    <% @note.still_open.each do |entry| %>
+      <%= render "weekly_note_mailer/entry", entry: entry, date_format: "%A, %B %-d", answer_url: @answer_urls[entry.issue.id] %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @note.last_week.any? %>
+  <div data-last-week>
+    <h3><%= email_doodle "scrapbook" %>Out last week</h3>
+    <% @note.last_week.each do |entry| %>
+      <p style="margin: 0 0 10px;">
+        <strong><%= entry.issue.club.title %></strong>
+        · <%= entry.issue.title %>
+        · <a href="<%= club_issue_url(entry.issue.club, entry.issue) %>" >Read it</a>
+      </p>
+    <% end %>
+  </div>
+<% end %>
+
+<p>Even a short answer counts.</p>
+
+<%= render "mailer/button", label: "Answer now", url: @button_url %>
+
+<%= render "mailer/footer", unsubscribe_url: @unsubscribe_url, prompt: "Rather not get this on Sundays?", link_text: "turn it off" %>

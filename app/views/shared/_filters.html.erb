@@ -1,0 +1,55 @@
+<%# A "Filters" button that opens a panel of filter groups, with a pill under it for each
+    filter in use. Tapping a pill's × drops that filter. Works without JavaScript: the
+    panel is a <details>, the form is a plain GET, and Apply submits it. With JavaScript a
+    change submits at once.
+
+    Locals:
+      url:    where the form GETs to
+      groups: [{ param:, label:, any:, options: [[text, value], ...], selected: }]
+              A group with fewer than two options is left out: nothing to pick. %>
+<% groups = groups.select { |group| group[:options].size > 1 } %>
+<% if groups.any? %>
+  <% active = groups.filter_map do |group|
+       option = group[:options].find { |_, value| value.to_s == group[:selected].to_s }
+       [ group, option.first ] if option
+     end
+     current = active.to_h { |group, _| [ group[:param], group[:selected] ] } %>
+  <div class="space-y-3" data-filters>
+    <details class="group">
+      <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-ink/30 px-3 py-1.5 text-sm font-medium hover:border-ink [&::-webkit-details-marker]:hidden">
+        <%= icon "list-filter", class: "w-4 h-4" %>
+        Filters<% if active.any? %> <span class="font-black">· <%= active.size %></span><% end %>
+        <%= icon "chevron-down", class: "w-4 h-4 transition-transform group-open:rotate-180" %>
+      </summary>
+
+      <%= form_with url: url, method: :get, data: { controller: "auto-submit", turbo_action: "advance" }, class: "mt-3 grid gap-3 rounded border border-faint p-4 sm:max-w-sm" do |form| %>
+        <% groups.each do |group| %>
+          <div class="grid gap-1">
+            <%= form.label group[:param], group[:label], class: "kicker" %>
+            <%= form.select group[:param], options_for_select(group[:options], group[:selected]),
+                  { include_blank: group[:any] }, class: "input", data: { action: "change->auto-submit#submit" } %>
+          </div>
+        <% end %>
+        <noscript><%= form.submit "Apply", name: nil, class: "button text-sm" %></noscript>
+      <% end %>
+    </details>
+
+    <% if active.any? %>
+      <ul class="flex flex-wrap items-center gap-2" aria-label="Filters in use">
+        <% active.each do |group, text| %>
+          <li class="ml-0">
+            <%= link_to "#{url}#{('?' + current.except(group[:param]).to_query) if current.except(group[:param]).any?}",
+                  class: "inline-flex items-center gap-1 rounded-full border border-ink px-3 py-1 text-xs font-semibold",
+                  aria: { label: "Remove filter: #{text}" } do %>
+              <%= text %>
+              <%= icon "x", class: "w-3 h-3" %>
+            <% end %>
+          </li>
+        <% end %>
+        <% if active.size > 1 %>
+          <li class="ml-0"><%= link_to "Clear all", url, class: "text-xs underline underline-offset-2" %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+<% end %>

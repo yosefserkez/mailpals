@@ -10,4 +10,15 @@ class AdminMailer < ApplicationMailer
     mail to: User.admin_emails,
          subject: "[Mailpals] Invite abuse alert: #{subject_type} ##{subject_id} sent #{count} invites in 1 hour"
   end
+
+  # Sent by MemberInvitation when InviteLimits.hold? puts a user's invitations on hold.
+  def invites_held(user)
+    @user = user
+    sent = Member.where(invited_by: user)
+    @sent = sent.count
+    @joined = sent.active.count
+    return if User.admin_emails.empty?
+
+    mail to: User.admin_emails, subject: "[Mailpals] Invitations on hold: #{user.email}"
+  end
 end

@@ -95,6 +95,19 @@ class Issue < ApplicationRecord
     sent_at.nil?
   end
 
+  # Turning the pages of the club's scrapbook: sent issues in the order they went out.
+  def older_issue
+    return unless sent?
+
+    club.issues.where("sent_at < ? OR (sent_at = ? AND id < ?)", sent_at, sent_at, id).order(sent_at: :desc, id: :desc).first
+  end
+
+  def newer_issue
+    return unless sent?
+
+    club.issues.where("sent_at > ? OR (sent_at = ? AND id > ?)", sent_at, sent_at, id).order(:sent_at, :id).first
+  end
+
   def waiting_for_reply?(member)
     in_progress? && !answered_by?(member)
   end
@@ -179,12 +192,31 @@ class Issue < ApplicationRecord
     return unless in_progress? && club.active?
 
     final = interval.present? && interval <= 1.day
+    due = interval.present? ? deliver_at - interval : Time.current
     club.members.active.includes(:user).each do |member|
       next if answered_by?(member)
+      next if covered_by_weekly_note?(member.user, interval, final)
 
-      IssueMailer.reply_reminder(member, self, final: final).deliver_later
-      PushNotification.answer_reminder(member, self).deliver_later
+      # Phone nudges don't ride along: NudgePlanner paces those, one question at a time.
+      wait = ReminderStagger.wait_for(member, self, due: due)
+      IssueMailer.reply_reminder(member, self, final: final).deliver_later(**{ wait: wait }.compact)
     end
+  end
+
+  # The Sunday note (WeeklyNote) stands in for the earlier reminders, so only members
+  # who turned it off get those. The last-day reminder goes to everyone, unless a note
+  # went out in the 12 hours before: it already listed this issue.
+  def covered_by_weekly_note?(user, interval, final)
+    return false if interval.nil? || user.weekly_note_opted_out?
+    return true unless final
+
+    user.weekly_note_sent_at.present? && user.weekly_note_sent_at > 12.hours.ago
+  end
+  private :covered_by_weekly_note?
+
+  # When this issue's reminders go out (see schedule_reminders).
+  def reminder_times
+    REMINDER_INTERVALS.select { |interval| reminder_fits?(interval) }.map { |interval| deliver_at - interval }
   end
 
   # Members with a real answer (words or a picture). The form saves blank rows too.

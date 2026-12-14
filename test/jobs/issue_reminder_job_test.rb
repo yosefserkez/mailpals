@@ -40,17 +40,61 @@ class IssueReminderJobTest < ActiveJob::TestCase
     end
   end
 
-  test "nudges the phones of members who have not answered" do
+  test "sends no nudges: the nudge planner paces those" do
     subscribe_device(users(:bob))
-    subscribe_device(users(:alice))
-    create_answer(@club.membership(users(:alice)), question_for(@issue))
-
     with_web_push do
       IssueReminderJob.perform_now(@issue.id, 1.day)
     end
+    assert_no_enqueued_jobs only: PushDeliveryJob
+  end
 
-    push_jobs = enqueued_jobs.select { |job| job[:job] == PushDeliveryJob }
-    assert_equal 1, push_jobs.size
-    assert_match "/issues/#{@issue.id}/reply", push_jobs.first[:args].last.dig("notification", "navigate")
+  test "staggers a member's reminders for several clubs that land together" do
+    other = create_club(owner: users(:carol), title: "Family")
+    add_member(other, users(:bob))
+    later = current_issue_for(other)
+    later.update_columns(deliver_at: @issue.deliver_at + 1.minute)
+    clear_enqueued_jobs
+
+    IssueReminderJob.perform_now(@issue.id, 1.day)
+    bob_mail = lambda do |issue|
+      enqueued_jobs.select do |job|
+        next false unless job[:job] == IssueMailer.delivery_job
+
+        mailer, action, _, options = ActiveJob::Arguments.deserialize(job[:args])
+        mailer == "IssueMailer" && action == "reply_reminder" && options[:args].first.user == users(:bob) && options[:args].second == issue
+      end
+    end
+    assert_nil bob_mail.call(@issue).sole[:at], "the sooner issue goes now"
+
+    IssueReminderJob.perform_now(later.id, 1.day)
+    at = bob_mail.call(later).sole[:at]
+    assert_in_delta 3.hours.from_now.to_f, at, 5, "the later one waits 3 hours"
+  end
+
+  test "doesn't stagger reminders that are far apart" do
+    other = create_club(owner: users(:carol), title: "Family")
+    add_member(other, users(:bob))
+    current_issue_for(other).update_columns(deliver_at: @issue.deliver_at - 10.hours)
+    clear_enqueued_jobs
+
+    IssueReminderJob.perform_now(@issue.id, 1.day)
+    assert enqueued_jobs.select { |job| job[:job] == IssueMailer.delivery_job }.all? { |job| job[:at].nil? }
+  end
+
+  test "earlier reminders go only to members who turned the Sunday note off" do
+    users(:alice).update!(weekly_note_opted_out_at: 1.day.ago)
+    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @club.membership(users(:alice)), @issue, { final: false } ] do
+      IssueReminderJob.perform_now(@issue.id, 3.days)
+    end
+    assert_enqueued_emails 1
+  end
+
+  test "the last-day reminder skips a member whose Sunday note just went out" do
+    users(:bob).update!(weekly_note_sent_at: 2.hours.ago)
+    users(:alice).update!(weekly_note_sent_at: 13.hours.ago)
+    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @club.membership(users(:alice)), @issue, { final: true } ] do
+      IssueReminderJob.perform_now(@issue.id, 1.day)
+    end
+    assert_enqueued_emails 1
   end
 end

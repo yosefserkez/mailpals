@@ -11,7 +11,6 @@ class ClubTest < ActiveSupport::TestCase
     assert_equal 14, club.delivery_frequency
     assert_equal 8, club.delivery_time
     assert_equal 1, club.default_number_questions
-    assert_equal "base", club.theme
     assert_equal Club.sections.map(&:to_s), club.sections
     assert_match(/\A\h{24}\z/, club.invite_code)
   end
@@ -23,17 +22,11 @@ class ClubTest < ActiveSupport::TestCase
     assert_equal 0, club.issues.count
   end
 
-  test "validates theme, title and question count" do
-    club = Club.new(title: "", theme: "neon", default_number_questions: 5)
+  test "validates title and question count" do
+    club = Club.new(title: "", default_number_questions: 5)
     assert_not club.valid?
     assert club.errors.of_kind?(:title, :blank)
-    assert club.errors.of_kind?(:theme, :inclusion)
     assert club.errors.of_kind?(:default_number_questions, :less_than)
-  end
-
-  test "blocky theme has a stylesheet but is not a valid choice" do
-    assert_not_includes Club::THEMES, "blocky"
-    assert Rails.root.join("app/assets/stylesheets/themes/blocky.css").exist?
   end
 
   test "creating an active club generates a current and a next issue" do
@@ -79,11 +72,8 @@ class ClubTest < ActiveSupport::TestCase
 
   test "analytics scopes" do
     club = create_club(owner: @alice, title: "Zeta")
-    create_club(owner: @alice, title: "Alpha")
-    assert_equal %w[Alpha Zeta], Club.by_title.map(&:title)
     assert_equal 1, Club.with_member_count.find(club.id).member_count
     assert Club.with_next_delivery.find(club.id).next_delivery.present?
-    assert_equal 2, Club.by_next_delivery(:desc).to_a.size
   end
 
   test "a new club starts with no countdown and no pause reason" do

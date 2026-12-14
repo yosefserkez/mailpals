@@ -1,144 +1,64 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= @issue.club.title %> - <%= @issue.title %></title>
-  <style type="text/css">
-    /* Base styles */
-    body, html {
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-      line-height: 1.6;
-    }
-    img {
-      border: 0;
-      display: block;
-      height: auto;
-      line-height: 100%;
-      outline: none;
-      text-decoration: none;
-    }
-    table {
-      border-collapse: collapse !important;
-    }
-    td {
-      padding: 0;
-    }
-    .theme--base {
-      color: #333333;
-      background-color: #ffffff;
-    }
-    .secondary-color {
-      color: #666666;
-    }
-    @media only screen and (max-width: 480px) {
-      .main-table {
-        width: 100% !important;
-      }
-    }
-  </style>
-</head>
-<body style="margin: 0; padding: 0; background-color: #f7f7f7;">
-  <!-- Outer wrapper table -->
-  <table class="theme--<%= @issue.club.theme || 'base' %>" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #f7f7f7;">
-    <tr>
-      <td align="center" valign="top" style="padding: 20px 0;">
-        <!-- Main content table -->
-        <table class="main-table" width="650" cellpadding="0" cellspacing="0" border="0" style="max-width: 650px; width: 100%; background-color: #ffffff; margin: 0 auto;">
-          <tr>
-            <td align="left" valign="top" style="padding: 25px;">
-              <!-- Header -->
-              <h1 style="margin: 5px 0; font-size: 24px; color: #333333;"><%= @issue.club.title %></h1>
-              <h3 style="margin: 5px 0; font-size: 18px; color: #333333;"><%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %></h3>
-              <hr style="border: 0; height: 1px; background-color: #e2e2e2; margin: 5px 0;">
-              <p style="margin: 0; font-size: 14px; color: #666666;">Made by <%= @issue.club.members.active.pluck(:display_name).to_sentence %></p>
+<%# The newsletter. It carries every answer, so email stays the product, but its first
+    screen says who's in it and puts "Read it on MailPals" above everything else: Gmail
+    clips a message past 102 KB, and the button must come before any clip. The page has
+    photos in full, the viewer and replies. DESIGN.md, "Email". %>
+<% colors = MailerHelper::COLORS %>
+<% issue_url = club_issue_url(@club, @issue) %>
+<% content_for :preheader, issue_summary_line(@contributors, @photo_count) %>
 
-              <!-- Content -->
-              <% @issue.sections_questions_answers(nil, @issue.club.visible_members(@member || @issue.club.membership(current_user))).each do |section| %>
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 30px;">
-                  <tr>
-                    <td>
-                      <% if section[:key] != "questions" %>
-                        <h3 style="font-size: 18px; font-weight: 600; margin: 10px 0; color: #333333;"><%= t("clubs.sections.#{section[:key]}.title") %></h3>
-                      <% end %>
+<%= render "mailer/masthead", title: @club.title, kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @member.time_zone)}" %>
 
-                      <% section[:questions].each do |qa| %>
-                        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px;">
-                          <tr>
-                            <td>
-                              <% if qa[:question].section == "questions" %>
-                                <h3 style="font-size: 18px; font-weight: 600; margin: 10px 0; color: #333333;"><%= qa[:question].prompt %></h3>
-                              <% end %>
-                              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 15px;">
-                                <tr>
-                                  <td style="margin-bottom: 20px;">
-                                    <%= render qa[:answers].reject(&:unanswered?) %>
-                                  </td>
-                                </tr>
-                              </table>
-                            </td>
-                          </tr>
-                        </table>
-                      <% end %>
-                    </td>
-                  </tr>
-                </table>
-              <% end %>
+<p style="margin: 0; font-size: 14px; color: <%= colors[:muted] %>;" data-made-by>Made by <%= made_by(@issue, visible: @club.visible_members(@member), strong_style: "font-weight: 700; color: #{colors[:ink]};") %></p>
 
-              <!-- Next issue -->
-              <% if @next_issue %>
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 30px;" data-next-issue>
-                  <tr>
-                    <td>
-                      <hr style="border: 0; height: 1px; background-color: #e2e2e2; margin: 5px 0 15px;">
-                      <h3 style="font-size: 18px; font-weight: 600; margin: 10px 0; color: #333333;">Next up: <%= @next_issue.title %></h3>
-                      <% if @next_answer_url %>
-                        <p style="margin: 10px 0; color: #333333;">It's open now and goes out on <strong><%= @next_issue.deliver_at.strftime("%B %d, %Y") %></strong>. Here are the questions:</p>
-                      <% else %>
-                        <p style="margin: 10px 0; color: #333333;">Answers open on <strong><%= @next_opens_on %></strong>. Here are the questions, so you can think it over:</p>
-                      <% end %>
-                      <%= render "issue_mailer/questions", sections: @next_sections %>
-                      <% if @next_answer_url %>
-                        <p style="margin: 20px 0 0; text-align: center;">
-                          <a href="<%= @next_answer_url %>" style="color: #3366CC; text-decoration: underline;">Answer now</a>
-                        </p>
-                      <% end %>
-                    </td>
-                  </tr>
-                </table>
-              <% end %>
+<% if @contributors.any? %>
+  <p style="margin: 16px 0 0; font-family: <%= MailerHelper::SERIF %>; font-size: 17px; line-height: 1.5; color: <%= colors[:ink] %>;" data-summary><%= issue_summary_line(@contributors, @photo_count) %></p>
+<% end %>
 
-              <!-- Unsubscribe -->
-              <% if @unsubscribe_token&.present? %>
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 40px;">
-                  <tr>
-                    <td>
-                      <p style="margin: 0; font-size: 12px; color: #999999;">
-                        Don't want these emails? You can
-                        <a href="<%= unsubscribe_club_url(token: @unsubscribe_token) %>" style="color: #3366CC; text-decoration: underline;">leave this club</a>.
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-              <% end %>
+<div data-read-online>
+  <%= render "mailer/button", label: "Read it on MailPals", url: issue_url, full: true %>
+</div>
 
-              <!-- Footer -->
-              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 30px;">
-                <tr>
-                  <td align="center">
-                    <a href="<%= root_url %>" style="text-decoration: none; color: #333333;">
-                      <img src="<%= image_url('mailpals_logo_rect.png') %>" alt="MailPals Logo" width="96" style="width: 96px; max-width: 96px; margin: 0 auto;" />
-                    </a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
+<% @issue.sections_questions_answers(nil, @club.visible_members(@member)).each do |section| %>
+  <% if section[:key] != "questions" %>
+    <p style="margin: 36px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: <%= colors[:accent] %>;"><%= email_doodle section[:key], size: 22 %><%= t("clubs.sections.#{section[:key]}.title") %></p>
+  <% end %>
+
+  <% section[:questions].each do |qa| %>
+    <% answers = qa[:answers].reject(&:unanswered?) %>
+    <% if qa[:question].section == "questions" %>
+      <h2 style="margin: 36px 0 16px; font-family: <%= MailerHelper::SERIF %>; font-size: 22px; font-weight: 600; line-height: 1.3; color: <%= colors[:ink] %>;"><%= qa[:question].prompt %></h2>
+    <% end %>
+    <%= render answers %>
+  <% end %>
+<% end %>
+
+<%= render "mailer/button", label: "Read it on MailPals", url: issue_url, full: true %>
+
+<%# Club records (Scrapbook#records), unless the club turned them off. %>
+<% if @records.any? %>
+  <div style="margin-top: 36px;" data-club-records>
+    <h2 style="margin: 0 0 10px; font-family: <%= MailerHelper::SERIF %>; font-size: 20px; font-weight: 600; color: <%= colors[:ink] %>;"><%= email_doodle "records", size: 26 %>Club records</h2>
+    <% @records.each do |record| %>
+      <p style="margin: 4px 0; font-size: 15px; color: <%= colors[:ink] %>;"><%= email_doodle record.doodle, size: 20 %><%= record.title %>: <strong><%= record.members.map(&:display_name).join(" & ") %></strong> <span style="color: <%= colors[:muted] %>;">(<%= record.summary %>)</span></p>
+    <% end %>
+  </div>
+<% end %>
+
+<p style="margin: 24px 0 0; font-size: 15px;" data-scrapbook-link><%= email_doodle "scrapbook", size: 22 %><a href="<%= club_issues_url(@club, anchor: "past-issues") %>" style="color: <%= colors[:ink] %>;">Flip back through past issues and photos</a></p>
+
+<% if @next_issue %>
+  <div style="margin-top: 36px;" data-next-issue>
+    <h2 style="margin: 0 0 10px; font-family: <%= MailerHelper::SERIF %>; font-size: 20px; font-weight: 600; color: <%= colors[:ink] %>;">Next up: <%= @next_issue.title %></h2>
+    <% if @next_answer_url %>
+      <p style="margin: 8px 0;">It's open now and goes out on <strong><%= email_date(@next_issue.deliver_at, @member.time_zone) %></strong>. Here are the questions:</p>
+    <% else %>
+      <p style="margin: 8px 0;">Answers open on <strong><%= @next_opens_on %></strong>. Here are the questions, so you can think it over:</p>
+    <% end %>
+    <%= render "issue_mailer/questions", sections: @next_sections %>
+    <% if @next_answer_url %>
+      <%= render "mailer/button", label: "Answer now", url: @next_answer_url %>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render "mailer/footer", unsubscribe_url: (unsubscribe_club_url(token: @unsubscribe_token) if @unsubscribe_token.present?) %>

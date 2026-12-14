@@ -1,6 +1,7 @@
-<div class="mb-4">
-  <h2 class="text-xl font-semibold mb-2">Question:</h2>
-  <p class="text-gray-700"><%= @answer.issue_question.prompt %></p>
-</div>
-
-<%= render @answer %>
+<%# One answer and its comments, where a comment posted without JavaScript lands. %>
+<% content_for :title, "#{@answer.member.display_name} · #{@answer.issue.title}" %>
+<article class="card -mx-4 rounded-none border-x-0 px-5 py-8 sm:mx-0 sm:rounded-lg sm:border-x sm:px-10">
+  <p class="kicker m-0"><%= link_to @answer.club.title, club_issues_path(@answer.club), class: "go hover:text-ink" %> · <%= link_to @answer.issue.title, club_issue_path(@answer.club, @answer.issue, anchor: "answer-#{@answer.id}"), class: "go hover:text-ink" %></p>
+  <h1 class="mb-6 mt-2 max-w-measure text-question"><%= @answer.issue_question.prompt %></h1>
+  <%= render @answer %>
+</article>

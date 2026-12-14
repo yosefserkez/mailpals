@@ -15,8 +15,29 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_select "#members-table-body" do
       assert_select "##{ActionView::RecordIdentifier.dom_id(@bob_member)}", /bob@example.com/
     end
-    assert_select "input[readonly][value=?]", @club.invite_code_url
-    assert_select "#new-member-modal"
+    # Inviting lives in the Admin tools at the bottom, once: folded, open when a link asks.
+    assert_select "details[data-admin-tools]:not([open]) #invite"
+    assert_select "details[data-admin-tools] a.menu-item", text: "Invite people", count: 0
+    assert_select "[data-admin-panel]", count: 0
+    get club_members_path(@club, invite: 1)
+    assert_select "details[data-admin-tools][open] #invite" do
+      assert_select "input[readonly][value=?]", @club.invite_code_url
+      assert_select "#new-member-modal"
+      assert_select "button.whitespace-nowrap", "Copy"
+    end
+  end
+
+  test "a club that's just you opens the invite section" do
+    @bob_member.destroy
+    sign_in_as @alice
+    get club_members_path(@club)
+    assert_select "details[data-admin-tools][open] #invite"
+  end
+
+  test "other club pages link to inviting from the Admin tools" do
+    sign_in_as @alice
+    get club_issues_path(@club)
+    assert_select "details[data-admin-tools] a.menu-item[href=?]", club_members_path(@club, invite: 1, anchor: "invite")
   end
 
   test "members index for plain member hides management" do
@@ -25,6 +46,7 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#members-table-body"
     assert_select "input[readonly]", count: 0
+    assert_select "[data-admin-tools]", count: 0
   end
 
   test "owner invites a member who starts pending" do
@@ -48,6 +70,43 @@ class MembersTest < ActionDispatch::IntegrationTest
     patch club_member_path(@club, @bob_member), params: { member: { display_name: "Bobby" } }, as: :turbo_stream
     assert_response :success
     assert_equal "Bobby", @bob_member.reload.display_name
+  end
+
+  test "an admin can make a member an admin, with one toast" do
+    carol = add_member(@club, users(:carol))
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    patch club_member_path(@club, carol), params: { member: { role: "admin" } }, as: :turbo_stream
+    assert_response :success
+    assert_equal "admin", carol.reload.role
+    assert_select "turbo-stream[target=flash] template", text: /updated/
+    assert_no_match "can't", response.body
+  end
+
+  test "a refused role change saves nothing and says only why" do
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    patch club_member_path(@club, @bob_member), params: { member: { role: "owner", display_name: "Boss" } }, as: :turbo_stream
+    assert_response :success
+    assert_equal [ "admin", "Bob Member" ], [ @bob_member.reload.role, @bob_member.display_name ]
+    assert_match "Only an owner can make someone an owner.", response.body
+    assert_no_match "updated", response.body
+  end
+
+  test "a member can't promote themselves" do
+    sign_in_as @bob
+    patch club_member_path(@club, @bob_member), params: { member: { role: "admin" } }, as: :turbo_stream
+    assert_equal "member", @bob_member.reload.role
+    assert_no_match "updated", response.body
+  end
+
+  test "an admin can't change an owner's role" do
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    owner = @club.membership(@alice)
+    patch club_member_path(@club, owner), params: { member: { role: "member" } }, as: :turbo_stream
+    assert_equal "owner", owner.reload.role
+    assert_match(/Only an owner can change an owner(&#39;|')s role\./, response.body)
   end
 
   test "accept and deny invitation" do
@@ -180,6 +239,7 @@ class MembersTest < ActionDispatch::IntegrationTest
   end
 
   test "invite limit shows a clear error" do
+    @club.update!(member_limit: 100) # past the member cap, to reach the pending cap
     sign_in_as @alice
     InviteLimits::MAX_PENDING_PER_CLUB.times { |i| add_member(@club, create_user(email: "p#{i}@example.com"), active: false) }
     assert_no_difference "Member.count" do

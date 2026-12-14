@@ -1,0 +1,15 @@
+<% content_for :title, "Account settings · MailPals" %>
+<%= component "page_header", title: "Account settings", back: clubs_path, back_label: "Home",
+      subtitle: "Signed in as #{current_user.email}" %>
+
+<ul class="rows m-0 list-none p-0">
+  <% [ [ "Change email", edit_identity_email_path ], [ "Change password", edit_password_path ], [ "Devices and sessions", sessions_path ] ].each do |label, path| %>
+    <li class="ml-0">
+      <%= link_to label, path, class: "go-row block py-4" %>
+    </li>
+  <% end %>
+</ul>
+
+<div class="mt-12 border-t border-rule pt-8">
+  <%= render "accounts/app" %>
+</div>

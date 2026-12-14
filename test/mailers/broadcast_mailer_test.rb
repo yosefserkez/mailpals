@@ -1,6 +1,7 @@
 require "test_helper"
 
 class BroadcastMailerTest < ActionMailer::TestCase
+  include MailerAssertions
   setup do
     @user = create_user
     @broadcast = Broadcast.create!(subject: "News", body: "<script>alert(1)</script>**hi**", segment: "all")
@@ -18,6 +19,12 @@ class BroadcastMailerTest < ActionMailer::TestCase
     assert_not params[:headers].keys.any? { |k| k.to_s.start_with?("X-Mailpals") }
     assert_includes params[:html], url
     assert_includes params[:text], url
+  end
+
+  test "the inbox preview is the post's first words, not its subject" do
+    broadcast = Broadcast.create!(subject: "Replies are here", body: "You can now **reply** to an answer.\n\nMore below.", segment: "all")
+    message = deliver(BroadcastMailer.with(broadcast: broadcast, user: @user).broadcast)
+    assert_match(/\AYou can now reply to an answer\. More below\./, assert_preheader(message))
   end
 
   test "replies go to hi@mailpals.net" do
@@ -41,9 +48,9 @@ class BroadcastMailerTest < ActionMailer::TestCase
     BroadcastMailer.with(broadcast: @broadcast, user: @user).broadcast.deliver_now
     doc = Nokogiri::HTML(ActionMailer::Base.deliveries.last.html_part.body.decoded)
 
-    assert_includes doc.at_css("h2")["style"], "font-size: 20px"
-    assert_includes doc.at_css("ul")["style"], "list-style-type: disc"
-    assert_includes doc.at_css("p")["style"], "margin: 0 0 16px"
+    assert_includes doc.at_css("[data-broadcast-body] h2")["style"], "font-size: 20px"
+    assert_includes doc.at_css("[data-broadcast-body] ul")["style"], "list-style-type: disc"
+    assert_includes doc.at_css("[data-broadcast-body] p")["style"], "margin: 0 0 16px"
   end
 
   test "test copies get a [TEST] prefix and no broadcast link in the log" do

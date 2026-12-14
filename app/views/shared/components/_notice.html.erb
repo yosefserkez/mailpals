@@ -1,0 +1,9 @@
+<%# locals: (message:, tone: :info, id: nil) %>
+<%# A note that stays on the page: something went wrong on a form, or a state worth
+    knowing ("This club is paused"). Toasts (shared/_toast) are for what just happened.
+    tone: :info, :success or :danger. DESIGN.md, "Components". %>
+<% tone = tone.to_sym %>
+<% bar = { danger: "border-l-danger", success: "border-l-action" }.fetch(tone, "border-l-ink/40") %>
+<%= tag.div message, id: id,
+      class: "mb-6 rounded-md border border-l-4 border-rule #{bar} bg-sheet px-4 py-3 text-sm text-ink",
+      role: (tone == :danger ? "alert" : "status"), data: { notice: tone } %>

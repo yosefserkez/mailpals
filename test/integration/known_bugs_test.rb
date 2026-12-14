@@ -1,7 +1,6 @@
 require "test_helper"
 
-# Pins pages that are broken today, so the upgrade doesn't hide a change in behavior.
-# When one of these is fixed, replace the assertion with a real smoke test.
+# Pages that used to be broken, kept as smoke tests so they stay fixed.
 class KnownBugsTest < ActionDispatch::IntegrationTest
   setup do
     @alice = users(:alice)
@@ -10,9 +9,10 @@ class KnownBugsTest < ActionDispatch::IntegrationTest
     sign_in_as @alice
   end
 
-  # issue_questions/index.html.erb renders a `sections_form` partial that doesn't exist.
-  test "issue questions index raises on a missing partial" do
-    error = assert_raises(ActionView::Template::Error) { get club_issue_issue_questions_path(@club, @issue) }
-    assert_match "sections_form", error.message
+  # The questions list rendered a partial that didn't exist. Questions are edited on the
+  # issue's edit page, so the list sends you there.
+  test "issue questions index leads to the issue's edit page" do
+    get club_issue_issue_questions_path(@club, @issue)
+    assert_redirected_to edit_club_issue_path(@club, @issue)
   end
 end

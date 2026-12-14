@@ -1,9 +1,8 @@
-<div id="<%= dom_id comment %>" class="p-1.5 bg-gray-50 text-gray-700 rounded text-xs <%= params[:comment] == comment.id.to_s ? 'bg-yellow-200' : '' %>">
-  <p class="flex justify-between">
-    <span class="font-medium text-gray-500"><%= comment.member.display_name %></span>     
-    <span class="text-gray-300 text-xs ml-2">
-      <%= time_ago_in_words(comment.created_at) %> ago
-    </span>
-  </p>
+<%# One reply under an answer, like a line in a conversation: who, then what they said,
+    a size down from the answer. No time: when doesn't matter here. The one a comment
+    email linked to is highlighted. %>
+<% picked = params[:comment] == comment.id.to_s %>
+<div id="<%= dom_id comment %>" class="scroll-mt-6 font-serif text-base leading-relaxed text-ink [&_p+p]:mt-1 [&_p]:m-0 <%= picked ? '-mx-2 rounded bg-highlight px-2 py-1' : '' %>" data-comment>
+  <p class="m-0 font-sans text-sm font-semibold"><%= comment.member.display_name %></p>
   <%= format_and_sanitize_text(comment.content) %>
 </div>

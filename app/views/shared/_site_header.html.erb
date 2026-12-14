@@ -1,0 +1,13 @@
+<%# The top of every signed-in member page: the logo on the left, the menu on the right.
+    The logo goes home (your clubs) and the menu has Home, each club and your account, so
+    there's no breadcrumb: the way up from an issue is its club's name on the page (the
+    masthead, the answer form's kicker). DESIGN.md, "Getting around". %>
+<div class="mb-6 flex items-center justify-between gap-4" data-site-header>
+  <%# The logo goes home: your clubs when signed in, the front page when not. %>
+  <%= link_to (current_user ? clubs_path : root_path), class: "shrink-0" do %>
+    <%= image_tag "mailpals_logo_rect.png", alt: "MailPals home", class: "w-20" %>
+  <% end %>
+  <% if current_user %>
+    <%= render "shared/account_menu" %>
+  <% end %>
+</div>

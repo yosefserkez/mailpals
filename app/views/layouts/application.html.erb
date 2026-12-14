@@ -7,7 +7,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MailPals">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#ffffff">
+  <%# The bar over the page matches the paper in light and dark mode (DESIGN.md, "Colour"). %>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
   <meta name="view-transition" content="same-origin">
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
@@ -27,7 +30,8 @@
 
 </head>
 
-<body class="theme--<%= @club&.theme || 'base' %> flex flex-col min-h-full container flex-grow mb-8 mx-auto max-w-2xl p-4 transition-colors duration-1000">
+<%# [overflow-wrap:anywhere]: a long link or word in an answer wraps instead of widening the page past a phone screen. %>
+<body data-controller="photo-viewer" class="[overflow-wrap:anywhere] mx-auto flex min-h-full w-full max-w-2xl flex-col px-4 pb-8 pt-4">
 <turbo-frame id="flash">
   <%= render 'shared/toast' %>
 </turbo-frame>
@@ -39,15 +43,25 @@
 <% end %>
 
 <% if current_user %>
-  <div data-controller="app-badge" data-app-badge-count-value="<%= issues_awaiting_answer.size %>" hidden></div>
+  <%= render "shared/app_badge" %>
   <div data-controller="app-resume" data-app-resume-url-value="<%= claim_app_handoff_path %>" hidden></div>
-  <%= render "shared/install_banner" unless current_user.uses_app? || app_handoff %>
+  <% unless current_user.timezone_known? %>
+    <div data-controller="time-zone" data-time-zone-url-value="<%= time_zone_path %>" hidden></div>
+  <% end %>
+<% end %>
+
+<% page = content_for?(:content) ? yield(:content) : yield %>
+<%# Club and issue pages draw the header themselves, with their way back. Other
+    signed-in pages get the plain one: logo and account menu. %>
+<% if current_user && !@account_menu_placed %>
+  <%= render "shared/site_header" %>
 <% end %>
 
 <main class="mb-8">
-  <div id="content"><%= content_for?(:content) ? yield(:content) : yield %></div>
+  <div id="content"><%= page %></div>
 </main>
 
-<%= component 'footer' unless @hide_footer %>
+<%= component 'footer' %>
+<%= render "shared/photo_viewer" %>
 </body>
 </html>

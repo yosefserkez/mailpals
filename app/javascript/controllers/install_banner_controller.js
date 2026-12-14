@@ -1,16 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Asks members on a phone browser to put MailPals on the home screen.
-// Android and Chrome get a real install button. iOS gets the Share-sheet steps.
-// "Not now" hides it for 30 days. The installed app never shows it.
-const DISMISS_KEY = "mailpals:install-banner-dismissed-at"
-const DISMISS_FOR_MS = 30 * 24 * 60 * 60 * 1000
+// Offers to put MailPals on the home screen, in a phone browser: as the tip at the top of
+// home until "Got it", and always in Account settings (accounts/_app). Android and Chrome get a
+// real install button. iOS gets the Share-sheet steps. The installed app never shows it.
 
 export default class extends Controller {
   static targets = ["installButton", "iosSteps"]
 
   connect() {
-    if (this.installed || this.recentlyDismissed || !this.phone) return
+    if (this.installed || !this.phone) return
 
     this.onInstallable = () => this.showInstallButton()
     window.addEventListener("mailpals:installable", this.onInstallable)
@@ -34,12 +32,11 @@ export default class extends Controller {
     window.mailpalsInstallPrompt = null
     prompt.prompt()
     const { outcome } = await prompt.userChoice
-    if (outcome === "accepted") this.element.remove()
-  }
-
-  dismiss() {
-    try { localStorage.setItem(DISMISS_KEY, Date.now().toString()) } catch (_) {}
-    this.element.remove()
+    if (outcome === "accepted") {
+      const holder = this.element.closest("[data-tip-holder]")
+      this.element.remove()
+      if (holder && !holder.querySelector("[data-controller]:not([hidden])")) holder.hidden = true
+    }
   }
 
   showInstallButton() {
@@ -50,19 +47,11 @@ export default class extends Controller {
 
   show() {
     this.element.hidden = false
+    this.element.closest("[data-tip-holder]")?.removeAttribute("hidden")
   }
 
   get installed() {
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true
-  }
-
-  get recentlyDismissed() {
-    try {
-      const at = Number(localStorage.getItem(DISMISS_KEY))
-      return at > 0 && Date.now() - at < DISMISS_FOR_MS
-    } catch (_) {
-      return false
-    }
   }
 
   get ios() {

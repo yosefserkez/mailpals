@@ -1,3 +1,3 @@
-<div class="">
-  <%= render "form", club: @club %>
-</div>
+<% content_for :title, "New club · MailPals" %>
+<%= component "page_header", title: "Start a club", subtitle: "Name it, pick how often it goes out, and invite a few friends next." %>
+<%= render "form", club: @club %>

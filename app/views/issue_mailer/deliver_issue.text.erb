@@ -1,7 +1,9 @@
 <%= @issue.club.title %>
-<%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %>
+<%= @issue.title %> | <%= email_date(@issue.deliver_at, @member.time_zone) %>
 
 Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
+
+Read it on MailPals: <%= club_issue_url(@club, @issue) %>
 
 <% @issue.sections_questions_answers(nil, @club.visible_members(@member)).each do |section| %>
 <%= t(section[:key], scope: [:clubs, :sections]) unless section[:key] == "questions" %>
@@ -19,10 +21,19 @@ Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
 <% end %>
 <% end %>
 
+<% if @records.any? %>
+Club records
+<% @records.each do |record| %>
+- <%= record.title %>: <%= record.members.map(&:display_name).join(" & ") %> (<%= record.summary %>)
+<% end %>
+
+<% end %>
+Flip back through past issues and photos: <%= club_issues_url(@club) %>
+
 <% if @next_issue %>
 Next up: <%= @next_issue.title %>
 <% if @next_answer_url %>
-It's open now and goes out on <%= @next_issue.deliver_at.strftime("%B %d, %Y") %>.
+It's open now and goes out on <%= email_date(@next_issue.deliver_at, @member.time_zone) %>.
 <% else %>
 Answers open on <%= @next_opens_on %>.
 <% end %>
