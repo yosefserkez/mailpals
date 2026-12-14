@@ -72,6 +72,43 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_equal "Bobby", @bob_member.reload.display_name
   end
 
+  test "an admin can make a member an admin, with one toast" do
+    carol = add_member(@club, users(:carol))
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    patch club_member_path(@club, carol), params: { member: { role: "admin" } }, as: :turbo_stream
+    assert_response :success
+    assert_equal "admin", carol.reload.role
+    assert_select "turbo-stream[target=flash] template", text: /updated/
+    assert_no_match "can't", response.body
+  end
+
+  test "a refused role change saves nothing and says only why" do
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    patch club_member_path(@club, @bob_member), params: { member: { role: "owner", display_name: "Boss" } }, as: :turbo_stream
+    assert_response :success
+    assert_equal [ "admin", "Bob Member" ], [ @bob_member.reload.role, @bob_member.display_name ]
+    assert_match "Only an owner can make someone an owner.", response.body
+    assert_no_match "updated", response.body
+  end
+
+  test "a member can't promote themselves" do
+    sign_in_as @bob
+    patch club_member_path(@club, @bob_member), params: { member: { role: "admin" } }, as: :turbo_stream
+    assert_equal "member", @bob_member.reload.role
+    assert_no_match "updated", response.body
+  end
+
+  test "an admin can't change an owner's role" do
+    @bob_member.update!(role: :admin)
+    sign_in_as @bob
+    owner = @club.membership(@alice)
+    patch club_member_path(@club, owner), params: { member: { role: "member" } }, as: :turbo_stream
+    assert_equal "owner", owner.reload.role
+    assert_match(/Only an owner can change an owner(&#39;|')s role\./, response.body)
+  end
+
   test "accept and deny invitation" do
     carol = users(:carol)
     member = add_member(@club, carol, active: false)

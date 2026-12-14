@@ -67,9 +67,19 @@ class MembersController < ApplicationController
     @member = @club.members.find(params[:id])
     authorize! @member, to: :update?
 
-    if member_params[:role].present? && Member.roles[member_params[:role]] > Member.roles[@member.role]
-      flash.now[:alert] = "You can't make #{@member.display_name} an owner."
-      params[:member].delete(:role)
+    # A refused role change saves nothing and says only why: never "updated" beside it.
+    if (refusal = role_change_refusal(member_params[:role]))
+      flash.now[:alert] = refusal
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.update("flash", partial: "shared/toast"),
+            turbo_stream.replace(@member, partial: "members/member", locals: { member: @member })
+          ]
+        end
+        format.html { redirect_to club_members_path(@club), alert: refusal }
+      end
+      return
     end
 
     if @member.update(member_params)
@@ -162,6 +172,24 @@ class MembersController < ApplicationController
   # Only allow a list of trusted parameters through.
   def member_params
     params.require(:member).permit(:display_name, :user_email, :role, hidden_member_ids: [])
+  end
+
+  # Why a role change can't happen, or nil when it can (or there's none). You can't give
+  # anyone a role above your own (only an owner makes an owner), change the role of
+  # someone above you, or, as a plain member, change roles at all: members may edit their
+  # own row, so this is what stops them promoting themselves.
+  def role_change_refusal(role)
+    return if role.blank? || role == @member.role
+
+    actor = @club.membership(current_user)
+    rank = ->(name) { Member.roles.fetch(name.to_s) }
+    if !Member.roles.key?(role) || !actor&.can_manage?
+      "You can't change #{@member.display_name}'s role."
+    elsif rank.(role) > rank.(actor.role)
+      "Only an owner can make someone an #{role}."
+    elsif rank.(@member.role) > rank.(actor.role)
+      "Only an owner can change an owner's role."
+    end
   end
 
   # The inviter can't grant a role above their own, so only an owner can add an owner.
