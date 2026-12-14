@@ -180,10 +180,11 @@ Every member sees the same tabs. Settings is in Admin tools, not a tab.
 ## Doodles
 
 **No emoji.** Our pictures are hand-drawn doodles, one set in one hand: ink lines in the
-text colour over a soft red patch printed a little off, like a risograph. They're how
-MailPals says "crickets", "taking a nap" or "Photo Wall".
+text colour over a bold red patch printed a little off, like the logo's screen print.
+They're how MailPals says "crickets", "taking a nap" or "Photo Wall". Logo, app icon,
+badge and doodles are one family: heavy ink, the logo's red, a little off register.
 
-- **Files:** one SVG each in `app/assets/doodles` (48×48, round 2.2 pen, the patch is
+- **Files:** one SVG each in `app/assets/doodles` (48×48, round 2.7 pen, the patch is
   `.doodle-tint`). The wobble is in the lines themselves, not a filter: a filter breaks
   when its first copy sits in a hidden element.
 - **Web:** `doodle "crickets"` inlines it at 1.5em, on the text's line; pass `class:
@@ -210,14 +211,17 @@ MailPals says "crickets", "taking a nap" or "Photo Wall".
 
 ## Icons
 
-- **The browser tab** shows the planet from our notification badge, in white on the
-  logo's red (`#e52736`): `public/icon.svg`, with `public/icon.png` (512px) and
-  `public/favicon.ico` (16, 32, 48) made from it. The full logo's wordmark is unreadable
-  at tab size.
-- **The home screen** (`public/icons/icon-*.png`, `apple-touch-icon.png`) keeps the full
-  logo.
-- **The notification badge** (`public/icons/badge-planet-96.png`) is the same planet,
-  white on clear: Android tints it.
+Every icon is the logo's planet without the wordmark: the red gridded globe and its
+speckled ink ring, on paper. One shape, bold enough to spot in a notification. All of them
+come from `node script/app_icons.js`; change the planet there, never by hand.
+
+- **The browser tab:** `public/icon.svg` (rounded tile), `public/icon.png` (512px) and
+  `public/favicon.ico` (32px).
+- **The home screen:** `public/icons/icon-192.png`, `icon-512.png` and
+  `apple-touch-icon.png`, square (the phone rounds them). `maskable-512.png` keeps the
+  planet inside Android's safe zone.
+- **The notification badge** (`public/icons/badge-planet-96.png`) is the planet's shape,
+  white on clear, with the grid cut out: Android tints it and uses only the shape.
 
 ## Components
 
