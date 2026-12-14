@@ -1,0 +1,11 @@
+<%# locals: (stats:) %>
+<%# Signs of life under the hero: counts only, never a name (LandingStats). A count shows
+    once it's big enough to help, so a young MailPals shows nothing rather than a 3. %>
+<% labels = { active_clubs: "clubs going right now", newsletters_sent: "newsletters sent", answers_written: "answers written" } %>
+<% if (visible = stats.visible).any? %>
+  <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0" data-landing-stats>
+    <% visible.each do |name, count| %>
+      <li class="meta"><strong class="font-serif text-xl font-semibold text-ink tabular-nums"><%= number_with_delimiter(count) %></strong> <%= labels.fetch(name) %></li>
+    <% end %>
+  </ul>
+<% end %>
