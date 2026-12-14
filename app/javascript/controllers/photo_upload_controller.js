@@ -94,12 +94,21 @@ export default class extends Controller {
       if (!item.isConnected) return this.removeOnServer(response.id) // removed while it uploaded
       item.photo.state = "done"
       item.dataset.photoId = response.id
+      this.enableCaption(item, response.blob_id)
       this.part(item, "bar").hidden = true
       this.setTag(item, "Draft")
       this.changed(response.drafts)
     } catch (error) {
       this.failed(item, error.message || "That photo didn't upload. Check your connection and try again.", error.retry !== false)
     }
+  }
+
+  // The caption box goes live once the photo is stored: its name carries the blob id.
+  enableCaption(item, blobId) {
+    const caption = this.part(item, "caption")
+    if (!caption || !blobId) return
+    caption.name = caption.dataset.name.replace("__BLOB__", blobId)
+    caption.disabled = false
   }
 
   failed(item, message, canRetry = true) {

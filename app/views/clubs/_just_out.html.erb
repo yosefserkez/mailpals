@@ -25,7 +25,7 @@
       <% if summary.photos.any? %>
         <div class="grid grid-cols-4 gap-2" data-photo-gallery>
           <% summary.photos.each do |photo| %>
-            <%= photo_button photo, caption: photo.record.member.display_name,
+            <%= photo_button photo, caption: photo.record.member.display_name, text: photo.record.caption_for(photo),
                   link: club_issue_path(club, issue, anchor: "answer-#{photo.record_id}"), link_text: "See it in #{issue.title}",
                   class: "block cursor-zoom-in" do %>
               <%= image_tag Answer.display_image(photo, :thumb), alt: "Photo from #{photo.record.member.display_name}", loading: "lazy",

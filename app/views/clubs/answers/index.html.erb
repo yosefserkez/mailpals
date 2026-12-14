@@ -51,7 +51,7 @@
                 <% if answer.images.attached? %>
                   <div class="flex flex-wrap gap-2 mt-2" data-photo-gallery>
                     <% answer.images.each do |image| %>
-                      <%= photo_button image, caption: answer.member.display_name,
+                      <%= photo_button image, caption: answer.member.display_name, text: answer.caption_for(image),
                             link: club_issue_path(@club, issue, anchor: "answer-#{answer.id}"), link_text: "See it in #{issue.title}",
                             class: "cursor-zoom-in" do %>
                         <%= image_tag Answer.display_image(image, :thumb), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "w-20 h-20 object-cover rounded" %>

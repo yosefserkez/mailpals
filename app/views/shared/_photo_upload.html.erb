@@ -6,13 +6,21 @@
   #
   # Every photo is a fixed square tile. Its controls and states sit on top of the image,
   # so nothing on the page moves when a photo uploads, is removed or comes back. A tap on
-  # the photo opens it in the photo viewer; ✕ removes it.
+  # the photo opens it in the photo viewer; ✕ removes it. Each photo has a caption box
+  # beside it (Answer#photo_captions), autosaved with the draft.
   question_id = answer.issue_question_id
   input_id = "answer_photos_#{question_id}"
   saved_photos = answer.persisted? ? answer.images_attachments.includes(:blob).order(:id) : []
   draft_photos = draft ? draft.images_attachments.sort_by(&:id) : []
   removing = removing.map(&:to_s)
+  row = "ml-0 flex items-center gap-3"
   tile = "relative h-24 w-24 shrink-0 overflow-hidden rounded"
+  saved_captions = answer.persisted? ? answer.photo_captions : {}
+  draft_captions = draft ? draft.photo_captions : {}
+  caption_value = ->(attachment) { draft_captions.fetch(attachment.blob_id.to_s, saved_captions[attachment.blob_id.to_s]) }
+  caption_name = ->(attachment) { "answers[#{question_id}][captions][#{attachment.blob_id}]" }
+  caption_input = { placeholder: "Add a caption", maxlength: Answer::MAX_CAPTION, autocomplete: "off", enterkeyhint: "done",
+                    class: "min-w-0 flex-1 rounded border border-gray-300 px-2 py-1.5 text-sm", aria: { label: "Caption" } }
   photo = "h-full w-full object-cover"
   view = "absolute inset-0 cursor-zoom-in"
   close = "absolute right-1 top-1 grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-black/60 text-sm leading-none text-white"
@@ -30,31 +38,37 @@
   <%# Keeps this question in the form when no file is sent, so Save moves its draft photos. %>
   <input type="hidden" name="answers[<%= question_id %>][images][]" value="">
 
-  <ul class="flex flex-wrap gap-2" data-photo-upload-target="list" data-photo-gallery>
+  <ul class="grid gap-2" data-photo-upload-target="list" data-photo-gallery>
     <% saved_photos.each do |saved| %>
       <% switch_id = "remove_photo_#{saved.id}" %>
-      <li class="<%= tile %>" data-photo-upload-target="saved">
-        <input type="checkbox" name="photo_ids_to_delete[]" value="<%= saved.id %>" id="<%= switch_id %>"
-               class="peer !sr-only" <%= "checked" if removing.include?(saved.id.to_s) %>
-               data-action="change->photo-upload#refresh">
-        <%= image_tag Answer.display_image(saved, :thumb), alt: "A saved photo", loading: "lazy", class: "#{photo} transition-opacity peer-checked:opacity-25" %>
-        <%= photo_button saved, caption: nil, class: view %>
-        <label for="<%= switch_id %>" class="<%= close %> peer-checked:hidden peer-focus-visible:ring-2" title="Remove">
-          <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
-        </label>
-        <label for="<%= switch_id %>" class="absolute inset-0 hidden cursor-pointer place-items-center peer-checked:grid peer-focus-visible:ring-2">
-          <span class="rounded bg-white/90 px-2 py-1 text-xs font-bold text-gray-900 shadow">Undo</span>
-        </label>
+      <li class="<%= row %>" data-photo-upload-target="saved">
+        <div class="<%= tile %>">
+          <input type="checkbox" name="photo_ids_to_delete[]" value="<%= saved.id %>" id="<%= switch_id %>"
+                 class="peer !sr-only" <%= "checked" if removing.include?(saved.id.to_s) %>
+                 data-action="change->photo-upload#refresh">
+          <%= image_tag Answer.display_image(saved, :thumb), alt: "A saved photo", loading: "lazy", class: "#{photo} transition-opacity peer-checked:opacity-25" %>
+          <%= photo_button saved, caption: nil, text: caption_value.call(saved), class: view %>
+          <label for="<%= switch_id %>" class="<%= close %> peer-checked:hidden peer-focus-visible:ring-2" title="Remove">
+            <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
+          </label>
+          <label for="<%= switch_id %>" class="absolute inset-0 hidden cursor-pointer place-items-center peer-checked:grid peer-focus-visible:ring-2">
+            <span class="rounded bg-white/90 px-2 py-1 text-xs font-bold text-gray-900 shadow">Undo</span>
+          </label>
+        </div>
+        <%= text_field_tag caption_name.call(saved), caption_value.call(saved), id: nil, **caption_input %>
       </li>
     <% end %>
     <% draft_photos.each do |pending| %>
-      <li class="<%= tile %>" data-photo-upload-target="draft" data-photo-id="<%= pending.id %>">
-        <%= image_tag Answer.display_image(pending, :thumb), alt: "A draft photo, not saved yet", loading: "lazy", class: photo %>
-        <%= photo_button pending, caption: nil, class: view %>
-        <span class="<%= tag %>">Draft</span>
-        <button type="button" class="<%= close %>" data-action="photo-upload#removeDraft" title="Remove">
-          <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
-        </button>
+      <li class="<%= row %>" data-photo-upload-target="draft" data-photo-id="<%= pending.id %>">
+        <div class="<%= tile %>">
+          <%= image_tag Answer.display_image(pending, :thumb), alt: "A draft photo, not saved yet", loading: "lazy", class: photo %>
+          <%= photo_button pending, caption: nil, text: caption_value.call(pending), class: view %>
+          <span class="<%= tag %>">Draft</span>
+          <button type="button" class="<%= close %>" data-action="photo-upload#removeDraft" title="Remove">
+            <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
+          </button>
+        </div>
+        <%= text_field_tag caption_name.call(pending), caption_value.call(pending), id: nil, **caption_input %>
       </li>
     <% end %>
     <li class="<%= tile %>" data-photo-upload-target="add">
@@ -66,21 +80,24 @@
     </li>
   </ul>
 
+  <%# A new photo's caption box gets its name once the photo is stored and has a blob id. %>
   <template data-photo-upload-target="template">
-    <li class="<%= tile %>" data-photo-upload-target="draft">
-      <img alt="A draft photo, not saved yet" class="<%= photo %> bg-gray-100" data-role="thumb">
-      <button type="button" class="<%= view %>" data-role="view" data-action="photo-viewer#open"
-              aria-label="Open photo"></button>
-      <span class="<%= tag %>" data-role="tag">Uploading</span>
-      <span class="absolute inset-x-0 bottom-0 h-1 bg-black/20" data-role="bar">
-        <span class="block h-full w-0 bg-[var(--success-color)] transition-all" data-role="progress"></span>
-      </span>
-      <button type="button" class="absolute inset-0 hidden place-items-center bg-black/40" data-role="retry" data-action="photo-upload#retry">
-        <span class="rounded bg-white/90 px-2 py-1 text-xs font-bold text-gray-900 shadow">Try again</span>
-      </button>
-      <button type="button" class="<%= close %>" data-action="photo-upload#removeDraft" title="Remove">
-        <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
-      </button>
+    <li class="<%= row %>" data-photo-upload-target="draft">
+      <div class="<%= tile %>">
+        <img alt="A draft photo, not saved yet" class="<%= photo %> bg-gray-100" data-role="thumb">
+        <button type="button" class="<%= view %>" data-role="view" data-action="photo-viewer#open" aria-label="Open photo"></button>
+        <span class="<%= tag %>" data-role="tag">Uploading</span>
+        <span class="absolute inset-x-0 bottom-0 h-1 bg-black/20" data-role="bar">
+          <span class="block h-full w-0 bg-[var(--success-color)] transition-all" data-role="progress"></span>
+        </span>
+        <button type="button" class="absolute inset-0 hidden place-items-center bg-black/40" data-role="retry" data-action="photo-upload#retry">
+          <span class="rounded bg-white/90 px-2 py-1 text-xs font-bold text-gray-900 shadow">Try again</span>
+        </button>
+        <button type="button" class="<%= close %>" data-action="photo-upload#removeDraft" title="Remove">
+          <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
+        </button>
+      </div>
+      <%= text_field_tag nil, nil, id: nil, disabled: true, data: { role: "caption", name: "answers[#{question_id}][captions][__BLOB__]" }, **caption_input %>
     </li>
   </template>
 

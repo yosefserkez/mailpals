@@ -4,7 +4,8 @@
 # (AnswerSubmission) and Discard throws it away.
 #
 # content is nil when the words match the saved answer. Draft photos attach to the draft
-# itself and move to the answer on save.
+# itself and move to the answer on save. photo_captions holds only captions that differ
+# from the answer's, keyed by blob id, for draft photos and saved ones alike.
 class AnswerDraft < ApplicationRecord
   belongs_to :member
   belongs_to :issue_question
@@ -32,6 +33,7 @@ class AnswerDraft < ApplicationRecord
         typed = normalize(data[:content]) if data.key?(:content)
         draft.content = typed.nil? || typed == normalize(answer&.content) ? nil : typed
         draft.removed_image_ids = answer ? answer.images_attachments.where(id: removing).pluck(:id).map(&:to_s) : []
+        draft.photo_captions = caption_changes(data[:captions], answer) if data.key?(:captions)
         draft.keep_or_drop!
       end
     end
@@ -45,20 +47,36 @@ class AnswerDraft < ApplicationRecord
     find_by!(member: member, issue_question: issue_question)
   end
 
+  # The typed captions that differ from the answer's. A cleared caption stays, as "".
+  def self.caption_changes(typed, answer)
+    saved = answer&.photo_captions || {}
+    typed.to_h.to_h { |blob_id, text| [ blob_id.to_s, Answer.clean_caption(text) ] }
+         .reject { |blob_id, text| text == saved[blob_id].to_s }
+  end
+
   def self.normalize(text)
     text.to_s.gsub("\r\n", "\n")
   end
 
   def changes_answer?
-    !content.nil? || removed_image_ids.any? || images.attached?
+    !content.nil? || removed_image_ids.any? || images.attached? || photo_captions.any?
   end
 
+  # Captions only for photos still on the draft or the answer.
   def keep_or_drop!
+    self.photo_captions = photo_captions.slice(*photo_blob_ids)
     if changes_answer?
       save!
     elsif persisted?
       destroy!
     end
+  end
+
+  def photo_blob_ids
+    answer = Answer.find_by(member_id: member_id, issue_question_id: issue_question_id)
+    ids = ActiveStorage::Attachment.where(name: "images", record_type: self.class.name, record_id: id).pluck(:blob_id)
+    ids += answer.images_attachments.pluck(:blob_id) if answer
+    ids.map(&:to_s)
   end
 
   # On save: the draft's photos join the answer and the draft goes, keeping the files.

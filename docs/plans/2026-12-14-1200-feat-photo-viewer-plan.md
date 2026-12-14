@@ -25,11 +25,15 @@ app get a sideways row and a photo viewer.
   (`overflow-x: auto`, scroll snap). One photo still shows full width.
 - Every photo in the row is the same height, and its width comes from its own shape, so a
   portrait and a landscape photo sit side by side uncropped.
+- A photo's caption sits under it, as wide as the photo.
 - Nothing moves while photos load: each `<img>` carries the photo's `width` and `height`
   (from the blob's metadata, scaled to the `:display` size), so the browser saves the space
   before the file arrives. A photo without metadata falls back to a square.
-- A wide photo is capped at about three quarters of the screen, so the next one peeks in and says
-  "there's more".
+- The row is 12rem tall on phones (18rem from `sm`). That suits iPhone photos: a 4:3
+  landscape is about 80% of the screen wide, a 3:4 portrait about 40%, so the next photo
+  always peeks in and says "there's more".
+- A photo wider than the cap (80% of the screen, less the page's padding) shows whole,
+  scaled down inside its box (`object-contain`). No photo is ever cropped.
 - Swiping the row scrolls the row. It doesn't turn the page (`page_flip_controller.js`
   ignores swipes that start on a row).
 - The email is unchanged: photos stacked, full width, in every mail app. Sideways scrolling
@@ -55,7 +59,25 @@ a `<dialog>` in the layout).
   whole gallery.
 - Without JavaScript a photo is a plain image: nothing to tap, nothing breaks.
 
-## 3. Where it applies
+## 3. A caption on each photo
+
+Members can add a caption to each photo they share, and it shows with their name wherever
+the photo does.
+
+- In the answer form, each photo sits on its own line with a caption box beside it
+  ("Add a caption", up to 200 characters). Captions autosave with the draft like the words
+  do, and Save puts them in the newsletter. A photo still uploading gets its box once it's
+  stored.
+- Captions live on the answer (`answers.photo_captions`), keyed by the photo's blob, so a
+  caption follows its photo from the draft to the answer. Unsaved caption changes live on
+  the draft (`answer_drafts.photo_captions`). Removing a photo drops its caption.
+- Like the words, captions are final once the issue goes out.
+- Issue page: the caption sits under its photo, the width of the photo. Email: under each
+  photo, small. Viewer: the name, then the caption. Club photos: under the name.
+- Without JavaScript, saved photos get caption boxes; a new photo can take a caption after
+  it's saved.
+
+## 4. Where it applies
 
 | Page | Before | After |
 |------|--------|-------|

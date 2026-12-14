@@ -11,7 +11,7 @@ const TAP_MS = 250
 const TAP_SLOP = 10
 
 export default class extends Controller {
-  static targets = ["dialog", "stage", "track", "chrome", "counter", "caption", "link", "previous", "next"]
+  static targets = ["dialog", "stage", "track", "chrome", "counter", "caption", "text", "link", "previous", "next"]
 
   connect() {
     this.pointers = new Map()
@@ -247,6 +247,7 @@ export default class extends Controller {
     const photo = this.photos[this.index]
     this.counterTarget.textContent = this.photos.length > 1 ? `${this.index + 1} of ${this.photos.length}` : ""
     this.captionTarget.textContent = photo.photoCaption || ""
+    this.textTarget.textContent = photo.photoText || ""
     this.linkTarget.textContent = photo.photoLink ? (photo.photoLinkText || "See it in its issue") : ""
     if (photo.photoLink) this.linkTarget.href = photo.photoLink
     else this.linkTarget.removeAttribute("href")

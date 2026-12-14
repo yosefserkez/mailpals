@@ -2,6 +2,7 @@ class Answer < ApplicationRecord
   IMAGE_CONTENT_TYPES = %w[image/jpeg image/png image/webp image/gif image/heic image/heif].freeze
   MAX_IMAGE_SIZE = 10.megabytes
   MAX_IMAGES = 5
+  MAX_CAPTION = 200
   TOO_MANY_IMAGES = "are limited to #{MAX_IMAGES} per issue".freeze
   WRONG_IMAGE_TYPE = "must be JPEG, PNG, WebP, GIF or HEIC files".freeze
   IMAGE_TOO_BIG = "must be #{MAX_IMAGE_SIZE / 1.megabyte} MB or smaller each".freeze
@@ -22,6 +23,7 @@ class Answer < ApplicationRecord
   validates :issue_question_id, presence: true
   validates :member_id, uniqueness: { scope: :issue_question_id }
   validate :no_updates_after_delivery
+  validate :captions_fit
   # Check only on new uploads, so a legacy image doesn't block edits to the answer text.
   validate :acceptable_images, if: -> { attachment_changes.key?("images") }
 
@@ -34,6 +36,17 @@ class Answer < ApplicationRecord
     where("TRIM(COALESCE(answers.content, ''), ' ' || char(9) || char(10) || char(13)) <> ''")
       .or(where(id: ActiveStorage::Attachment.where(record_type: "Answer", name: "images").select(:record_id)))
   }
+
+  # A photo's caption, kept in photo_captions by the photo's blob id so it follows the
+  # photo from the draft to the answer.
+  def caption_for(attachment)
+    photo_captions[attachment.blob_id.to_s].presence
+  end
+
+  # One line, no extra spaces.
+  def self.clean_caption(text)
+    text.to_s.squish
+  end
 
   def unanswered?
     content.blank? && images.empty?
@@ -57,6 +70,12 @@ class Answer < ApplicationRecord
   end
 
   private
+
+  def captions_fit
+    return unless photo_captions.values.any? { |caption| caption.to_s.length > MAX_CAPTION }
+
+    errors.add(:base, "A photo caption can be up to #{MAX_CAPTION} characters.")
+  end
 
   def acceptable_images
     errors.add(:images, TOO_MANY_IMAGES) if images.size > MAX_IMAGES

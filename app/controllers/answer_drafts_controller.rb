@@ -7,7 +7,7 @@ class AnswerDraftsController < ApplicationController
     AnswerDraft.record!(
       member: @member,
       issue: @issue,
-      answers_params: params.permit(answers: [ :content ]).fetch(:answers, {}),
+      answers_params: params.permit(answers: [ :content, { captions: {} } ]).fetch(:answers, {}),
       photo_ids_to_delete: params.permit(photo_ids_to_delete: [])[:photo_ids_to_delete].to_a
     )
     render json: { drafts: draft_question_ids }

@@ -20,11 +20,12 @@ module PhotosHelper
     [ (width * scale).round, (height * scale).round ]
   end
 
-  # A button around a photo that opens the viewer. caption is who shared it; link and
-  # link_text lead to its issue on pages away from the issue. The block is the image.
-  def photo_button(attachment, caption:, link: nil, link_text: nil, **options, &block)
+  # A button around a photo that opens the viewer. caption is who shared it and text the
+  # photo's own caption; link and link_text lead to its issue on pages away from the issue.
+  # The block is the image.
+  def photo_button(attachment, caption:, text: nil, link: nil, link_text: nil, **options, &block)
     width, height = photo_size(attachment)
-    data = { action: "photo-viewer#open", photo_src: url_for(full_photo(attachment)), photo_caption: caption,
+    data = { action: "photo-viewer#open", photo_src: url_for(full_photo(attachment)), photo_caption: caption, photo_text: text.presence,
              photo_link: link, photo_link_text: link_text, photo_width: width, photo_height: height }.compact
     tag.button(type: "button", data: data.merge(options.delete(:data) || {}),
                aria: { label: "Open photo#{" from #{caption}" if caption}" }, **options, &block)
