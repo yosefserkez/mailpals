@@ -40,6 +40,14 @@ class MailDeliveryJobTest < ActiveJob::TestCase
     end
   end
 
+  test "an email whose record is gone is discarded, not failed" do
+    UserMailer.with(user: @user).password_reset.deliver_later
+    @user.destroy!
+
+    assert_nothing_raised { perform_enqueued_jobs(only: MailDeliveryJob) }
+    assert_no_emails
+  end
+
   test "a daily quota error retries after midnight UTC" do
     travel_to Time.utc(2026, 12, 9, 15, 0) do
       with_failing_delivery(limit_error("daily_quota_exceeded")) do
