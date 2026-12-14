@@ -17,6 +17,34 @@
       <% end %>
     </dl>
   </section>
+  <section class="bg-white border border-gray-200 rounded p-4 lg:col-span-2">
+    <h2 class="font-medium mb-3">Mail providers today (UTC)</h2>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-500">
+          <th class="py-1 font-normal">Provider</th><th class="font-normal">Sent</th><th class="font-normal">Rate limited</th>
+          <th class="font-normal">Quota</th><th class="font-normal">No connection</th><th class="font-normal">Rejected</th>
+          <th class="font-normal">Failed</th><th class="font-normal">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @mail[:rows].each do |row| %>
+          <tr class="border-t border-gray-100">
+            <td class="py-1"><%= row[:name].capitalize %></td>
+            <td><%= row[:sent] %></td>
+            <% %i[rate quota unavailable rejected failed].each do |kind| %>
+              <td class="<%= 'text-red-700' if row[:counts][kind].positive? && kind != :rate %>"><%= row[:counts][kind] %></td>
+            <% end %>
+            <td><%= row[:spent_until] ? "Quota spent until #{row[:spent_until].utc.strftime('%H:%M UTC')}" : "Sending" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="text-sm mt-3 <%= @mail[:all_refused].positive? ? 'text-red-700' : 'text-gray-500' %>">
+      Emails no provider would take today: <%= @mail[:all_refused] %>. They wait and retry.
+    </p>
+    <%= link_to "Open errors", "/admin/errors", class: "button outline mt-4 inline-flex" %>
+  </section>
   <section class="bg-white border border-gray-200 rounded p-4">
     <h2 class="font-medium mb-3">Job queue</h2>
     <% if @queue.empty? %>

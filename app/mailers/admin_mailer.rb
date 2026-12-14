@@ -11,6 +11,16 @@ class AdminMailer < ApplicationMailer
          subject: "[Mailpals] Invite abuse alert: #{subject_type} ##{subject_id} sent #{count} invites in 1 hour"
   end
 
+  # Sent by AdminAlert: something on the platform needs a look, such as a mail provider
+  # that refuses to send.
+  def alert(subject:, body:, url: nil)
+    @body = body
+    @url = url
+    return if User.admin_emails.empty?
+
+    mail to: User.admin_emails, subject: "[Mailpals] #{subject}"
+  end
+
   # Sent by MemberInvitation when InviteLimits.hold? puts a user's invitations on hold.
   def invites_held(user)
     @user = user

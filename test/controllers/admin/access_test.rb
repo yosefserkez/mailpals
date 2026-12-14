@@ -64,9 +64,34 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "system page renders for admins" do
+  test "system page renders for admins, with the mail providers" do
+    MailProviders::Spent.mark("resend", 2.hours.from_now)
+    Rails.cache.increment(MailProviders::Monitor.counter_key("resend", :quota), 1)
+    SentEmail.create!(mailer: "UserMailer", to: "a@example.com", provider: "mailjet")
+
     sign_in_as create_admin
     get admin_system_path
     assert_response :success
+    assert_select "h2", "Mail providers today (UTC)"
+    assert_select "td", text: /Quota spent until/
+  end
+
+  test "the errors page is for admins only" do
+    # Literal paths: after a request into the engine, route helpers carry its prefix.
+    get "/admin/errors"
+    assert_redirected_to "http://www.example.com/sign_in"
+
+    sign_in_as create_user
+    get "/admin/errors"
+    assert_redirected_to "http://www.example.com/"
+  end
+
+  test "an admin sees reported errors" do
+    Rails.error.report(RuntimeError.new("Something broke"), handled: true)
+
+    sign_in_as create_admin
+    get "/admin/errors"
+    assert_response :success
+    assert_match "Something broke", response.body
   end
 end
