@@ -1,6 +1,8 @@
 require "test_helper"
 
 class JustOutTest < ActiveSupport::TestCase
+  PNG_BYTES = "\x89PNG\r\n\x1A\n".b + ("\0" * 32)
+
   setup do
     @alice = users(:alice)
     @bob = users(:bob)
@@ -23,8 +25,7 @@ class JustOutTest < ActiveSupport::TestCase
     newer = send_issue(other, sent_at: 1.day.ago, answers_from: [ other.membership(@alice) ])
 
     just_out = JustOut.new(@bob)
-    assert_equal newer, just_out.latest
-    assert_equal [ older ], just_out.others
+    assert_equal [ newer, older ], just_out.covers
   end
 
   test "leaves out an issue nobody answered: it never went out as a newsletter" do
@@ -39,8 +40,7 @@ class JustOutTest < ActiveSupport::TestCase
     send_issue(other, sent_at: 40.days.ago, answers_from: [ other.membership(@alice) ])
 
     just_out = JustOut.new(@bob)
-    assert_equal latest, just_out.latest
-    assert_empty just_out.others
+    assert_equal [ latest ], just_out.covers
   end
 
   test "says how many answered and who, by first name" do
@@ -64,7 +64,28 @@ class JustOutTest < ActiveSupport::TestCase
     send_issue(other, sent_at: 1.day.ago, answers_from: [ other.membership(@alice) ])
 
     just_out = JustOut.new(@bob, club: @club)
-    assert_equal mine, just_out.latest
-    assert_empty just_out.others
+    assert_equal [ mine ], just_out.covers
+  end
+
+  test "with a club, the shelf holds its latest few newsletters, newest first" do
+    sent = 4.downto(1).map do |weeks|
+      issue = @club.issues.create!(title: "Week #{weeks}", open_at: (weeks + 1).weeks.ago, deliver_at: weeks.weeks.ago)
+      issue.update_columns(sent_at: weeks.weeks.ago)
+      create_answer(@club.membership(@alice), issue.issue_questions.first)
+      issue
+    end
+    assert_equal sent.last(JustOut::CLUB_COVERS).reverse, JustOut.new(@bob, club: @club).covers
+  end
+
+  test "shows a random few of the issue's photos, never more than four" do
+    issue = current_issue_for(@club)
+    question = issue.issue_questions.find_by!(section: "photo_wall")
+    answer = Answer.create!(member: @club.membership(@alice), issue_question: question, content: "")
+    Answer::MAX_IMAGES.times { |i| answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "photo#{i}.png", content_type: "image/png") }
+    issue.update_columns(sent_at: 1.day.ago)
+
+    samples = 10.times.map { JustOut.new(@bob).summary(issue).photos.map(&:id) }
+    assert samples.all? { |ids| ids.size == JustOut::MAX_PHOTOS && (ids - answer.images.ids).empty? }
+    assert samples.uniq.size > 1, "a different few each visit"
   end
 end

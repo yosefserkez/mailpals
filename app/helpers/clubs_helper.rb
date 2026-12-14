@@ -61,18 +61,9 @@ module ClubsHelper
     end
   end
 
-  # When something went out: "today", "yesterday", "Monday", "Dec 1", "Dec 1, 2025".
-  def went_out(time)
-    time = time.in_time_zone
-    today = Time.zone.today
-    days = (today - time.to_date).to_i
-
-    if days <= 0 then "today"
-    elsif days == 1 then "yesterday"
-    elsif days <= 6 then time.strftime("%A")
-    elsif time.year == today.year then time.strftime("%b %-d")
-    else time.strftime("%b %-d, %Y")
-    end
+  # An issue's dateline, like a magazine's: "December 7, 2026", in the club's zone.
+  def issue_date(issue)
+    issue.deliver_at.in_time_zone(issue.club.timezone).strftime("%B %-d, %Y")
   end
 
   # "Ann", "Ann and Ben", "Ann, Ben and Cat", "Ann, Ben and 3 others".

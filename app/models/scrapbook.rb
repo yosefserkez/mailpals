@@ -56,10 +56,12 @@ class Scrapbook
     @photo_counts ||= photo_scope.group("issues.id").count
   end
 
-  # { issue_id => attachment }: the first photo of each issue, for the past issue list.
+  # { issue_id => attachment }: one photo of each issue, picked at random on each visit, for
+  # the past issue list.
   def cover_photos
     @cover_photos ||= begin
-      ids = photo_scope.group("issues.id").minimum("active_storage_attachments.id")
+      ids = photo_scope.pluck("issues.id", "active_storage_attachments.id")
+                       .group_by(&:first).transform_values { |pairs| pairs.sample.last }
       attachments = ActiveStorage::Attachment.where(id: ids.values)
                                              .includes(blob: { variant_records: { image_attachment: :blob } })
                                              .index_by(&:id)
