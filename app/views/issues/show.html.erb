@@ -15,7 +15,7 @@
       data-photo-layout: a sideways row or stacked like the email, the member's choice
       (User#photo_layout). The CSS for "stacked" is in application.tailwind.css. %>
   <% photo_layout = current_user&.photo_layout || User::PHOTO_LAYOUTS.first %>
-  <article class="card -mx-4 mb-8 rounded-none border-x-0 px-5 py-8 sm:mx-0 sm:rounded-lg sm:border-x sm:px-10 sm:py-10 <%= 'journal-page' if @issue.sent? %>"
+  <article class="issue-sheet card -mx-4 mb-8 rounded-none border-x-0 px-5 py-8 sm:mx-0 sm:rounded-lg sm:border-x sm:px-10 sm:py-10 <%= 'journal-page' if @issue.sent? %>"
            data-issue-sheet
            data-photo-gallery data-photo-layout="<%= photo_layout %>"
            data-controller="photo-layout" data-photo-layout-url-value="<%= preferences_path if current_user %>"
