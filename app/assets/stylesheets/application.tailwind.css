@@ -11,6 +11,12 @@
    Every text pair is 4.5:1 or better (DESIGN.md has the numbers). faint is for borders
    and decoration only. Email can't read these: it uses MailerHelper::COLORS. */
 @layer base {
+  /* The page never scrolls sideways: rows that reach the window's edges (.bleed) and
+     thrown Up next cards are clipped there. */
+  html {
+    overflow-x: clip;
+  }
+
   :root {
     color-scheme: light dark;
 
@@ -288,10 +294,10 @@
   .deck-card[data-leaving] { @apply absolute inset-x-0 top-0 z-40 grid; }
   .deck-card[data-leaving] > * { visibility: visible; }
   /* Thrown off the screen, tilting from its bottom edge like a card flicked off a pile.
-     #up-next reaches the screen's edges and clips it there (overflow-x: clip), so the
+     #up-next reaches the window's edges (.bleed) and clips it there (overflow-x: clip), so the
      page never scrolls sideways. */
-  .deck-card[data-leaving="left"] { transform: translateX(-150%) rotate(-20deg); }
-  .deck-card[data-leaving="right"] { transform: translateX(150%) rotate(20deg); }
+  .deck-card[data-leaving="left"] { transform: translateX(-100vw) rotate(-20deg); }
+  .deck-card[data-leaving="right"] { transform: translateX(100vw) rotate(20deg); }
   .deck-card[data-dragging] { @apply select-none; transition: none; cursor: grabbing; transform-origin: 50% 120%; }
   .deck-card[data-leaving] { transform-origin: 50% 120%; transition-duration: 0.3s; }
   @media (prefers-reduced-motion: reduce) {
@@ -376,6 +382,23 @@
      mouse it keeps a thin one, the only way to scroll it there. */
   .scroll-row {
     scrollbar-width: thin;
+  }
+  /* Out to the window's edges. A sideways row starts lined up with the page and scrolls
+     out to the full width of the window: on a phone that's the screen, on a desktop past
+     the page's column. .bleed reaches both sides; .bleed-end only the right, for a row with
+     something pinned before it (Add photo). Needs a centred parent, as every page column
+     is. The page itself clips at the window (html overflow-x: clip), so 100vw never adds a
+     sideways scroll. */
+  /* No scroll snapping on these rows: scroll-padding would need the same width, but its %
+     counts the row's own width, not the page column's, so a snap would pull the first item
+     to the window's edge. They scroll freely instead. */
+  .bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+  .bleed-end {
+    margin-right: calc(50% - 50vw);
+    padding-right: calc(50vw - 50%);
   }
   @media (pointer: coarse) {
     .scroll-row {

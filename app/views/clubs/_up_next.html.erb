@@ -11,9 +11,9 @@
   card_class = "card grid grid-cols-[minmax(0,1fr)] gap-4 p-4 shadow-[3px_3px_0_0_rgb(var(--ink))] sm:p-6"
 %>
 <%= turbo_frame_tag "up_next" do %>
-  <%# Out to the screen's edges (-mx-4 over the page's px-4) and clipped there, so a thrown
-      card leaves the screen without the page scrolling sideways. %>
-  <section id="up-next" aria-label="Up next" class="-mx-4 px-4 [overflow-x:clip]"
+  <%# Out to the window's edges (.bleed) and clipped there, so a thrown card flies off the
+      screen, on a phone or a desktop, without the page scrolling sideways. %>
+  <section id="up-next" aria-label="Up next" class="bleed [overflow-x:clip]"
            data-controller="up-next" data-up-next-focus-value="<%= focus.present? %>"
            data-action="keydown@window->up-next#key">
     <% if deck.any? %>
