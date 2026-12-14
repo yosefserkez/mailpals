@@ -270,15 +270,19 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_select "#answer_errors_#{photo_question.id}", text: /must be JPEG, PNG, WebP, GIF or HEIC files/
   end
 
-  test "a photo answer shows its caption once, under all its photos" do
+  test "each photo in a photo answer shows the name and its own caption" do
     answer = photo_answer_for(@bob_member)
-    answer.update!(content: "Beach day")
     answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "two.png", content_type: "image/png")
+    first, second = answer.images_attachments.order(:id).to_a
+    answer.update!(photo_captions: { first.blob_id.to_s => "Beach day" })
     sign_in_as @bob
     get club_issue_path(@club, @issue)
     assert_response :success
     assert_select "#answer-#{answer.id} img", count: 2
-    assert_equal 1, response.body.scan("Beach day").size
+    assert_select "#answer-#{answer.id} figcaption", count: 2
+    assert_select "#answer-#{answer.id} figcaption", text: "#{@bob_member.display_name} Beach day"
+    assert_select "#answer-#{answer.id} figcaption", text: @bob_member.display_name
+    assert_equal 1, response.body.scan("Beach day").size - css_select("[data-photo-text='Beach day']").size
   end
 
   test "deliver refuses to send an issue twice" do

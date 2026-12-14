@@ -2,6 +2,8 @@ class User < ApplicationRecord
   UNSET_TIMEZONE = "UTC"
   # One-time cards at the top of home. "Got it" keeps them in Helpful bits instead.
   TIPS = %w[install nudges].freeze
+  # How an issue page shows an answer's photos: a sideways row, or stacked like the email.
+  PHOTO_LAYOUTS = %w[row stacked].freeze
 
   has_secure_password
 
@@ -194,6 +196,31 @@ class User < ApplicationRecord
     return if tip_dismissed?(tip)
 
     update!(dismissed_tips: dismissed_tips + [ tip.to_s ])
+  end
+
+  # Small choices live in `preferences` (JSON). Each one also keeps when it was last set
+  # and how often it changed, so `bin/rails preferences:report` can say which members
+  # prefer. Nothing set means the default.
+  def photo_layout
+    preferences["photo_layout"].presence_in(PHOTO_LAYOUTS) || PHOTO_LAYOUTS.first
+  end
+
+  def photo_layout_chosen?
+    preferences["photo_layout"].present?
+  end
+
+  def choose_photo_layout!(layout)
+    layout = layout.to_s
+    raise ArgumentError, "unknown photo layout #{layout}" unless layout.in?(PHOTO_LAYOUTS)
+    return if layout == photo_layout && photo_layout_chosen?
+
+    switches = preferences["photo_layout_switches"].to_i
+    switches += 1 unless layout == photo_layout
+    update!(preferences: preferences.merge(
+      "photo_layout" => layout,
+      "photo_layout_switches" => switches,
+      "photo_layout_set_at" => Time.current.iso8601
+    ))
   end
 
   # The first letter on the account menu.

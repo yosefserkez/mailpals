@@ -112,7 +112,10 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
     sign_in_as @alice
     get club_photos_path(@club)
     assert_response :success
-    assert_select "[data-photo-issue=?] a[href=?]", @first.id.to_s, club_issue_path(@club, @first, anchor: "answer-#{@photo_answer.id}")
+    assert_select "[data-photo-issue=?] a[href=?]", @first.id.to_s, club_issue_path(@club, @first), text: @first.title
+    assert_select "[data-photo-issue=?] button[data-action='photo-viewer#open'][data-photo-link=?]", @first.id.to_s,
+                  club_issue_path(@club, @first, anchor: "answer-#{@photo_answer.id}")
+    assert_select "[data-photo-issue] li a", count: 0
     assert_select "nav a", text: "Photos"
   end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_061000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -73,6 +73,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_210000) do
     t.json "removed_image_ids", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.json "photo_captions", default: {}, null: false
+    t.json "photo_order", default: [], null: false
     t.index ["issue_question_id"], name: "index_answer_drafts_on_issue_question_id"
     t.index ["member_id", "issue_question_id"], name: "index_answer_drafts_on_member_id_and_issue_question_id", unique: true
     t.index ["member_id"], name: "index_answer_drafts_on_member_id"
@@ -84,6 +86,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_210000) do
     t.text "content"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.json "photo_captions", default: {}, null: false
+    t.json "photo_order", default: [], null: false
     t.index ["issue_question_id"], name: "index_answers_on_issue_question_id"
     t.index ["member_id"], name: "index_answers_on_member_id"
   end
@@ -299,6 +303,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_210000) do
     t.json "dismissed_tips", default: [], null: false
     t.datetime "weekly_note_sent_at"
     t.datetime "weekly_note_opted_out_at"
+    t.json "preferences", default: {}, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end

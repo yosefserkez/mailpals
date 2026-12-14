@@ -14,8 +14,12 @@ export default class extends Controller {
     if (event.key === "ArrowRight") this.turn(this.hasNewerTarget && this.newerTarget)
   }
 
+  // A swipe on a row of photos scrolls the row; it doesn't turn the page. Stacked photos
+  // don't scroll sideways, so there a swipe turns the page as usual.
   touchstart(event) {
-    if (event.touches.length !== 1) return (this.start = null)
+    const strip = event.target.closest?.("[data-photo-strip]")
+    const inRow = strip && !strip.closest("[data-photo-layout='stacked']")
+    if (event.touches.length !== 1 || inRow) return (this.start = null)
     const touch = event.touches[0]
     this.start = { x: touch.clientX, y: touch.clientY }
   }

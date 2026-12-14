@@ -12,7 +12,7 @@ class AnswerPhotosController < ApplicationController
     draft = AnswerDraft.claim!(member: @member, issue_question: issue_question)
     draft.images.attach(blob)
     attachment = draft.images_attachments.find_by!(blob: blob)
-    render json: { id: attachment.id, url: url_for(Answer.display_image(attachment, :thumb)), drafts: draft_question_ids }, status: :created
+    render json: { id: attachment.id, blob_id: blob.id, url: url_for(Answer.display_image(attachment, :thumb)), drafts: draft_question_ids }, status: :created
   rescue AnswerPhoto::Invalid => error
     render_draft_error(error.message)
   rescue AnswerPhoto::UploadFailed => error

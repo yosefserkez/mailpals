@@ -9,7 +9,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     add_member(@club, @bob)
   end
 
-  test "every signed-in page has the account menu, and the footer keeps just the logo" do
+  test "every signed-in page has the account menu, and the footer keeps just the logo and the contact email" do
     sign_in_as @bob
     issue = current_issue_for(@club)
     [ clubs_path, club_issues_path(@club), club_issue_new_reply_path(@club, issue), edit_password_path, account_path ].each do |path|
@@ -24,12 +24,20 @@ class HomeTest < ActionDispatch::IntegrationTest
       end
       assert_select "footer", text: /Signed in as/, count: 0
       assert_select "footer button", count: 0
+      assert_select "footer a[href=?]", "mailto:hi@mailpals.net", text: "hi@mailpals.net"
     end
   end
 
   test "signed-out pages have no account menu" do
     get sign_in_path
     assert_select "#account-menu", count: 0
+  end
+
+  test "pages without the footer logo still end with the contact email" do
+    [ sign_in_path, sign_up_path, new_identity_password_reset_path ].each do |path|
+      get path
+      assert_select "footer a[href=?]", "mailto:hi@mailpals.net", { count: 1 }, path
+    end
   end
 
   test "the account page links email, password and devices, and nothing else" do

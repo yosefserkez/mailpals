@@ -2,15 +2,54 @@
 
 <div id="answer-<%= answer.id %>" class="my-2">
   <% if answer.images.attached? %>
-    <%# A resized copy (Answer :display), so the issue page and email load quickly. %>
+    <%# A resized copy (Answer :display), so the issue page and email load quickly. The email
+        stacks them. On the web one photo is full width and several sit in a row that scrolls
+        sideways: one fixed height, each as wide as its own shape needs, up to a cap. A photo
+        wider than the cap shows whole, scaled down inside its box (object-contain), so none
+        is cropped. Each <img> carries its size (PhotosHelper#photo_size), so nothing moves as
+        they load. A tap opens the photo viewer. Under each photo: the name, then its caption.
+        A member who picks "Stack" (User#photo_layout) gets the row restyled as a column like
+        the email, by CSS on [data-photo-layout="stacked"], so the switch needs no reload. %>
     <div class="mt-5 border-[var(--primary-color)] overflow-hidden">
-      <% answer.images.each do |image| %>
-        <%= image_tag Answer.display_image(image), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "max-w-full h-auto align-middle block mb-1" %>
+      <% name = answer.member.display_name %>
+      <% alt = "Photo from #{name}" %>
+      <% if controller.is_a?(ActionMailer::Base) %>
+        <% answer.ordered_images.each do |image| %>
+          <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", class: "max-w-full h-auto align-middle block mb-1" %>
+          <p class="m-0 mb-3 text-sm"><strong><%= name %></strong><% if (caption = answer.caption_for(image)) %> <%= caption %><% end %></p>
+        <% end %>
+      <% elsif answer.images.size == 1 %>
+        <% image = answer.ordered_images.first %>
+        <% width, height = photo_size(image) %>
+        <% caption = answer.caption_for(image) %>
+        <figure class="m-0 mb-1">
+          <%= photo_button image, caption: name, text: caption, class: "block w-full cursor-zoom-in" do %>
+            <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", width: width, height: height,
+                  class: "block h-auto max-h-[75vh] w-full #{width ? 'object-contain' : 'aspect-square object-cover'}" %>
+          <% end %>
+          <figcaption class="mt-1 text-sm"><strong><%= name %></strong><% if caption %> <%= caption %><% end %></figcaption>
+        </figure>
+      <% else %>
+        <div class="mb-1 flex snap-x snap-mandatory items-start gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:thin]" data-photo-strip>
+          <% answer.ordered_images.each do |image| %>
+            <% width, height = photo_size(image) %>
+            <% caption = answer.caption_for(image) %>
+            <figure class="m-0 shrink-0 snap-start" data-strip-photo>
+              <%= photo_button image, caption: name, text: caption, class: "block h-48 cursor-zoom-in sm:h-72" do %>
+                <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", width: width, height: height,
+                      class: "block h-full w-auto max-w-[calc(80vw-3rem)] sm:max-w-md #{width ? 'object-contain' : 'aspect-square object-cover'}" %>
+              <% end %>
+              <%# As wide as its photo, never wider. %>
+              <figcaption data-strip-caption class="mt-1 w-0 min-w-full text-sm leading-snug line-clamp-3"><strong><%= name %></strong><% if caption %> <%= caption %><% end %></figcaption>
+            </figure>
+          <% end %>
+        </div>
       <% end %>
-      <p class="px-7 py-2 m-0 text-sm bg-amber-50 rounded rounded-t-none"><strong><%= answer.member.display_name %></strong><% if answer.content.present? %><span class="font-normal"> <%= answer.content %></span><% end %></p>
+      <%# Each photo carries the name and its own caption. A photo answer has no words of its
+          own: older ones moved to the first photo's caption. %>
     </div>
   <% else %>
-    <div class="px-7 py-4 m-0 text-sm bg-amber-50 rounded"><strong><%= answer.member.display_name %></strong><%= format_and_sanitize_text(answer.content) if answer.content.present? %></div>
+    <div class="px-3 py-3 m-0 text-sm bg-amber-50 rounded"><strong><%= answer.member.display_name %></strong><%= format_and_sanitize_text(answer.content) if answer.content.present? %></div>
   <% end %>
 
  <% if action_name.eql?('show') %>

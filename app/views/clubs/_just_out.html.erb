@@ -23,11 +23,16 @@
       </div>
 
       <% if summary.photos.any? %>
-        <%= link_to club_issue_path(club, issue), class: "grid grid-cols-4 gap-2", aria: { label: "Photos in #{issue.title}" } do %>
+        <div class="grid grid-cols-4 gap-2" data-photo-gallery>
           <% summary.photos.each do |photo| %>
-            <%= image_tag Answer.display_image(photo, :thumb), alt: "", loading: "lazy", class: "aspect-square w-full rounded object-cover" %>
+            <%= photo_button photo, caption: photo.record.member.display_name, text: photo.record.caption_for(photo),
+                  link: club_issue_path(club, issue, anchor: "answer-#{photo.record_id}"), link_text: "See it in #{issue.title}",
+                  class: "block cursor-zoom-in" do %>
+              <%= image_tag Answer.display_image(photo, :thumb), alt: "Photo from #{photo.record.member.display_name}", loading: "lazy",
+                    class: "aspect-square w-full rounded object-cover" %>
+            <% end %>
           <% end %>
-        <% end %>
+        </div>
       <% end %>
 
       <p><%= pluralize(summary.answers, "answer") %> from <%= first_names(summary.names) %>.</p>

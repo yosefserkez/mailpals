@@ -1,8 +1,9 @@
 <% content_for :title, "Photos · #{@club.title}" %>
-<div class="space-y-6">
+<%# data-photo-gallery: the photo viewer goes through every photo on this page. %>
+<div class="space-y-6" data-photo-gallery>
   <header class="space-y-2">
     <h2 class="m-0">📸 Photos</h2>
-    <p class="subtitle m-0">Every photo <%= @club.title %> has shared, newest first. Tap one to open its issue.</p>
+    <p class="subtitle m-0">Every photo <%= @club.title %> has shared, newest first. Tap one to see it big.</p>
   </header>
 
   <% if @photos.empty? %>
@@ -22,11 +23,12 @@
       <ul class="grid grid-cols-3 gap-2 list-none p-0 m-0">
         <% photos.each_with_index do |photo, index| %>
           <li class="ml-0">
-            <%= link_to club_issue_path(@club, issue, anchor: "answer-#{photo.record_id}"),
-                  class: "block bg-white p-1 pb-3 shadow-md #{index.even? ? 'rotate-1' : '-rotate-1'} hover:rotate-0 transition-transform motion-reduce:transition-none" do %>
+            <%= photo_button photo, caption: photo.record.member.display_name, text: photo.record.caption_for(photo),
+                  link: club_issue_path(@club, issue, anchor: "answer-#{photo.record_id}"), link_text: "See it in #{issue.title}",
+                  class: "block w-full cursor-zoom-in bg-white p-1 pb-3 text-left shadow-md #{index.even? ? 'rotate-1' : '-rotate-1'} hover:rotate-0 transition-transform motion-reduce:transition-none" do %>
               <%= image_tag Answer.display_image(photo, :thumb), alt: "Photo from #{photo.record.member.display_name}",
                     loading: "lazy", class: "block w-full aspect-square object-cover" %>
-              <span class="block text-[10px] leading-tight text-gray-600 mt-1 truncate"><%= photo.record.member.display_name %></span>
+              <span class="block text-[10px] leading-tight text-gray-600 mt-1 truncate"><%= [ photo.record.member.display_name, photo.record.caption_for(photo) ].compact.join(" · ") %></span>
             <% end %>
           </li>
         <% end %>

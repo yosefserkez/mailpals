@@ -8,6 +8,10 @@ class UserPolicy < ApplicationPolicy
     record == user
   end
 
+  def update_preferences?
+    record == user
+  end
+
   # From the Sunday note's footer, without sign-in: the token names the user.
   def manage_weekly_note?
     record == user

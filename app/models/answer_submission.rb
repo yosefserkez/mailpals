@@ -17,7 +17,7 @@ class AnswerSubmission
     new(
       member: member,
       issue: issue,
-      answers_params: params.permit(answers: [ :content, images: [] ]).require(:answers),
+      answers_params: params.permit(answers: [ :content, { images: [], order: [], captions: {} } ]).require(:answers),
       photo_ids_to_delete: params.permit(photo_ids_to_delete: [])[:photo_ids_to_delete].to_a
     )
   end
@@ -49,6 +49,9 @@ class AnswerSubmission
           draft.hand_over_images_to(answer)
           answer.save!
         end
+        answer.photo_captions = captions(answer, entry)
+        answer.photo_order = photo_order(answer, entry)
+        answer.save! if answer.changed?
       end
     end
     true
@@ -66,7 +69,7 @@ class AnswerSubmission
       answer.content = data[:content] if data.key?(:content)
       @answers << answer
       files = Array(data[:images]).select { |file| file.respond_to?(:original_filename) }
-      { answer: answer, files: files, draft: drafts[answer.issue_question_id], blobs: [] }
+      { answer: answer, files: files, draft: drafts[answer.issue_question_id], blobs: [], captions: data[:captions], order: data[:order] }
     end
   end
 
@@ -96,6 +99,22 @@ class AnswerSubmission
   # Uploaded here but never attached. The daily job would get them; this is sooner.
   def discard_uploads(entries)
     entries&.each { |entry| entry[:blobs].each(&:purge_later) }
+  end
+
+  # The answer's captions after this save: saved ones, then the draft's changes, then what
+  # the form sent, for the photos the answer has now. Blank ones go.
+  def captions(answer, entry)
+    typed = entry[:captions].to_h.to_h { |blob_id, text| [ blob_id.to_s, Answer.clean_caption(text) ] }
+    blob_ids = ActiveStorage::Attachment.where(record: answer, name: "images").pluck(:blob_id).map(&:to_s)
+    answer.photo_captions.merge(entry[:draft]&.photo_captions || {}).merge(typed).slice(*blob_ids).compact_blank
+  end
+
+  # The order the form sent, else the draft's, else the saved one, for the photos the
+  # answer has now. Photos it leaves out go after, oldest first (Answer#ordered_images).
+  def photo_order(answer, entry)
+    order = Array(entry[:order]).compact_blank.presence || entry[:draft]&.photo_order.presence || answer.photo_order
+    blob_ids = ActiveStorage::Attachment.where(record: answer, name: "images").pluck(:blob_id).map(&:to_s)
+    order.map(&:to_s) & blob_ids
   end
 
   # Only images on this member's own answers to this issue.
