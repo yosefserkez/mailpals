@@ -197,6 +197,23 @@
     @apply rounded-lg border border-rule bg-sheet;
   }
 
+  /* A club page's name and tabs (layouts/club): they stick to the top as you scroll, on
+     the paper colour, and the name shrinks to one line once stuck (sticky_controller.js
+     sets data-stuck). Menus (z-40) and the modal (z-50) still open over it. */
+  .club-bar {
+    @apply sticky top-0 z-30 -mx-4 mb-8 bg-paper px-4 pt-2;
+  }
+  .club-bar-title {
+    @apply mb-4 transition-[font-size,margin] duration-150;
+  }
+  .club-bar[data-stuck] .club-bar-title {
+    @apply mb-1 truncate text-lg;
+    overflow-wrap: normal;
+  }
+  .club-bar[data-stuck] {
+    @apply shadow-[0_1px_0_rgb(var(--rule))];
+  }
+
   /* A small label over a group: "JUST OUT", "YOUR CLUBS", an issue's dateline. */
   .kicker {
     @apply font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted;

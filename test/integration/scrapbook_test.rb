@@ -79,6 +79,21 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
     assert_select "#past-issues li:first-of-type a[href=?]", club_issue_path(@club, @first)
   end
 
+  test "the club's name and tabs stick to the top of every club page" do
+    sign_in_as @bob
+    [ club_issues_path(@club), club_photos_path(@club), club_answers_path(@club), club_members_path(@club) ].each do |path|
+      get path
+      assert_select "[data-club-bar][data-controller=sticky] h1", @club.title
+      assert_select "[data-club-bar] nav a", count: 4
+    end
+  end
+
+  test "an issue ends with the next issue's date, the club's name in italics" do
+    sign_in_as @bob
+    get club_issue_path(@club, @second)
+    assert_select "cite", @club.title
+  end
+
   test "club records show on the club page" do
     sign_in_as @alice
     get club_issues_path(@club)

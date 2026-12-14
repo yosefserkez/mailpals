@@ -64,7 +64,7 @@
 
   <% if @issue.club.upcoming_issue.present? %>
     <p class="mb-8 mt-10 text-center text-muted">
-      The next issue of <%= link_to @issue.club.title, club_url(@issue.club), class: "link text-ink" %> arrives
+      The next issue of <cite class="font-serif italic text-ink"><%= @issue.club.title %></cite> arrives
       on <strong class="text-ink"><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %-d, %Y") %></strong>.
     </p>
   <% end %>
