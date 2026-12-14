@@ -10,8 +10,12 @@
 class UpNext
   Card = Data.define(:member, :issue, :question)
   MAX_SKIPS = 200
-  # Each card is a whole form with its photo tiles, so the page holds only this many.
+  # Each card is a whole form with its photo tiles, so the page holds only this many:
+  # the current card, the ones after it, and the last DECK_BEHIND before it, so the deck
+  # turns both ways. Past those, up_next_controller.js loads the deck again around the
+  # card it's turning to (each card knows its neighbours, #neighbours).
   DECK_SIZE = 10
+  DECK_BEHIND = 3
 
   attr_reader :user, :skipped
 
@@ -35,14 +39,23 @@ class UpNext
     @current = waiting.find { |card| card.question.id == @first } || following(waiting) || waiting.first
   end
 
-  # The cards on the page: the current one on top, then round the circle, at most DECK_SIZE.
+  # The cards on the page: the current one on top, then round the circle. With more than
+  # DECK_SIZE, the ones after it and then the last DECK_BEHIND before it, so the page's own
+  # circle turns back to the one before as well as on to the next.
   def deck
     @deck ||= if current
       at = cards.index(current)
-      (cards.drop(at) + cards.take(at)).first(DECK_SIZE)
+      circle = cards.drop(at) + cards.take(at)
+      circle.size <= DECK_SIZE ? circle : circle.first(DECK_SIZE - DECK_BEHIND) + circle.last(DECK_BEHIND)
     else
       []
     end
+  end
+
+  # The question before and after a card in the whole circle, across all clubs.
+  def neighbours(card)
+    at = cards.index(card).to_i
+    [ cards[at - 1].question.id, cards[(at + 1) % cards.size].question.id ]
   end
 
   # The member's saved answer to a card's question (blank ones too), or a new one to fill.

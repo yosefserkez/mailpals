@@ -10,7 +10,7 @@
 <% if @clubs_list.lines.any? %>
   <div id="up-next-section" class="mb-6">
     <%= render "clubs/up_next", up_next: @up_next, saved: flash[:up_next_saved].present?,
-               focus: flash[:up_next_saved].present? || params[:skip].present? || params[:question].present? || @failed.present?, failed: @failed %>
+               focus: flash[:up_next_saved].present? || params[:skip].present? || (params[:question].present? && params[:turn].blank?) || @failed.present?, failed: @failed %>
   </div>
 <% end %>
 
