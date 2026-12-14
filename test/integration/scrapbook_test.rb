@@ -83,9 +83,24 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     [ club_issues_path(@club), club_photos_path(@club), club_answers_path(@club), club_members_path(@club) ].each do |path|
       get path
-      assert_select "[data-club-bar][data-controller=sticky] h1", @club.title
+      assert_select "h1", @club.title
+      assert_select "[data-club-bar][data-controller=sticky] .club-bar-name", @club.title
       assert_select "[data-club-bar] nav a", count: 4
     end
+  end
+
+  test "a cover with more photos than it shows says how many more on the last one" do
+    sign_in_as @bob
+    get club_issues_path(@club)
+    assert_select "[data-more-photos]", count: 0, message: "one photo: nothing more to say"
+
+    @first.update_column(:sent_at, nil) # a sent issue's answers are final; add these as if before
+    5.times { |i| @photo_answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "more#{i}.png", content_type: "image/png") }
+    @first.update_column(:sent_at, 3.days.ago)
+    get club_issues_path(@club)
+    # Six photos, four on each cover: "+2" over the last one, once per cover.
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@first)} [data-more-photos]", count: 1, text: /\+2/
+    assert_select "[data-just-out-cover] [data-more-photos]", text: /\+2/
   end
 
   test "an issue ends with the next issue's date, the club's name in italics" do

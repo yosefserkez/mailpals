@@ -70,16 +70,19 @@ Two faces:
 - **Inter** (`font-sans`, the default) for what people tap and scan: buttons, labels, tabs,
   bylines, meta lines, counts.
 
-Sizes (Tailwind `fontSize` in `config/tailwind.config.js`):
+Sizes (Tailwind `fontSize` in `config/tailwind.config.js`), a step under the browser's
+defaults: MailPals reads like a letter, not a billboard. Email keeps its own sizes.
 
 | Class | Size | Use |
 |---|---|---|
-| `text-masthead` | 36px | The issue masthead on wide screens |
-| `text-title` | 28px | Page titles, the masthead on phones |
-| `text-question` | 22px | A question on the issue page, the Up next card |
-| `text-reading` | 18px / 1.65 | Answers and other reading text (`.reading`) |
-| `text-base` | 16px | Interface text, form fields (16px stops iOS zooming) |
-| `text-sm` | 14px | Bylines, labels, secondary lines |
+| `text-masthead` | 32px | The issue masthead on wide screens |
+| `text-title` | 24px | Page titles, the masthead on phones |
+| `text-question` | 20px | A question on the issue page, the Up next card |
+| `text-2xl` / `text-xl` / `text-lg` | 22 / 19 / 17px | Cover titles, card headings |
+| `text-reading` | 17px / 1.65 | Answers and other reading text (`.reading`) |
+| `text-base` | 15px | Interface text (the body's size) |
+| form fields | 16px | Inputs, textareas, selects: under 16px iOS zooms in on tap |
+| `text-sm` | 13.5px | Bylines, labels, secondary lines |
 | `text-meta` | 13px | Meta lines: dates, counts, "Reply" (`.meta`) |
 | `text-xs` | 12px | Kickers (`.kicker`), chips |
 
@@ -99,9 +102,11 @@ There's no breadcrumb. Three things get you anywhere:
 - **The club's name on the page** is the way up from an issue to its club: the masthead,
   the answer form's kicker, an answer page's kicker. Inside a club, its tabs.
 
-On a club's own pages the name and tabs stick to the top as you scroll (`.club-bar`,
-`sticky_controller.js`), so you always know which club you're in; once stuck the name
-shrinks to one line. Menus and the modal open over it.
+On a club's own pages the tabs stick to the top as you scroll (`.club-bar`,
+`sticky_controller.js`), so you always know which club you're in. The big name scrolls
+away with the page; once the tabs stick, a small one-line copy flips in above them, in
+one quick fade. Never animate a size while scrolling: it moves the page and it jumps.
+Menus and the modal open over it.
 
 A club's name inside a sentence is a title, so it's in italics (`<cite>`), like a
 magazine's: "The next issue of *Nakamura Musings* arrives on …". It isn't a link there.
@@ -139,10 +144,11 @@ doesn't see them.
   lists the tools in place. On a club: Club settings, Invite people, Edit the next issue's
   questions. On an issue: Edit issue, Deliver now or again, Delete issue
   (`issues/_admin_actions`).
-- **Admin panel** (`component "admin_panel", title:`): a folded, dashed section at the end
-  of a page, for admin work that needs room, like inviting people on Members. A link can
-  open it (`?invite=1`), and it opens by itself when it's the obvious next step (a club
-  with no one else in it yet).
+- **One admin area per page.** Admin work that needs room goes at the top of that same
+  Admin tools box, never in a second box: on a club page, `content_for
+  :club_admin_section` (Members puts inviting there, and drops the "Invite people" link to
+  itself). A link can open it (`?invite=1`), and it opens by itself when it's the obvious
+  next step (a club with no one else in it yet).
 - In a "…" menu that mixes both (an issue card), the admin items sit last, under a dashed
   rule and the same "For club admins" label.
 - Per-row admin controls (a member's "…" menu on Members) stay on their row.
@@ -228,7 +234,6 @@ Render them with `component "name", locals` (`ApplicationHelper#component`), fro
 | `empty_state` | Nothing here yet: a line, a hint and an optional `action:`. |
 | `notice` | An inline note: `tone: :info`, `:warning` or `:danger`. |
 | `admin_tools` | The folded "Admin tools" line at the bottom of a club or issue page. Takes a block of `.menu-item`s. |
-| `admin_panel` | A folded, dashed "For club admins" section at the end of a page. Takes a block. |
 | `field` | A label, a field, a hint and its error, for a form builder. |
 | `submit_button` | A form's Save, with an optional Cancel. |
 | `auth_frame` | Sign in, sign up, password pages: a centred card. Takes a block. |
@@ -302,7 +307,7 @@ or grid, so email is built differently but looks the same.
 3. One `.button` (primary) per screen; everything else `secondary` or `minimal`.
 4. Reuse a shared partial; if you copy markup twice, make a partial.
 5. Every link looks like one without hover (`.link`, `.go`, `.go-row`, a button).
-6. Admin-only actions go in Admin tools or an Admin panel, folded at the end.
+6. Admin-only actions go in the page's one Admin tools box, folded at the end.
 7. Works at 360px wide, in light and dark, in the installed app (its own way back).
 8. Text contrast 4.5:1 or better; touch targets 44px.
 9. Email: masthead, one button, footer, inline styles from `MailerHelper`, no flex or

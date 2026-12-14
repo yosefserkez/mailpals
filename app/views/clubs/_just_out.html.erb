@@ -32,13 +32,18 @@
             <%= render "issues/glimpse", glimpse: summary.glimpse if summary.glimpse %>
 
             <% if summary.photos.any? %>
+              <%# The last tile says how many more there are: "+5" over it. %>
+              <% more = summary.photo_count - summary.photos.size %>
               <div class="grid grid-cols-4 gap-2">
-                <% summary.photos.each do |photo| %>
+                <% summary.photos.each_with_index do |photo, index| %>
                   <%= photo_button photo, caption: photo.record.member.display_name, text: photo.record.caption_for(photo),
                         link: club_issue_path(club, issue, anchor: "answer-#{photo.record_id}"), link_text: "See it in #{issue.title}",
-                        class: "block cursor-zoom-in" do %>
+                        class: "relative block cursor-zoom-in" do %>
                     <%= image_tag Answer.display_image(photo, :thumb), alt: "Photo from #{photo.record.member.display_name}", loading: "lazy",
                           class: "aspect-square w-full rounded object-cover" %>
+                    <% if more.positive? && index == summary.photos.size - 1 %>
+                      <%= render "issues/more_photos", count: more %>
+                    <% end %>
                   <% end %>
                 <% end %>
               </div>

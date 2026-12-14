@@ -11,7 +11,7 @@ class JustOut
   MAX_COVERS = 4
   CLUB_COVERS = 3
 
-  Summary = Data.define(:answers, :names, :photos, :glimpse)
+  Summary = Data.define(:answers, :names, :photos, :photo_count, :glimpse)
 
   attr_reader :club
 
@@ -47,7 +47,8 @@ class JustOut
     answers = scrapbook.answers.where(issue_questions: { issue_id: issue.id })
     names = Member.where(id: answers.select(:member_id)).order(:id).map(&:first_name)
     photos = scrapbook.cover_collages.fetch(issue.id, [])
-    Summary.new(answers: answers.count, names: names, photos: photos, glimpse: scrapbook.glimpses[issue.id])
+    Summary.new(answers: answers.count, names: names, photos: photos,
+                photo_count: scrapbook.photo_counts[issue.id].to_i, glimpse: scrapbook.glimpses[issue.id])
   end
 
   private

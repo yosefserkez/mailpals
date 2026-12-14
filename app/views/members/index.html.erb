@@ -17,29 +17,32 @@
     <% end %>
   </section>
 
+  <%# Inviting goes in the club's Admin tools at the bottom of the page (layouts/club),
+      open when a link asked for it or the club is still just you. DESIGN.md, "Admin tools". %>
   <% if allowed_to?(:manage?, @club) %>
-    <%# Everything about bringing people in, in one admin panel at the end, folded unless
-        the Admin tools' "Invite people" asked for it or the club is still just you. %>
-    <%= component "admin_panel", title: "Invite people", id: "invite", open: params[:invite].present? || @members.size <= 1 do %>
-      <div class="grid gap-4" data-controller="clipboard">
-        <div>
-          <%= render "shared/modal",
-                modal_id: "new-member-modal",
-                button_classes: "button secondary",
-                button_text: "Invite by email",
-                title: "Invite a member",
-                content: tag.div(render("form", member: @club.members.build), id: "new_member_form") %>
-        </div>
-        <div>
-          <p class="label">Or share the invite link</p>
-          <p class="hint mb-3 mt-0">Anyone with the link can join, so keep it among people you know.</p>
-          <div class="flex">
-            <input type="text" value="<%= @club.invite_code_url %>" class="input !rounded-r-none bg-ink/5 text-sm" readonly
-                   aria-label="Invite link" data-clipboard-target="source">
-            <button type="button" class="button secondary !rounded-l-none -ml-px" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+    <% content_for :club_admin_section do %>
+      <section id="invite" class="scroll-mt-24 px-3 pb-4 pt-1" aria-labelledby="invite-heading" data-invite>
+        <h3 id="invite-heading" class="mb-3 mt-0 font-sans text-base font-semibold">Invite people</h3>
+        <div class="grid gap-4" data-controller="clipboard">
+          <div>
+            <%= render "shared/modal",
+                  modal_id: "new-member-modal",
+                  button_classes: "button secondary",
+                  button_text: "Invite by email",
+                  title: "Invite a member",
+                  content: tag.div(render("form", member: @club.members.build), id: "new_member_form") %>
+          </div>
+          <div>
+            <p class="label">Or share the invite link</p>
+            <p class="hint mb-3 mt-0">Anyone with the link can join, so keep it among people you know.</p>
+            <div class="flex">
+              <input type="text" value="<%= @club.invite_code_url %>" class="input min-w-0 flex-1 !rounded-r-none bg-ink/5" readonly
+                     aria-label="Invite link" data-clipboard-target="source">
+              <button type="button" class="button secondary shrink-0 whitespace-nowrap !rounded-l-none -ml-px" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     <% end %>
   <% end %>
 </div>
