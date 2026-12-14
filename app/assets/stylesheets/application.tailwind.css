@@ -27,8 +27,9 @@
     --faint: 140 133 121;       /* #8c8579 */
     --rule: 227 221 209;        /* #e3ddd1 */
     --accent: 184 38 47;        /* #b8262f */
-    --action: 11 122 59;        /* #0b7a3b */
-    --action-ink: 255 255 255;
+    --action: 31 28 24;         /* #1f1c18, the ink: buttons are printed, not painted */
+    --action-ink: 255 253 248;  /* #fffdf8 */
+    --success: 27 112 64;       /* #1b7040: done and saved, never a button */
     --danger: 180 35 24;        /* #b42318 */
     --warning: 146 84 6;        /* #925406 */
     --highlight: 251 239 196;   /* #fbefc4 */
@@ -43,8 +44,9 @@
       --faint: 119 113 106;     /* #77716a */
       --rule: 53 50 45;         /* #35322d */
       --accent: 242 115 122;    /* #f2737a */
-      --action: 92 203 138;     /* #5ccb8a */
-      --action-ink: 15 26 19;
+      --action: 235 230 221;    /* #ebe6dd, the ink */
+      --action-ink: 29 27 24;   /* #1d1b18 */
+      --success: 124 195 149;   /* #7cc395 */
       --danger: 248 135 124;    /* #f8877c */
       --warning: 240 180 90;    /* #f0b45a */
       --highlight: 59 51 34;    /* #3b3322 */
@@ -192,7 +194,8 @@
 
   /* A doodle: our hand-drawn picture, in place of an emoji (DoodlesHelper). It sits on
      the line of the text around it; size it with h-* w-* to stand alone. The patch
-     behind the lines is the accent, faint, so it follows dark mode. */
+     behind the lines is the accent, bold like the red in the logo's print, and follows
+     dark mode. */
   .doodle {
     display: inline-block;
     width: 1.5em;
@@ -201,10 +204,10 @@
     vertical-align: -0.38em;
   }
   .doodle .doodle-tint {
-    fill: rgb(var(--accent) / 0.2);
+    fill: rgb(var(--accent) / 0.55);
   }
   @media (prefers-color-scheme: dark) {
-    .doodle .doodle-tint { fill: rgb(var(--accent) / 0.28); }
+    .doodle .doodle-tint { fill: rgb(var(--accent) / 0.5); }
   }
 
   /* A doodle at icon size: the club tabs. Heavier lines, so it reads at 20px. The tint
@@ -214,9 +217,9 @@
     height: 1.5rem;
     vertical-align: middle;
   }
-  .tab-doodle g { stroke-width: 3; }
+  .tab-doodle g { stroke-width: 3.2; }
   .tab-doodle .doodle-tint { fill: transparent; }
-  [aria-current="page"] > .tab-doodle .doodle-tint { fill: rgb(var(--accent) / 0.25); }
+  [aria-current="page"] > .tab-doodle .doodle-tint { fill: rgb(var(--accent) / 0.55); }
   @media (min-width: 640px) {
     .tab-doodle { width: 1.25rem; height: 1.25rem; }
   }
@@ -260,6 +263,10 @@
     box-shadow: 3px 3px 0 0 rgb(var(--ink));
     touch-action: pan-y pinch-zoom;
     transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+  }
+  /* At night a cream edge glares; the shadow is a grey print instead. */
+  @media (prefers-color-scheme: dark) {
+    .deck-card { box-shadow: 3px 3px 0 0 rgb(var(--faint)); }
   }
   .deck-card[data-deck-place="behind-1"],
   .deck-card[data-deck-place="behind-2"] {
@@ -399,6 +406,15 @@
   .bleed-end {
     margin-right: calc(50% - 50vw);
     padding-right: calc(50vw - 50%);
+  }
+  /* On the issue sheet, from sm up the sheet is a card on the desk: a row reaches the
+     sheet's own edges (its sm:px-10), never past them onto the paper. On a phone the
+     sheet runs edge to edge, so the window's edge is the sheet's. */
+  @media (min-width: 640px) {
+    .issue-sheet .bleed {
+      margin-inline: -2.5rem;
+      padding-inline: 2.5rem;
+    }
   }
   @media (pointer: coarse) {
     .scroll-row {

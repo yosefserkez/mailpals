@@ -7,7 +7,7 @@ the same thing for looks. The reasoning is in
 
 ## Principles
 
-- **A small, well-made publication.** Every screen should read like a good newsletter or
+- **Editorial: a small, well-made publication.** Every screen should read like a good newsletter or
   magazine: plain, warm, nostalgic, never flashy. No gradients, no glass, no badges for
   their own sake.
 - **The content is the biggest thing on the page.** Questions, answers and photos come
@@ -34,8 +34,9 @@ Colours are tokens: CSS variables holding RGB channels in
 | `faint` | Borders and decoration; as text only for the reply line (see below) | `#8c8579` | `#77716a` |
 | `rule` | Hairlines, card borders | `#e3ddd1` | `#35322d` |
 | `accent` | The issue number, small editorial marks | `#b8262f` | `#f2737a` |
-| `action` | The main button, links that act | `#0b7a3b` | `#5ccb8a` |
-| `action-ink` | Text on `action` | `#ffffff` | `#0f1a13` |
+| `action` | The main button, links that act: the ink, like a printed letter | `#1f1c18` | `#ebe6dd` |
+| `action-ink` | Text on `action` | `#fffdf8` | `#1d1b18` |
+| `success` | Done and saved: "✓ Saved", "✓ Answered", an open issue. Never a button | `#1b7040` | `#7cc395` |
 | `danger` | Destructive actions, errors | `#b42318` | `#f8877c` |
 | `warning` | Draft and caution notes | `#925406` | `#f0b45a` |
 | `highlight` | A linked comment, a draft mark | `#fbefc4` | `#3b3322` |
@@ -47,14 +48,16 @@ Contrast on `sheet` (WCAG):
 | ink | 16.7 | 13.8 |
 | muted | 5.8 (5.3 on paper) | 6.5 (7.0 on paper) |
 | accent | 6.2 | 6.1 |
-| action | 5.4 | 8.5 |
-| action-ink on action | 5.4 | 8.8 |
+| action | 16.7 | 13.8 |
+| action-ink on action | 16.7 | 13.8 |
+| success | 6.0 (5.5 on paper) | 8.3 (8.9 on paper) |
 | danger | 6.5 | 7.2 |
 | warning | 5.9 | 9.3 |
 | ink on highlight | 14.7 | 10.0 |
 | faint | 3.6 (decoration, the reply line) | 3.6 (decoration, the reply line) |
 
-The `mailpals-*` brand colours are for the logo and marketing pages only.
+Black and red are the colours, as in the logo. Green is only a helper that says "done"; it
+is never a button. The `mailpals-*` brand colours are for the logo and marketing pages only.
 
 `theme-color` (the address bar and the installed app's status bar) is `#f6f3ec` in light
 and `#141311` in dark: two `<meta name="theme-color" media=…>` tags in the layout. The
@@ -177,10 +180,11 @@ Every member sees the same tabs. Settings is in Admin tools, not a tab.
 ## Doodles
 
 **No emoji.** Our pictures are hand-drawn doodles, one set in one hand: ink lines in the
-text colour over a soft red patch printed a little off, like a risograph. They're how
-MailPals says "crickets", "taking a nap" or "Photo Wall".
+text colour over a bold red patch printed a little off, like the logo's screen print.
+They're how MailPals says "crickets", "taking a nap" or "Photo Wall". Logo, app icon,
+badge and doodles are one family: heavy ink, the logo's red, a little off register.
 
-- **Files:** one SVG each in `app/assets/doodles` (48×48, round 2.2 pen, the patch is
+- **Files:** one SVG each in `app/assets/doodles` (48×48, round 2.7 pen, the patch is
   `.doodle-tint`). The wobble is in the lines themselves, not a filter: a filter breaks
   when its first copy sits in a hidden element.
 - **Web:** `doodle "crickets"` inlines it at 1.5em, on the text's line; pass `class:
@@ -209,14 +213,17 @@ MailPals says "crickets", "taking a nap" or "Photo Wall".
 
 ## Icons
 
-- **The browser tab** shows the planet from our notification badge, in white on the
-  logo's red (`#e52736`): `public/icon.svg`, with `public/icon.png` (512px) and
-  `public/favicon.ico` (16, 32, 48) made from it. The full logo's wordmark is unreadable
-  at tab size.
-- **The home screen** (`public/icons/icon-*.png`, `apple-touch-icon.png`) keeps the full
-  logo.
-- **The notification badge** (`public/icons/badge-planet-96.png`) is the same planet,
-  white on clear: Android tints it.
+Every icon is the logo's planet without the wordmark: the red gridded globe and its
+speckled ink ring, on paper. One shape, bold enough to spot in a notification. All of them
+come from `node script/app_icons.js`; change the planet there, never by hand.
+
+- **The browser tab:** `public/icon.svg` (rounded tile), `public/icon.png` (512px) and
+  `public/favicon.ico` (32px).
+- **The home screen:** `public/icons/icon-192.png`, `icon-512.png` and
+  `apple-touch-icon.png`, square (the phone rounds them). `maskable-512.png` keeps the
+  planet inside Android's safe zone.
+- **The notification badge** (`public/icons/badge-planet-96.png`) is the planet's shape,
+  white on clear, with the grid cut out: Android tints it and uses only the shape.
 
 ## Components
 

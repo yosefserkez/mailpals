@@ -25,10 +25,11 @@ module.exports = {
         faint: token('faint'),          // control borders and decoration only, never text
         rule: token('rule'),            // hairlines and dividers
         accent: token('accent'),        // the MailPals red: issue numbers, small marks
-        action: {                       // the MailPals green: the one main button
+        action: {                       // the ink: the one main button and links that act
           DEFAULT: token('action'),
           ink: token('action-ink'),
         },
+        success: token('success'),      // green, only for done: Saved, Answered, Open
         danger: token('danger'),
         warning: token('warning'),
         highlight: token('highlight'),  // drafts, the comment you came to see

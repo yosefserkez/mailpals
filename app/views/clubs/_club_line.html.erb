@@ -11,7 +11,7 @@
   <div class="club-line-status">
     <% if line.open %>
       <% if line.left.zero? %>
-        <span class="inline-flex items-center gap-1 py-1.5 text-sm font-semibold text-action" data-answered>
+        <span class="inline-flex items-center gap-1 py-1.5 text-sm font-semibold text-success" data-answered>
           <%= doodle "answered", class: "-my-2.5 h-9 w-9 text-ink" %> Answered
         </span>
       <% elsif line.question %>
