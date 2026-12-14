@@ -98,7 +98,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "#tip [data-tip=nudges]", count: 0
   end
 
-  test "Got it hides the tip on every device, and Helpful bits keeps it" do
+  test "Got it hides the tip on every device, and Account settings keeps it" do
     sign_in_as @bob
     post tip_dismissal_path("install")
     assert_redirected_to clubs_path
@@ -106,7 +106,8 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     get clubs_path
     assert_select "#tip [data-tip=install]", count: 0
-    assert_select "#helpful-bits #install-banner"
+    get account_path
+    assert_select "#app #install-banner"
   end
 
   test "Got it with Turbo takes the card away in place" do

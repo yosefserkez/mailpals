@@ -1,7 +1,8 @@
 <%# The menu in the top corner of every signed-in page: your initial and a menu mark. A
     <details>, so a tap opens it with or without JavaScript and nothing needs hover.
     menu_controller.js closes it on a tap elsewhere. It's the one way around the app:
-    Home, each of your clubs and Create a club, then your account. The installed app has no back button on
+    Home, each of your clubs and Create a club, then your account, with "Add to home
+    screen" until you've opened the installed app. The installed app has no back button on
     iOS, so this has to be enough on its own. shared/_site_header puts it across from the logo. %>
 <% @account_menu_placed = true %>
 <% my_clubs = current_user.members.active.includes(:club).map(&:club).compact.sort_by { it.title.to_s.downcase } %>
@@ -25,6 +26,13 @@
     <% end %>
     <hr class="my-1">
     <p class="meta truncate px-3 pb-1 pt-1"><%= current_user.email %></p>
+    <%# Until the member has opened the installed app, the menu offers it, and leads to
+        Account settings, where the steps and the nudge toggle live (accounts/_app). %>
+    <% unless current_user.uses_app? %>
+      <%= link_to account_path(anchor: "app"), class: "menu-item flex items-center gap-2", data: { app_offer: true } do %>
+        <%= doodle "app", class: "h-5 w-5" %> Add to home screen
+      <% end %>
+    <% end %>
     <%= link_to "Account settings", account_path, class: "menu-item" %>
     <%= button_to "Sign out", Current.session, method: :delete, class: "menu-item", form_class: "m-0",
                   data: { turbo_confirm: "Sign out of MailPals?" } %>
