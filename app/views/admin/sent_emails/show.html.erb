@@ -1,8 +1,10 @@
 <% content_for :title, "Email" %>
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
   <h1 class="text-2xl font-semibold"><%= @sent_email.subject.presence || "(no subject)" %></h1>
-  <%= button_to refresh_status_admin_sent_email_path(@sent_email), class: "button outline", disabled: @sent_email.message_id.blank? do %>
-    <%= icon "refresh-cw", class: "w-4 h-4" %> Fetch Resend status
+  <% if @sent_email.provider.in?([ nil, "resend" ]) %>
+    <%= button_to refresh_status_admin_sent_email_path(@sent_email), class: "button outline", disabled: @sent_email.message_id.blank? do %>
+      <%= icon "refresh-cw", class: "w-4 h-4" %> Fetch Resend status
+    <% end %>
   <% end %>
 </div>
 
@@ -15,6 +17,7 @@
   <% if @sent_email.broadcast_id %>
     <dt class="text-gray-500">Broadcast</dt><dd><%= link_to "Broadcast ##{@sent_email.broadcast_id}", admin_broadcast_path(@sent_email.broadcast_id), class: "underline" %></dd>
   <% end %>
+  <dt class="text-gray-500">Provider</dt><dd><%= (@sent_email.provider || "resend").capitalize %></dd>
   <dt class="text-gray-500">Message ID</dt><dd class="font-mono text-xs break-all"><%= @sent_email.message_id.presence || "-" %></dd>
   <dt class="text-gray-500">Last event</dt><dd><%= @sent_email.last_event || "-" %></dd>
   <% SentEmail::EVENT_COLUMNS.each_value do |column| %>

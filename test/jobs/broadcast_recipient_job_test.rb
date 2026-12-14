@@ -3,7 +3,7 @@ require "test_helper"
 class BroadcastRecipientJobTest < ActiveJob::TestCase
   include ActionMailer::TestHelper
 
-  # Delivery method that raises the configured error, standing in for Resend.
+  # Delivery method that raises the configured error, standing in for the providers.
   class FailingDelivery
     cattr_accessor :error
 
@@ -20,6 +20,10 @@ class BroadcastRecipientJobTest < ActiveJob::TestCase
     @broadcast = Broadcast.create!(subject: "News", body: "Hello", segment: "all", status: "sending",
                                    started_at: Time.current, recipients_built_at: Time.current)
     @recipient = @broadcast.recipients.create!(user: @user)
+  end
+
+  def all_refused(message, kind, retry_at: nil)
+    MailProviders::AllRefused.new([ MailProviders::Refused.new(message, provider: "resend", kind: kind, retry_at: retry_at) ])
   end
 
   def with_failing_delivery(error)
@@ -74,7 +78,7 @@ class BroadcastRecipientJobTest < ActiveJob::TestCase
   end
 
   test "a rate-limit error puts the row back to pending and retries" do
-    with_failing_delivery(Resend::Error::RateLimitExceededError.new("Too many requests", 429)) do
+    with_failing_delivery(all_refused("Too many requests", :rate)) do
       assert_enqueued_with(job: BroadcastRecipientJob, args: [ @recipient.id ]) do
         BroadcastRecipientJob.perform_now(@recipient.id)
       end
@@ -85,23 +89,21 @@ class BroadcastRecipientJobTest < ActiveJob::TestCase
   end
 
   test "a rate-limit error on the last attempt marks the row failed" do
-    with_failing_delivery(Resend::Error::RateLimitExceededError.new("Too many requests", 429)) do
+    with_failing_delivery(all_refused("Too many requests", :rate)) do
       perform_enqueued_jobs { BroadcastRecipientJob.perform_later(@recipient.id) }
     end
 
     @recipient.reload
     assert_equal "failed", @recipient.status
-    assert_equal "Too many requests", @recipient.error
+    assert_equal "resend: Too many requests", @recipient.error
     @broadcast.reload
     assert_equal "failed", @broadcast.status
     assert_equal 1, @broadcast.failed_count
   end
 
   test "a quota error puts the row back to pending until midnight UTC" do
-    error = Resend::Error::RateLimitExceededError.new("Daily quota", 429, {}, name: "daily_quota_exceeded")
-
     travel_to Time.utc(2026, 12, 9, 15, 0) do
-      with_failing_delivery(error) do
+      with_failing_delivery(all_refused("Daily quota", :quota, retry_at: MailProviders.next_midnight_utc)) do
         BroadcastRecipientJob.perform_now(@recipient.id)
       end
 
@@ -114,7 +116,7 @@ class BroadcastRecipientJobTest < ActiveJob::TestCase
   end
 
   test "a server error marks the row failed with no retry" do
-    with_failing_delivery(Resend::Error::InternalServerError.new("Internal error", 500)) do
+    with_failing_delivery(MailProviders::BrevoProvider::Error.new("Internal error")) do
       assert_no_enqueued_jobs(only: BroadcastRecipientJob) do
         BroadcastRecipientJob.perform_now(@recipient.id)
       end

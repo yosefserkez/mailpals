@@ -1,13 +1,13 @@
 # Sends one broadcast copy. The row claim (pending -> sending) makes duplicate
-# jobs no-ops. Only 429 errors (rate limit or quota) are retried, with the
-# waits in ResendLimitRetry: Resend accepted nothing, so the row goes back to
-# pending. Any other error may mean Resend accepted the message, so the row is
-# marked failed and never retried.
+# jobs no-ops. Only refusals from every mail provider (limits, quotas, no
+# connection) are retried, with the waits in MailLimitRetry: no provider accepted
+# it, so the row goes back to pending. Any other error may mean a provider accepted
+# the message, so the row is marked failed and never retried.
 class BroadcastRecipientJob < ApplicationJob
-  include ResendLimitRetry
+  include MailLimitRetry
 
   queue_as :default
-  limits_concurrency to: 2, key: ->(*) { "resend-broadcast" }
+  limits_concurrency to: 2, key: ->(*) { "mail-broadcast" }
 
   def perform(recipient_id)
     recipient = BroadcastRecipient.find_by(id: recipient_id)
@@ -20,7 +20,7 @@ class BroadcastRecipientJob < ApplicationJob
 
   private
 
-  def resend_limit_exhausted(error)
+  def mail_limit_exhausted(error)
     recipient = BroadcastRecipient.find_by(id: arguments.first)
     return unless recipient
 
@@ -36,7 +36,7 @@ class BroadcastRecipientJob < ApplicationJob
 
     begin
       BroadcastMailer.with(broadcast: recipient.broadcast, user: recipient.user).broadcast.deliver_now
-    rescue Resend::Error::RateLimitExceededError
+    rescue MailProviders::AllRefused
       recipient.release!
       raise
     rescue StandardError => e

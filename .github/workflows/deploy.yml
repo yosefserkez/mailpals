@@ -19,6 +19,10 @@ jobs:
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       RESEND_WEBHOOK_SECRET: ${{ secrets.RESEND_WEBHOOK_SECRET }}
+      MAILJET_API_KEY: ${{ secrets.MAILJET_API_KEY }}
+      MAILJET_SECRET_KEY: ${{ secrets.MAILJET_SECRET_KEY }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      MAIL_WEBHOOK_TOKEN: ${{ secrets.MAIL_WEBHOOK_TOKEN }}
       VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       # A secret, so GitHub masks it in the public logs. The variable is a fallback
@@ -55,6 +59,10 @@ jobs:
             printf 'KAMAL_REGISTRY_PASSWORD=%s\n' "$KAMAL_REGISTRY_PASSWORD"
             printf 'RESEND_API_KEY=%s\n'          "$RESEND_API_KEY"
             printf 'RESEND_WEBHOOK_SECRET=%s\n'   "$RESEND_WEBHOOK_SECRET"
+            printf 'MAILJET_API_KEY=%s\n'         "$MAILJET_API_KEY"
+            printf 'MAILJET_SECRET_KEY=%s\n'      "$MAILJET_SECRET_KEY"
+            printf 'BREVO_API_KEY=%s\n'           "$BREVO_API_KEY"
+            printf 'MAIL_WEBHOOK_TOKEN=%s\n'      "$MAIL_WEBHOOK_TOKEN"
             printf 'VAPID_PUBLIC_KEY=%s\n'        "$VAPID_PUBLIC_KEY"
             printf 'VAPID_PRIVATE_KEY=%s\n'       "$VAPID_PRIVATE_KEY"
             printf 'ADMIN_EMAILS=%s\n'            "$ADMIN_EMAILS"

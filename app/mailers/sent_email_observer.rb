@@ -1,6 +1,7 @@
 # Records every delivered email in sent_emails, one row per recipient.
 # Mailer, action, user and broadcast come from the internal headers that
-# ApplicationMailer sets. Resend sets message_id to its email ID on delivery.
+# ApplicationMailer sets. The provider that sent it sets message_id to its own email
+# ID, and FailoverDelivery names the provider (X-Mailpals-Provider).
 class SentEmailObserver
   def self.delivered_email(message)
     attributes = {
@@ -10,6 +11,7 @@ class SentEmailObserver
       user_id: header(message, ApplicationMailer::USER_HEADER),
       broadcast_id: header(message, ApplicationMailer::BROADCAST_HEADER),
       message_id: message.message_id,
+      provider: header(message, MailProviders::FailoverDelivery::PROVIDER_HEADER),
       click_token: header(message, ApplicationMailer::CLICK_HEADER)
     }
     Array(message.to).each { |to| SentEmail.create!(attributes.merge(to: to)) }

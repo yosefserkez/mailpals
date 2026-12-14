@@ -18,12 +18,14 @@ class SentEmail < ApplicationRecord
   # Emails Resend has reported on. Rows from before the webhook have no events.
   scope :tracked, -> { where.not(last_event: nil) }
 
-  # Records a Resend webhook event on every row for that Resend email ID.
-  # Keeps the first time of each event, so repeat opens don't move it.
-  def self.record_event(email_id:, type:, at:)
+  # Records a provider's webhook event on every row for that provider's email ID. Types
+  # use Resend's names ("email.delivered"); the Mailjet and Brevo webhooks map theirs.
+  # Keeps the first time of each event, so repeat opens don't move it. Rows from before
+  # the provider column are Resend's.
+  def self.record_event(email_id:, type:, at:, provider: "resend")
     return 0 if email_id.blank? || !type.to_s.start_with?("email.")
 
-    rows = where(message_id: email_id)
+    rows = where(message_id: email_id.to_s, provider: provider == "resend" ? [ "resend", nil ] : provider)
     column = EVENT_COLUMNS[type]
     rows.where(column => nil).update_all(column => at) if column
     rows.update_all(last_event: type.delete_prefix("email."))

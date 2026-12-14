@@ -32,6 +32,16 @@ class SentEmailObserverTest < ActionMailer::TestCase
     assert_equal member_user.id, row.user_id
   end
 
+  test "the provider that sent the email is recorded" do
+    message = UserMailer.with(user: create_user).password_reset.message
+    message[MailProviders::FailoverDelivery::PROVIDER_HEADER] = "mailjet"
+    message.message_id = "1152921547879287282"
+
+    SentEmailObserver.delivered_email(message)
+
+    assert_equal [ "mailjet", "1152921547879287282" ], SentEmail.last.values_at(:provider, :message_id)
+  end
+
   test "an observer error does not break delivery" do
     user = create_user
 
