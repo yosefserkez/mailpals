@@ -99,6 +99,13 @@ There's no breadcrumb. Three things get you anywhere:
 - **The club's name on the page** is the way up from an issue to its club: the masthead,
   the answer form's kicker, an answer page's kicker. Inside a club, its tabs.
 
+On a club's own pages the name and tabs stick to the top as you scroll (`.club-bar`,
+`sticky_controller.js`), so you always know which club you're in; once stuck the name
+shrinks to one line. Menus and the modal open over it.
+
+A club's name inside a sentence is a title, so it's in italics (`<cite>`), like a
+magazine's: "The next issue of *Nakamura Musings* arrives on …". It isn't a link there.
+
 A page with its own parent outside this (an account sub-page, an issue's question editor)
 gets a back link in its `page_header`.
 

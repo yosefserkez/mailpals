@@ -19,11 +19,15 @@
   <% end %>
 
   <% if items.any? %>
-    <h1 class="mb-4 break-words"><%= @club.title %></h1>
+    <%# The club's name and tabs stick to the top as you scroll, so you always know which
+        club you're in. Once stuck the name shrinks to one line (sticky_controller.js,
+        .club-bar in the CSS). %>
+    <div class="club-bar" data-controller="sticky" data-club-bar>
+    <h1 class="club-bar-title break-words"><%= @club.title %></h1>
     <%# On phones the tabs share the row evenly, icon over label, so all of them fit
         without scrolling. From sm up they sit in one line. The page you're on is ink
         with a rule under it; the rest are muted. %>
-    <nav class="mb-8 border-b border-rule" aria-label="<%= @club.title %>">
+    <nav class="border-b border-rule" aria-label="<%= @club.title %>">
       <ul class="m-0 flex list-none justify-between gap-x-2 p-0 sm:justify-start sm:gap-x-6">
         <% items.each do |item| %>
           <li class="ml-0 flex-1 text-center sm:flex-none sm:text-left">
@@ -37,6 +41,7 @@
         <% end %>
       </ul>
     </nav>
+    </div>
   <% end %>
   <%= yield %>
 
