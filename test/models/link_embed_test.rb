@@ -9,8 +9,21 @@ class LinkEmbedTest < ActiveSupport::TestCase
     assert_equal 80, embed.height
   end
 
-  test "a Spotify playlist gets the taller player" do
-    assert_equal 152, LinkEmbed.for("https://open.spotify.com/intl-de/playlist/37i9dQZF1DXcBWIGoYBM5M").height
+  test "every Spotify kind gets the one-line player" do
+    embed = LinkEmbed.for("https://open.spotify.com/intl-de/playlist/37i9dQZF1DXcBWIGoYBM5M")
+
+    assert_equal 80, embed.height
+    assert embed.player?
+  end
+
+  test "videos are cards that play when tapped, not players up front" do
+    youtube = LinkEmbed.for("https://youtu.be/dQw4w9WgXcQ")
+    vimeo = LinkEmbed.for("https://vimeo.com/76979871")
+
+    assert youtube.video?
+    assert_not youtube.player?
+    assert_equal "https://player.vimeo.com/video/76979871?autoplay=1", vimeo.autoplay_url
+    assert_equal "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=65&autoplay=1", LinkEmbed.for("https://youtu.be/dQw4w9WgXcQ?t=65").autoplay_url
   end
 
   test "YouTube links in each form, with a start time" do
@@ -19,7 +32,7 @@ class LinkEmbedTest < ActiveSupport::TestCase
       embed = LinkEmbed.for(url)
 
       assert_equal "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=65", embed.embed_url, url
-      assert_equal "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", embed.thumbnail_url
+      assert_equal "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg", embed.thumbnail_url
     end
     assert_equal "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ", LinkEmbed.for("https://youtube.com/shorts/dQw4w9WgXcQ").embed_url
   end
@@ -32,11 +45,14 @@ class LinkEmbedTest < ActiveSupport::TestCase
     assert_equal "Lose Control Tiësto Remix · Apple Music", embed.label
   end
 
-  test "an Apple Podcasts show gets the tall player" do
-    embed = LinkEmbed.for("https://podcasts.apple.com/us/podcast/the-daily/id1200361736")
+  test "a whole Apple album or show is too tall for a player, but keeps its label" do
+    album = LinkEmbed.for("https://music.apple.com/us/album/pastel-blues/1440873441")
+    show = LinkEmbed.for("https://podcasts.apple.com/us/podcast/the-daily/id1200361736")
 
-    assert_equal "https://embed.podcasts.apple.com/us/podcast/the-daily/id1200361736", embed.embed_url
-    assert_equal 450, embed.height
+    assert_not album.player?
+    assert_not show.player?
+    assert_equal "Pastel Blues · Apple Music", album.label
+    assert LinkEmbed.for("https://podcasts.apple.com/us/podcast/the-daily/id1200361736?i=1000123").player?
   end
 
   test "other links get no player" do

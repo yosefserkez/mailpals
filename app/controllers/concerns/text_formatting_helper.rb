@@ -4,11 +4,9 @@ module TextFormattingHelper
   # Member text (answers, replies) as paragraphs with links. Each link shows a short label
   # (LinkEmbed.label), not the whole URL.
   #
-  # media: :web turns a link that sits alone on its line into the provider's player
-  # (Spotify, YouTube, Apple Music/Podcasts) or, once its preview is fetched (LinkPreview),
-  # a card with its title and picture. media: :email can't run players: a link alone on its
-  # line shows a preview card, a YouTube link without one its thumbnail, and the rest stay
-  # labelled links.
+  # media: :web and :email turn a link that sits alone on its line into something richer
+  # (link_block): a compact player, a video card that plays when tapped, or a preview
+  # card (LinkPreview). Email can't run players, so it shows cards only.
   def format_and_sanitize_text(text, media: nil)
     return simple_format(link_member_text(text, media)) unless media
 
@@ -54,33 +52,21 @@ module TextFormattingHelper
     auto_link(text, html: html) { |url| LinkEmbed.label(url) }
   end
 
+  # What a link alone on its line becomes. Nothing big: a compact player in place (web),
+  # a video as a card that plays when tapped (web), else a card from its preview, else
+  # nil, which leaves it a labelled link.
   def link_block(url, preview, media)
     embed = LinkEmbed.for(url)
     preview = nil unless preview&.ready?
+    # A video has a card before its preview is fetched: YouTube's thumbnail is known.
+    card = preview || (LinkPreview.new(url: url, title: embed.label, site_name: LinkEmbed::PROVIDERS[embed.provider], image_url: embed.thumbnail_url) if embed&.video?)
+
     if media == :email
-      return link_card_email(url, preview, embed) if preview
-      link_embed_email(embed) if embed&.thumbnail_url
-    elsif embed
+      render "mailer/link_card", url: url, preview: card, video: embed&.video? if card
+    elsif embed&.player?
       render "shared/link_embed", embed: embed
-    elsif preview
-      render "shared/link_card", url: url, preview: preview
+    elsif card
+      render "shared/link_card", url: url, preview: card, play: (embed.autoplay_url if embed&.video?)
     end
-  end
-
-  # Only YouTube has a picture to show without a fetch.
-  def link_embed_email(embed)
-    link = { target: "_blank", rel: "noopener" }
-    tag.div(style: "margin: 4px 0 16px;") do
-      link_to(image_tag(embed.thumbnail_url, alt: embed.label, width: 480,
-                          style: "display: block; width: 100%; max-width: 480px; height: auto; border-radius: 6px;"), embed.url, **link) +
-        tag.p(link_to(embed.label, embed.url, **link, style: "color: #{MailerHelper::COLORS[:ink]}; text-decoration: underline;"),
-              style: "margin: 6px 0 0; font-family: #{MailerHelper::SANS}; font-size: 14px;")
-    end
-  end
-
-  # A fetched preview in mail: a table, since mail has no flexbox. A YouTube video keeps
-  # its wide thumbnail on top; anything else gets a small square picture on the left.
-  def link_card_email(url, preview, embed)
-    render "mailer/link_card", url: url, preview: preview, wide: embed&.provider == :youtube
   end
 end

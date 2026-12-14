@@ -37,3 +37,17 @@ URL with tracking parameters. The issue page and the email are hard to read.
   Gmail proxy them.
 - `bin/rails link_previews:backfill DAYS=30` queues previews for recent answers.
 - Replies and the archive keep labels only.
+
+## Compact, not a media player (third PR)
+
+- A player shows in place only when it's small: Spotify's one-line player (80px, every
+  kind) and an Apple song or podcast episode (175px). An Apple album or show (450px) is a
+  card or a label.
+- YouTube and Vimeo are cards with a 16:9 thumbnail and a play mark. A tap swaps the card
+  for the player (`link_card_controller.js`), so no player loads with the page. Without
+  JavaScript the card links out.
+- TikTok links out with its label: its player is a 578px vertical video, and its oEmbed
+  gives no title or picture.
+- oEmbed first where it gives a title: YouTube, Vimeo, SoundCloud and Bluesky. Spotify
+  stays on Open Graph, which names the artist. X and TikTok give nothing and stay skipped.
+- Email cards are a few lines tall: an 80px square, or a 128x72 video thumbnail.

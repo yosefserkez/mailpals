@@ -59,7 +59,34 @@ class LinkPreview::FetcherTest < ActiveSupport::TestCase
 
     assert_equal "Never Gonna Give You Up", result.title
     assert_equal "Rick Astley", result.description
-    assert_equal "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", result.image_url
+    assert_equal "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg", result.image_url
+  end
+
+  test "SoundCloud and Vimeo go through oEmbed" do
+    json = { title: "Flickermood by Forss", author_name: "Forss", provider_name: "SoundCloud",
+             thumbnail_url: "https://i1.sndcdn.com/artworks-t500x500.jpg" }.to_json
+    result = fetch("https://soundcloud.com/forss/flickermood", json)
+
+    assert_equal "Flickermood by Forss", result.title
+    assert_equal "SoundCloud", result.site_name
+    assert_equal "https://i1.sndcdn.com/artworks-t500x500.jpg", result.image_url
+  end
+
+  test "a Bluesky post's words come from the embed" do
+    json = { author_name: "Bluesky (@bsky.app)", provider_name: "Bluesky Social",
+             html: %(<blockquote class="bluesky-embed"><p lang="en">Hello from the sky</p>&mdash; Bluesky</blockquote>) }.to_json
+    result = fetch("https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l", json)
+
+    assert_equal "Hello from the sky", result.title
+    assert_equal "Bluesky (@bsky.app)", result.description
+  end
+
+  test "an oEmbed answer with no title falls back to the page's tags" do
+    fetcher = LinkPreview::Fetcher.new("https://vimeo.com/76979871")
+    answers = [ { provider_name: "Vimeo" }.to_json, %(<meta property="og:title" content="A film">) ]
+    result = stub_method(fetcher, :get, ->(*, **) { answers.shift }) { fetcher.call }
+
+    assert_equal "A film", result.title
   end
 
   test "never fetches a private address" do
