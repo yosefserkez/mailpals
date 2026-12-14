@@ -36,18 +36,30 @@ class UpNext
     cards.any? && current.nil?
   end
 
-  # What's left after the current card, and in how many clubs.
-  def more_count
-    rest.size
-  end
-
-  def more_club_count
-    rest.map { |card| card.issue.club_id }.uniq.size
-  end
-
   # Questions still to answer in one issue.
   def left_in(issue)
     cards.count { |card| card.issue.id == issue.id }
+  end
+
+  # The first question still to answer in an issue: the clubs list links its count there.
+  def first_in(issue)
+    cards.find { |card| card.issue.id == issue.id }&.question
+  end
+
+  # Where a card sits in its issue: [2, 3] for the second of three questions this member
+  # gets. Answered questions count, so the number climbs as they save.
+  def position_in(card)
+    questions = questions_by_issue.fetch(card.issue.id, [])
+    [ questions.index(card.question).to_i + 1, questions.size ]
+  end
+
+  # How many of the club's active members have really answered an issue, and of how many.
+  # A count, never names: the answers stay a surprise until the newsletter.
+  def answered_count(issue)
+    members = issue.club.members.active
+    answered = Answer.answered.where(issue_question_id: issue.issue_questions.select(:id), member_id: members.select(:id))
+                     .distinct.count(:member_id)
+    [ answered, members.count ]
   end
 
   # The skips to carry when the member skips the current card.
@@ -65,11 +77,14 @@ class UpNext
 
   private
 
-  def rest
-    cards - [ current ]
+  # Each open issue's questions for this member, in the answer form's order, answered or not.
+  def questions_by_issue
+    cards
+    @questions_by_issue
   end
 
   def build_cards
+    @questions_by_issue = {}
     issues = user.open_issues.includes(:issue_questions).to_a
     members = user.members.active.where(club_id: issues.map(&:club_id)).index_by(&:club_id)
     answered = Answer.answered
@@ -82,10 +97,12 @@ class UpNext
 
       sections = issue.sections.map(&:to_s)
       sections -= Club.admin_only_sections.map(&:to_s) unless member.can_manage?
-      issue.issue_questions
-           .select { |question| question.section.in?(sections) && !answered.include?(question.id) }
-           .sort_by { |question| [ sections.index(question.section), question.id ] }
-           .map { |question| Card.new(member: member, issue: issue, question: question) }
+      questions = issue.issue_questions
+                       .select { |question| question.section.in?(sections) }
+                       .sort_by { |question| [ sections.index(question.section), question.id ] }
+      @questions_by_issue[issue.id] = questions
+      questions.reject { |question| answered.include?(question.id) }
+               .map { |question| Card.new(member: member, issue: issue, question: question) }
     end
   end
 end

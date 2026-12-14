@@ -83,12 +83,15 @@ class UpNextTest < ActiveSupport::TestCase
     assert_equal @issue, up_next.next_issue
   end
 
-  test "counts what's left after the current card, and in how many clubs" do
-    other = create_club(owner: create_user, title: "Other")
-    add_member(other, @bob)
+  test "a card's place in its issue climbs as questions get answered" do
     up_next = UpNext.new(@bob)
-    assert_equal up_next.cards.size - 1, up_next.more_count
-    assert_equal 2, up_next.more_club_count
+    total = up_next.cards.count { |card| card.issue == @issue }
+    assert_equal [ 1, total ], up_next.position_in(up_next.current)
+
+    create_answer(@issue.club.membership(@bob), up_next.current.question)
+    up_next = UpNext.new(@bob)
+    assert_equal [ 2, total ], up_next.position_in(up_next.current)
+    assert_equal up_next.current.question, up_next.first_in(@issue)
   end
 
   test "counts questions left per issue" do

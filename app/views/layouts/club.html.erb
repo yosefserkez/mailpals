@@ -14,7 +14,7 @@
   items
 %>
 <% content_for :content do %>
-  <nav class="mb-8">
+  <nav class="<%= @club.present? ? "mb-8" : "mb-4" %>">
     <div class="grid md:flex md:justify-between w-full items-center">
       <% if @club.present? %>
         <h3 class=" flex items-center gap-2 mx-auto md:mx-0">
@@ -25,14 +25,13 @@
           </strong>
         </h3>
       <% else %>
-        <h3 class="mx-auto md:mx-0">
-          Clubs
-        </h3>
+        <%# Home: the logo says where you are, so the title is for screen readers only. %>
+        <h1 class="sr-only">Clubs</h1>
       <% end %>
 
       <div class="relative order-first md:order-last pb-4 md:pb-0 flex justify-center md:justify-end gap-3 items-center text-xs">
         <%= link_to root_path do %>
-          <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24' %>
+          <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: @club.present? ? 'w-24' : 'w-16' %>
         <% end %>
         <% if current_user %>
           <div class="absolute right-0 top-0 md:static">

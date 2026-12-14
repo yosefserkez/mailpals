@@ -3,8 +3,8 @@
 # clubs by their next issue, then paused clubs (folded away at the end).
 class ClubsList
   # issue is the open issue, else the next one. left counts the open issue's questions
-  # still to answer (nil when no issue is open).
-  Line = Data.define(:club, :member, :issue, :open, :left)
+  # still to answer (nil when no issue is open), and question is the first of them.
+  Line = Data.define(:club, :member, :issue, :open, :left, :question)
 
   def initialize(user, up_next)
     @user = user
@@ -23,9 +23,18 @@ class ClubsList
     end
   end
 
+  # Open clubs whose issue goes out today, in the member's zone: they get their own heading.
+  def today
+    @today ||= lines.select { |line| line.open && line.issue.deliver_at.to_date == Time.zone.today }
+  end
+
+  def later
+    lines - today
+  end
+
   def paused
     @paused ||= memberships.select(&:active?).reject { |member| member.club.active? }.sort_by { |member| member.club.title }
-                           .map { |member| Line.new(club: member.club, member: member, issue: nil, open: false, left: nil) }
+                           .map { |member| Line.new(club: member.club, member: member, issue: nil, open: false, left: nil, question: nil) }
   end
 
   def empty?
@@ -47,9 +56,9 @@ class ClubsList
     clubs.map do |club|
       member = by_club[club.id]
       if (issue = open_issues[club.id])
-        Line.new(club: club, member: member, issue: issue, open: true, left: @up_next.left_in(issue))
+        Line.new(club: club, member: member, issue: issue, open: true, left: @up_next.left_in(issue), question: @up_next.first_in(issue))
       else
-        Line.new(club: club, member: member, issue: next_issues[club.id], open: false, left: nil)
+        Line.new(club: club, member: member, issue: next_issues[club.id], open: false, left: nil, question: nil)
       end
     end
   end
