@@ -217,7 +217,9 @@ Every icon is the logo's planet without the wordmark: the red gridded globe and 
 speckled ink ring, on paper. One shape, bold enough to spot in a notification. All of them
 come from `node script/app_icons.js`; change the planet there, never by hand.
 
-- **The browser tab:** `public/icon.svg` (rounded tile), `public/icon.png` (512px) and
+- **The browser tab** is the exception: the planet as one bold white shape (no grid, which
+  is noise at 16px) with the two sparkles, on the logo's red filling the square, so it
+  holds its own next to other tabs. `public/icon.svg`, `public/icon.png` (512px) and
   `public/favicon.ico` (32px).
 - **The home screen:** `public/icons/icon-192.png`, `icon-512.png` and
   `apple-touch-icon.png`, square (the phone rounds them). `maskable-512.png` keeps the

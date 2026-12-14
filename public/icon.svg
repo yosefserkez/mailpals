@@ -1,15 +1,20 @@
-<!-- MailPals' icon: the logo's planet without the wordmark. Made by script/app_icons.js. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><rect width="100" height="100" rx="22" fill="#f6f3ec"/><defs>
-    <pattern id="ps" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#0b1220"/><circle cx="2" cy="3" r=".7" fill="#fffff5"/><circle cx="6.5" cy="7" r=".55" fill="#fffff5"/><circle cx="7" cy="1.5" r=".4" fill="#fffff5"/></pattern>
-    <clipPath id="pc"><circle cx="120" cy="75" r="56"/></clipPath>
-    <clipPath id="pf"><rect x="0" y="75" width="300" height="200"/></clipPath>
+<!-- MailPals' browser tab icon: the logo's planet and sparkles, white on red. Made by script/app_icons.js. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><mask id="m"><rect width="100" height="100" fill="#000"/>
+  <defs>
+    <pattern id="ts" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#fff"/><circle cx="2" cy="3" r=".7" fill="#fffff5"/><circle cx="6.5" cy="7" r=".55" fill="#fffff5"/><circle cx="7" cy="1.5" r=".4" fill="#fffff5"/></pattern>
+    <clipPath id="tc"><circle cx="120" cy="75" r="56"/></clipPath>
+    <clipPath id="tf"><rect x="0" y="75" width="300" height="200"/></clipPath>
   </defs>
-  <g transform="translate(50 50) scale(0.42) translate(-120 -75)"><g transform="rotate(-18 120 75)">
-    <ellipse cx="120" cy="75" rx="92" ry="27" fill="none" stroke="url(#ps)" stroke-width="15"/>
-    <circle cx="120" cy="75" r="56" fill="#e42a34" stroke="#0b1220" stroke-width="3"/>
-    <g clip-path="url(#pc)" transform="rotate(18 120 75)" fill="none" stroke="#0b1220" stroke-width="2.4"><line x1="77.9291264649758" x2="162.0708735350242" y1="38.04" y2="38.04"/><line x1="67.7546710221861" x2="172.2453289778139" y1="54.84" y2="54.84"/><line x1="64.40466206596096" x2="175.59533793403904" y1="68.28" y2="68.28"/><line x1="64.40466206596096" x2="175.59533793403904" y1="81.72" y2="81.72"/><line x1="67.7546710221861" x2="172.2453289778139" y1="95.16" y2="95.16"/><line x1="77.9291264649758" x2="162.0708735350242" y1="111.96000000000001" y2="111.96000000000001"/><ellipse cx="120" cy="75" rx="14" ry="56"/><ellipse cx="120" cy="75" rx="30.800000000000004" ry="56"/><ellipse cx="120" cy="75" rx="45.919999999999995" ry="56"/><line x1="120" x2="120" y1="19" y2="131"/></g>
-    <g clip-path="url(#pf)">
-      <g clip-path="url(#pc)"><ellipse cx="120" cy="75" rx="92" ry="27" fill="none" stroke="#e42a34" stroke-width="23"/></g>
-      <ellipse cx="120" cy="75" rx="92" ry="27" fill="none" stroke="url(#ps)" stroke-width="15"/>
+  <g transform="translate(50 50) scale(0.47) translate(-120 -75)"><g transform="rotate(-18 120 75)">
+    <ellipse cx="120" cy="75" rx="92" ry="27" fill="none" stroke="#fff" stroke-width="15"/>
+    <circle cx="120" cy="75" r="56" fill="#fff" stroke="#fff" stroke-width="0"/>
+    <g clip-path="url(#tc)" transform="rotate(18 120 75)" fill="none" stroke="#fff" stroke-width="3.4"><line x1="77.9291264649758" x2="162.0708735350242" y1="38.04" y2="38.04"/><line x1="67.7546710221861" x2="172.2453289778139" y1="54.84" y2="54.84"/><line x1="64.40466206596096" x2="175.59533793403904" y1="68.28" y2="68.28"/><line x1="64.40466206596096" x2="175.59533793403904" y1="81.72" y2="81.72"/><line x1="67.7546710221861" x2="172.2453289778139" y1="95.16" y2="95.16"/><line x1="77.9291264649758" x2="162.0708735350242" y1="111.96000000000001" y2="111.96000000000001"/><ellipse cx="120" cy="75" rx="14" ry="56"/><ellipse cx="120" cy="75" rx="30.800000000000004" ry="56"/><ellipse cx="120" cy="75" rx="45.919999999999995" ry="56"/><line x1="120" x2="120" y1="19" y2="131"/></g>
+    <g clip-path="url(#tf)">
+      <g clip-path="url(#tc)"><ellipse cx="120" cy="75" rx="92" ry="27" fill="none" stroke="#000" stroke-width="23"/></g>
+      <ellipse cx="120" cy="75" rx="92" ry="27" fill="none" stroke="#fff" stroke-width="15"/>
     </g>
-  </g></g><path transform="translate(80 18) scale(0.55)" fill="#0b1220" d="M0-10C.8-3 3-.8 10 0 3 .8.8 3 0 10-.8 3-3 .8-10 0-3-.8-.8-3 0-10z"/><path transform="translate(18 84) scale(0.4)" fill="#0b1220" d="M0-10C.8-3 3-.8 10 0 3 .8.8 3 0 10-.8 3-3 .8-10 0-3-.8-.8-3 0-10z"/></svg>
+  </g></g>
+  <path transform="translate(83.57142857142857 13.07142857142857) scale(0.9511904761904761)" fill="#fff" d="M0-10C.8-3 3-.8 10 0 3 .8.8 3 0 10-.8 3-3 .8-10 0-3-.8-.8-3 0-10z"/>
+  <path transform="translate(14.19047619047619 85.80952380952381) scale(0.7273809523809524)" fill="#fff" d="M0-10C.8-3 3-.8 10 0 3 .8.8 3 0 10-.8 3-3 .8-10 0-3-.8-.8-3 0-10z"/></mask></defs>
+  <rect width="100" height="100" rx="16" fill="#e42a34"/>
+  <rect width="100" height="100" fill="#fff" mask="url(#m)"/></svg>
