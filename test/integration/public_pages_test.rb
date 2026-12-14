@@ -12,6 +12,15 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:title']"
   end
 
+  test "every page has a description and a link preview, so a shared invite link looks real" do
+    get sign_in_path
+    assert_select "meta[name=description][content*=?]", "newsletter"
+    assert_select "meta[property='og:title']", count: 1
+    get root_path
+    assert_select "meta[property='og:title']", count: 1
+    assert_select "meta[name=description]", count: 1
+  end
+
   test "landing page shows a sample issue and a question without JavaScript" do
     get root_path
     assert_select "figure[aria-label*='sample issue']", text: /The Sunday Table/

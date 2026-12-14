@@ -99,6 +99,9 @@ class ApplicationController < ActionController::Base
   def require_verified_email
     return if Current.user&.verified?
 
+    # The verify link brings them back here (Identity::EmailVerificationsController#show),
+    # so someone who signed up to join or start a club doesn't lose their place.
+    session[:redirect_path] = request.fullpath if request.request_method.in?(%w[GET HEAD])
     redirect_to edit_identity_email_path,
                 alert: "Verify your email to continue. Use the link I emailed you, or send a new one below."
   end

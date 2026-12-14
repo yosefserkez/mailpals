@@ -31,6 +31,12 @@ class IssueMailerTest < ActionMailer::TestCase
     assert_unsubscribe_link message, @bob_member
   end
 
+  test "the newsletter invites readers to start their own club, in both parts" do
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    assert_match(%r{href="[^"]*/clubs/new[^"]*"[^>]*>Start your own club}, message.html_part.body.to_s)
+    assert_match(%r{Start your own club: \S*/clubs/new}, message.text_part.body.to_s)
+  end
+
   test "deliver_issue carries an unsubscribe link for the member in both parts" do
     message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
     assert_unsubscribe_link message, @bob_member

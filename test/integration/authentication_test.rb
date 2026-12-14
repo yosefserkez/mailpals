@@ -133,9 +133,25 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   test "email verification link verifies the user" do
     user = users(:alice)
+    create_club(owner: user)
     user.update_column(:verified, false)
     get identity_email_verification_path(sid: user.generate_token_for(:email_verification))
-    assert_redirected_to root_path
+    assert_redirected_to clubs_path
     assert user.reload.verified?
+  end
+
+  test "a new person with no club lands on starting one once verified" do
+    user = create_user(verified: false)
+    get identity_email_verification_path(sid: user.generate_token_for(:email_verification))
+    assert_redirected_to new_club_path
+  end
+
+  test "the verify link brings you back to the page that asked for it" do
+    user = create_user(verified: false)
+    sign_in_as user
+    get new_club_path
+    assert_redirected_to edit_identity_email_path
+    get identity_email_verification_path(sid: user.generate_token_for(:email_verification))
+    assert_redirected_to new_club_path
   end
 end

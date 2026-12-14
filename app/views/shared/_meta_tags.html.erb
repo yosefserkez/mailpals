@@ -1,0 +1,11 @@
+<%# The search and link-preview card for every page that doesn't bring its own (the front
+    page does, in content_for :head). A shared invite link (/join/...) shows it too. %>
+<% description = "A newsletter written by your people. Your club answers a few good questions, then everyone gets one email with all the answers. Free and private." %>
+<meta name="description" content="<%= description %>">
+<meta property="og:site_name" content="MailPals">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MailPals: a newsletter written by your people">
+<meta property="og:description" content="<%= description %>">
+<meta property="og:image" content="<%= image_url("mailpals_logo.png") %>">
+<meta property="og:image:alt" content="MailPals">
+<meta name="twitter:card" content="summary">

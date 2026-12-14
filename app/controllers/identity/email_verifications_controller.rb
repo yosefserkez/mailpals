@@ -7,7 +7,8 @@ class Identity::EmailVerificationsController < ApplicationController
 
   def show
     @user.update! verified: true, email_confirmed_at: Time.current
-    redirect_to root_path, notice: "Email verified. Thanks!"
+    # Back to the page that asked for it, else home, or starting a club for someone new.
+    redirect_origin_or_to(@user.members.exists? ? clubs_path : new_club_path, notice: "Email verified. Thanks!")
   end
 
   def create
