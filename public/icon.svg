@@ -1,5 +1,5 @@
 <!-- MailPals' icon: the logo's planet without the wordmark. Made by script/app_icons.js. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><rect width="100" height="100" rx="22" fill="#f3ebd8"/><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><rect width="100" height="100" rx="22" fill="#f6f3ec"/><defs>
     <pattern id="ps" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#0b1220"/><circle cx="2" cy="3" r=".7" fill="#fffff5"/><circle cx="6.5" cy="7" r=".55" fill="#fffff5"/><circle cx="7" cy="1.5" r=".4" fill="#fffff5"/></pattern>
     <clipPath id="pc"><circle cx="120" cy="75" r="56"/></clipPath>
     <clipPath id="pf"><rect x="0" y="75" width="300" height="200"/></clipPath>
