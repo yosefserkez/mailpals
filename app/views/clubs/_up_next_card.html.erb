@@ -1,0 +1,80 @@
+<%# locals: (up_next:, card:, place:, saved: false, focus: false, failed: nil) %>
+<%
+  # One card in the Up next deck (clubs/_up_next): one question, its field and its own
+  # form. It drafts and uploads photos exactly like the answer form (AnswerDraft,
+  # AnswerPhotosController), so a draft follows the member between the two. Cards behind
+  # the top one stay in the page, inert, so a draft keeps saving while its card waits.
+  # Save and next and Skip for now are plain forms; with Turbo they swap the frame, and
+  # up_next_controller.js turns Skip for now into a turn of the deck.
+  issue = card.issue
+  club = issue.club
+  question = card.question
+  top = place == "top"
+  saved_answer = up_next.saved_answer_for(card)
+  draft = up_next.draft_for(card)
+  mine = failed && failed[:question] == question
+  content = mine ? failed[:content] : (draft&.content || saved_answer.content)
+  paths = { draft: club_issue_reply_draft_path(club, issue), photos: club_issue_reply_photos_path(club, issue),
+            photo: club_issue_reply_photo_path(club, issue, id: "__ID__") }
+  position, total = up_next.position_in(card)
+  answered, members = up_next.answered_count(issue)
+  skip_form = "up-next-skip-#{question.id}"
+%>
+<article id="up-next-card-<%= question.id %>" class="card deck-card grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-6"
+         data-deck-card data-up-next-target="card" data-deck-place="<%= place %>" data-question-id="<%= question.id %>"
+         aria-labelledby="up-next-question-<%= question.id %>" <%= "inert" unless top %>>
+  <div class="flex items-start justify-between gap-3">
+    <div class="meta min-w-0">
+      <p class="break-words"><%= link_to club.title, club_issues_path(club), class: "go font-semibold text-ink", data: { turbo_frame: "_top" } %> · <%= link_to issue.title, club_issue_path(club, issue), class: "go", title: "See the whole issue", data: { turbo_frame: "_top" } %></p>
+      <p>Goes out <%= going_out(issue.deliver_at) %></p>
+    </div>
+    <% if saved && top %>
+      <p class="shrink-0 py-1 text-sm font-bold text-action animate-fade-out" role="status">✓ Saved</p>
+    <% elsif total > 1 %>
+      <p class="chip shrink-0"
+         aria-label="Question <%= position %> of <%= total %>"><%= position %> of <%= total %></p>
+    <% end %>
+  </div>
+
+  <%= form_with url: up_next_path, method: :post, id: "up-next-form-#{question.id}", class: "grid gap-3",
+                data: { controller: "answer-draft",
+                        answer_draft_url_value: paths[:draft],
+                        action: "input->answer-draft#save change->answer-draft#save answer-draft:changed->answer-draft#refresh turbo:submit-start->answer-draft#submitting click@window->answer-draft#closeMarks" } do |form| %>
+    <%= hidden_field_tag :question_id, question.id, id: nil %>
+    <% up_next.skipped.each do |id| %>
+      <%= hidden_field_tag "skip[]", id, id: nil %>
+    <% end %>
+
+    <div data-draft-question="<%= question.id %>">
+      <% unless question.section == "questions" %>
+        <p class="kicker mb-1"><%= t("#{question.section}.title", scope: [:clubs, :sections]) %></p>
+      <% end %>
+      <div class="mb-3 flex items-start justify-between gap-3">
+        <h2 id="up-next-question-<%= question.id %>" class="m-0 font-serif text-question font-semibold tracking-tight" tabindex="-1"><%= question.prompt %></h2>
+        <%= render "answers/draft_mark", question_id: question.id, drafted: draft.present?, saved_content: saved_answer.content %>
+      </div>
+      <%= render "answers/field", form: form, answer: saved_answer, saved: saved_answer, draft: draft, drafting: true, paths: paths,
+                 content: content, removing: draft&.removed_image_ids.to_a, autofocus: top && focus.present?, error: (failed[:error] if mine) %>
+    </div>
+
+    <div class="flex items-center justify-between gap-4" data-up-next-actions>
+      <button type="submit" form="<%= skip_form %>" class="button minimal min-h-[2.75rem]" data-action="up-next#skip">Skip for now</button>
+      <button type="submit" class="button px-5" data-turbo-submits-with="Saving…">Save and next</button>
+    </div>
+    <p class="meta empty:hidden" data-answer-draft-target="status" aria-live="polite"></p>
+  <% end %>
+
+  <%= form_with url: clubs_path, method: :get, id: skip_form, class: "hidden", hidden: true do %>
+    <% up_next.skipped_with(card).each do |id| %>
+      <%= hidden_field_tag "skip[]", id, id: nil %>
+    <% end %>
+  <% end %>
+
+  <p class="meta border-t border-rule pt-3" data-answered-count>
+    <% if answered.zero? %>
+      Nobody in <%= club.title %> has answered yet. Be the first.
+    <% else %>
+      <%= answered %> of <%= members %> in <%= club.title %> <%= answered == 1 ? "has" : "have" %> answered.
+    <% end %>
+  </p>
+</article>

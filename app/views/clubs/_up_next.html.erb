@@ -1,97 +1,59 @@
 <%# locals: (up_next:, saved: false, focus: false, failed: nil) %>
 <%
-  # The top of home: one card for the next question the member hasn't really answered,
-  # across their open issues. It drafts and uploads photos exactly like the answer form
-  # (AnswerDraft, AnswerPhotosController), so a draft follows the member between the two.
-  # Save and next and Skip for now are plain forms; with Turbo they swap this frame.
-  card = up_next.current
+  # The top of home: a deck of cards, one for each question the member hasn't really
+  # answered across their open issues (UpNext#deck). The top card is the one to answer;
+  # the next two peek out behind it. up_next_controller.js turns the deck in a circle:
+  # swipe, the arrows, Skip for now or the arrow keys. Without JavaScript only the top card
+  # is used, and Skip for now reloads home with skip[]. Plan:
+  # docs/plans/2026-12-15-0100-feat-up-next-deck-plan.md
+  deck = up_next.deck
+  places = %w[top behind-1 behind-2]
+  card_class = "card grid grid-cols-[minmax(0,1fr)] gap-4 p-4 shadow-[3px_3px_0_0_rgb(var(--ink))] sm:p-6"
 %>
 <%= turbo_frame_tag "up_next" do %>
-  <section id="up-next" class="card grid grid-cols-[minmax(0,1fr)] gap-4 p-4 shadow-[3px_3px_0_0_rgb(var(--ink))] sm:p-6" aria-label="Up next"
-           data-controller="up-next" data-up-next-focus-value="<%= focus.present? %>">
-    <% if card %>
-      <%
-        issue = card.issue
-        club = issue.club
-        question = card.question
-        saved_answer = Answer.find_by(member: card.member, issue_question: question) || Answer.new(member: card.member, issue_question: question)
-        draft = AnswerDraft.includes(images_attachments: :blob).find_by(member: card.member, issue_question: question)
-        mine = failed && failed[:question] == question
-        content = mine ? failed[:content] : (draft&.content || saved_answer.content)
-        paths = { draft: club_issue_reply_draft_path(club, issue), photos: club_issue_reply_photos_path(club, issue),
-                  photo: club_issue_reply_photo_path(club, issue, id: "__ID__") }
-      %>
-      <%
-        position, total = up_next.position_in(card)
-        answered, members = up_next.answered_count(issue)
-      %>
-      <div class="flex items-start justify-between gap-3">
-        <div class="meta min-w-0">
-          <p class="break-words"><%= link_to club.title, club_issues_path(club), class: "go font-semibold text-ink", data: { turbo_frame: "_top" } %> · <%= link_to issue.title, club_issue_path(club, issue), class: "go", title: "See the whole issue", data: { turbo_frame: "_top" } %></p>
-          <p>Goes out <%= going_out(issue.deliver_at) %></p>
-        </div>
-        <% if saved %>
-          <p class="shrink-0 py-1 text-sm font-bold text-action animate-fade-out" role="status">✓ Saved</p>
-        <% elsif total > 1 %>
-          <p class="chip shrink-0"
-             aria-label="Question <%= position %> of <%= total %>"><%= position %> of <%= total %></p>
+  <section id="up-next" aria-label="Up next"
+           data-controller="up-next" data-up-next-focus-value="<%= focus.present? %>"
+           data-action="keydown@window->up-next#key">
+    <% if deck.any? %>
+      <div class="up-next-deck" data-up-next-target="deck">
+        <% deck.each_with_index do |card, index| %>
+          <%= render "clubs/up_next_card", up_next: up_next, card: card, place: places.fetch(index, "away"),
+                     saved: saved, focus: focus, failed: failed %>
         <% end %>
       </div>
 
-      <%= form_with url: up_next_path, method: :post, id: "up-next-form", class: "grid gap-3",
-                    data: { controller: "answer-draft",
-                            answer_draft_url_value: paths[:draft],
-                            action: "input->answer-draft#save change->answer-draft#save answer-draft:changed->answer-draft#refresh turbo:submit-start->answer-draft#submitting click@window->answer-draft#closeMarks" } do |form| %>
-        <%= hidden_field_tag :question_id, question.id, id: nil %>
-        <% up_next.skipped.each do |id| %>
-          <%= hidden_field_tag "skip[]", id, id: nil %>
-        <% end %>
-
-        <div data-draft-question="<%= question.id %>">
-          <% unless question.section == "questions" %>
-            <p class="kicker mb-1"><%= t("#{question.section}.title", scope: [:clubs, :sections]) %></p>
-          <% end %>
-          <div class="mb-3 flex items-start justify-between gap-3">
-            <h2 class="m-0 font-serif text-question font-semibold tracking-tight"><%= question.prompt %></h2>
-            <%= render "answers/draft_mark", question_id: question.id, drafted: draft.present?, saved_content: saved_answer.content %>
-          </div>
-          <%= render "answers/field", form: form, answer: saved_answer, saved: saved_answer, draft: draft, drafting: true, paths: paths,
-                     content: content, removing: draft&.removed_image_ids.to_a, autofocus: focus.present?, error: (failed[:error] if mine) %>
-        </div>
-
-        <div class="flex items-center justify-between gap-4" data-up-next-target="actions">
-          <button type="submit" form="up-next-skip" class="button minimal">Skip for now</button>
-          <button type="submit" class="button px-5" data-turbo-submits-with="Saving…">Save and next</button>
-        </div>
-        <p class="meta empty:hidden" data-answer-draft-target="status" aria-live="polite"></p>
-      <% end %>
-
-      <%= form_with url: clubs_path, method: :get, id: "up-next-skip", class: "hidden", hidden: true do %>
-        <% up_next.skipped_with_current.each do |id| %>
-          <%= hidden_field_tag "skip[]", id, id: nil %>
-        <% end %>
-      <% end %>
-
-      <p class="meta border-t border-rule pt-3" data-answered-count>
-        <% if answered.zero? %>
-          Nobody in <%= club.title %> has answered yet. Be the first.
-        <% else %>
-          <%= answered %> of <%= members %> in <%= club.title %> <%= answered == 1 ? "has" : "have" %> answered.
-        <% end %>
-      </p>
-    <% elsif up_next.all_skipped? %>
-      <p class="m-0 font-serif text-xl font-semibold">That's the lot for now.</p>
-      <p>You skipped the rest for now. They'll wait. <%= link_to "Go through them again", clubs_path, class: "link" %></p>
-    <% else %>
-      <% if saved %>
-        <p class="text-sm font-bold text-action" role="status">✓ Saved</p>
-      <% end %>
-      <p class="m-0 font-serif text-xl font-semibold">You're all caught up <%= doodle "sparkles" %></p>
-      <% if (next_issue = up_next.next_issue) %>
-        <p class="text-muted">
-          <%= next_issue.club.title %>'s <%= next_issue.title %> goes out <%= going_out(next_issue.deliver_at) %>.
+      <%# Shown by up_next_controller.js when there's more than one card. %>
+      <div class="mt-5 flex items-center justify-center gap-3" data-up-next-target="nav" hidden>
+        <button type="button" class="button secondary w-11 px-0" data-action="up-next#previous"
+                aria-label="Back to the one before" title="Back to the one before"><span aria-hidden="true">←</span></button>
+        <p class="meta m-0 min-w-[9rem] text-center" aria-live="polite">
+          <span data-up-next-target="position">1</span> of <%= deck.size %><%= up_next.deck_more? ? " here" : " to answer" %>
+        </p>
+        <button type="button" class="button secondary w-11 px-0" data-action="up-next#next"
+                aria-label="On to the next one" title="On to the next one"><span aria-hidden="true">→</span></button>
+      </div>
+      <% if up_next.deck_more? %>
+        <p class="meta mt-2 text-center" data-deck-more>
+          <%= up_next.cards.size %> to answer in all. More come in as you answer.
         </p>
       <% end %>
+    <% elsif up_next.all_skipped? %>
+      <div class="<%= card_class %>">
+        <p class="m-0 font-serif text-xl font-semibold">That's the lot for now.</p>
+        <p>You skipped the rest for now. They'll wait. <%= link_to "Go through them again", clubs_path, class: "link" %></p>
+      </div>
+    <% else %>
+      <div class="<%= card_class %>">
+        <% if saved %>
+          <p class="text-sm font-bold text-action" role="status">✓ Saved</p>
+        <% end %>
+        <p class="m-0 font-serif text-xl font-semibold">You're all caught up <%= doodle "sparkles" %></p>
+        <% if (next_issue = up_next.next_issue) %>
+          <p class="text-muted">
+            <%= next_issue.club.title %>'s <%= next_issue.title %> goes out <%= going_out(next_issue.deliver_at) %>.
+          </p>
+        <% end %>
+      </div>
     <% end %>
   </section>
 <% end %>

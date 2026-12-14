@@ -239,6 +239,42 @@
     @apply rounded-lg border border-rule bg-sheet;
   }
 
+  /* Up next as a deck of cards (clubs/_up_next, up_next_controller.js). The top card sits
+     in the page with the offset shadow. The next two peek out behind it, tilted a little
+     like the photo pile on covers, as blank sheets: the top card is the one to read. The
+     rest wait out of sight, still in the page, so their drafts keep saving. A card that
+     leaves flies off sideways and slides in behind. */
+  .up-next-deck {
+    @apply relative;
+  }
+  .deck-card {
+    @apply relative z-30;
+    box-shadow: 3px 3px 0 0 rgb(var(--ink));
+    touch-action: pan-y pinch-zoom;
+    transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+  }
+  .deck-card[data-deck-place="behind-1"],
+  .deck-card[data-deck-place="behind-2"] {
+    @apply absolute inset-0 overflow-hidden border-faint/70;
+    box-shadow: none;
+  }
+  .deck-card[data-deck-place="behind-1"] > *,
+  .deck-card[data-deck-place="behind-2"] > * {
+    visibility: hidden;
+  }
+  .deck-card[data-deck-place="behind-1"] { @apply z-20; transform: translate(6px, 9px) rotate(1.5deg); }
+  .deck-card[data-deck-place="behind-2"] { @apply z-10; transform: translate(-5px, 14px) rotate(-1.8deg); }
+  .deck-card[data-deck-place="away"] { display: none; }
+  /* On its way off (or, turning back, on its way in): over the deck, whatever its place. */
+  .deck-card[data-leaving] { @apply absolute inset-x-0 top-0 z-40 grid; }
+  .deck-card[data-leaving] > * { visibility: visible; }
+  .deck-card[data-leaving="left"] { transform: translateX(-115%) rotate(-7deg); opacity: 0; }
+  .deck-card[data-leaving="right"] { transform: translateX(115%) rotate(7deg); opacity: 0; }
+  .deck-card[data-dragging] { @apply select-none; transition: none; cursor: grabbing; }
+  @media (prefers-reduced-motion: reduce) {
+    .deck-card { transition: none; }
+  }
+
   /* A club page's tabs (layouts/club): they stick 2.5rem from the top as you scroll. The
      big name scrolls away with the page; once the tabs stick (sticky_controller.js sets
      data-stuck) a small copy flips in above them, in one quick fade and lift, like a

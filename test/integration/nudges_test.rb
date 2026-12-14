@@ -14,14 +14,16 @@ class NudgesTest < ActionDispatch::IntegrationTest
     sign_in_as users(:bob)
     get clubs_path(question: @question.id)
     assert_select "#up-next[data-up-next-focus-value=true]"
-    assert_select "#up-next input[name=question_id][value=?]", @question.id.to_s
+    assert_select "#up-next [data-deck-place=top] input[name=question_id][value=?]", @question.id.to_s
+    following = @cards.drop(@cards.index(@question) + 1)
+    assert_select "#up-next [data-deck-card]:nth-child(2) input[name=question_id][value=?]", following.first.id.to_s
   end
 
   test "a question the member can't answer here is ignored" do
     other = question_for(current_issue_for(create_club(owner: users(:carol), title: "Other")))
     sign_in_as users(:bob)
     get clubs_path(question: other.id)
-    assert_select "#up-next input[name=question_id][value=?]", @cards.first.id.to_s
+    assert_select "#up-next [data-deck-place=top] input[name=question_id][value=?]", @cards.first.id.to_s
   end
 
   test "a tap counts the nudge as opened once, cleans the URL, and counts the answer it leads to" do
