@@ -1,6 +1,6 @@
 // MailPals service worker: phone nudges (Web Push), the app badge and an offline page.
 // It caches nothing else. Turbo pages and CSRF tokens go stale in a cache.
-const CACHE = "mailpals-v4"
+const CACHE = "mailpals-v3"
 const OFFLINE_URL = "/offline.html"
 
 self.addEventListener("install", (event) => {

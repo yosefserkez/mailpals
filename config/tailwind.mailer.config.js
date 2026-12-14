@@ -26,14 +26,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: '#f3ebd8',
-        sheet: '#fdf8ec',
+        paper: '#f6f3ec',
+        sheet: '#fffdf8',
         ink: '#1f1c18',
         muted: '#6a645a',
         faint: '#8c8579',
-        rule: '#e6dcc5',
+        rule: '#e3ddd1',
         accent: '#b8262f',
-        action: { DEFAULT: '#1f1c18', ink: '#fdf8ec' },
+        action: { DEFAULT: '#1f1c18', ink: '#fffdf8' },
         success: '#1b7040',
         highlight: '#fbefc4',
       },

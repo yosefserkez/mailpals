@@ -20,15 +20,15 @@
   :root {
     color-scheme: light dark;
 
-    --paper: 243 235 216;       /* #f3ebd8 */
-    --sheet: 253 248 236;       /* #fdf8ec */
+    --paper: 246 243 236;       /* #f6f3ec */
+    --sheet: 255 253 248;       /* #fffdf8 */
     --ink: 31 28 24;            /* #1f1c18 */
     --muted: 106 100 90;        /* #6a645a */
     --faint: 140 133 121;       /* #8c8579 */
-    --rule: 230 220 197;        /* #e6dcc5 */
+    --rule: 227 221 209;        /* #e3ddd1 */
     --accent: 184 38 47;        /* #b8262f */
     --action: 31 28 24;         /* #1f1c18, the ink: buttons are printed, not painted */
-    --action-ink: 253 248 236;  /* #fdf8ec */
+    --action-ink: 255 253 248;  /* #fffdf8 */
     --success: 27 112 64;       /* #1b7040: done and saved, never a button */
     --danger: 180 35 24;        /* #b42318 */
     --warning: 146 84 6;        /* #925406 */
@@ -233,7 +233,7 @@
   .photo-stack-print {
     @apply absolute left-[11%] top-[11%] h-[78%] w-[78%] rounded-sm border-2 object-cover
            shadow-[0_1px_3px_rgb(0_0_0/0.3)];
-    border-color: #fdf8ec;
+    border-color: #fffdf8;
   }
   .photo-stack-behind-1 { transform: translate(9%, -6%) rotate(9deg); }
   .photo-stack-behind-2 { transform: translate(-8%, 5%) rotate(-11deg); }

@@ -21,10 +21,10 @@ module BroadcastsHelper
     "b" => "font-weight: 700;",
     "em" => "font-style: italic;",
     "i" => "font-style: italic;",
-    "blockquote" => "border-left: 3px solid #e6dcc5; padding-left: 16px; margin: 0 0 16px; color: #6a645a;",
-    "code" => "font-family: monospace; font-size: 14px; background: #f3ebd8; padding: 1px 4px; border-radius: 4px;",
-    "pre" => "font-family: monospace; font-size: 14px; background: #f3ebd8; padding: 12px; border-radius: 6px; margin: 0 0 16px; white-space: pre-wrap;",
-    "hr" => "border: none; border-top: 1px solid #e6dcc5; margin: 24px 0;"
+    "blockquote" => "border-left: 3px solid #e3ddd1; padding-left: 16px; margin: 0 0 16px; color: #6a645a;",
+    "code" => "font-family: monospace; font-size: 14px; background: #f6f3ec; padding: 1px 4px; border-radius: 4px;",
+    "pre" => "font-family: monospace; font-size: 14px; background: #f6f3ec; padding: 12px; border-radius: 6px; margin: 0 0 16px; white-space: pre-wrap;",
+    "hr" => "border: none; border-top: 1px solid #e3ddd1; margin: 24px 0;"
   }.freeze
 
   # Broadcast bodies are admin-written markdown shown in the admin UI and in
