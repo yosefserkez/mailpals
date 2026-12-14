@@ -12,6 +12,7 @@ class LinkPreview::Fetcher
   MAX_BYTES = 512.kilobytes
   MAX_REDIRECTS = 4
   TIMEOUT = 5
+  DEADLINE = 10 # seconds for the whole fetch: a site that sends a byte at a time stops here
   USER_AGENT = "Mozilla/5.0 (compatible; MailPalsBot/1.0; +https://mailpals.net)"
   TITLE_LENGTH = 150
   DESCRIPTION_LENGTH = 200
@@ -60,6 +61,7 @@ class LinkPreview::Fetcher
   def get(url, accept:)
     body = +""
     ok = false
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     catch(:enough) do
       SsrfFilter.get(url, max_redirects: MAX_REDIRECTS, headers: { "User-Agent" => USER_AGENT, "Accept" => accept },
                           http_options: { open_timeout: TIMEOUT, read_timeout: TIMEOUT, write_timeout: TIMEOUT, ssl_timeout: TIMEOUT }) do |response|
@@ -69,6 +71,7 @@ class LinkPreview::Fetcher
         response.read_body do |chunk|
           body << chunk
           throw :enough if body.bytesize >= MAX_BYTES
+          throw :enough if Process.clock_gettime(Process::CLOCK_MONOTONIC) - started > DEADLINE
         end
       end
     end
