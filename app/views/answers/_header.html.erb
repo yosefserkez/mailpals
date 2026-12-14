@@ -1,0 +1,9 @@
+<%# locals: (issue:, member:) %>
+<%# The top of the answer form, from the site or an email link: which club and issue, when
+    it goes out, and whose answers these are. %>
+<% content_for :title, "#{issue.title} · #{issue.club.title}" %>
+<header class="mb-10" data-answer-header>
+  <p class="kicker m-0"><%= issue.club.title %> · <span class="text-accent"><%= issue.title %></span></p>
+  <h1 class="mb-0 mt-2">Answering as <%= member.display_name %></h1>
+  <p class="m-0 mt-2 text-muted">Goes out <%= going_out(issue.deliver_at) %>. Everyone gets one email with all the answers.</p>
+</header>

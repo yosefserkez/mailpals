@@ -1,4 +1,2 @@
-<div class="mb-6">
-  <h1 class="text-lg">Answering as <%= @member.display_name %></h1>
-  <%= render "form", answers: @answers %>
-</div>
+<%= render "answers/header", issue: @issue, member: @member %>
+<%= render "form", answers: @answers %>

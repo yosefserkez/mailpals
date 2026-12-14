@@ -1,88 +1,70 @@
-<div id="<%= dom_id issue %>" class="frame p-4 pt-2 flex flex-col justify-between gap-4">
+<%# An open or upcoming issue on the club page: where it stands, its title, when it opens
+    or goes out, and the one thing to do. Admin actions live in the "…" menu. %>
+<% membership = issue.club.membership(current_user) %>
+<% status, tone = if issue.in_progress? then [ "Open", "text-action" ]
+                  elsif issue.upcoming? then [ "Upcoming", "text-muted" ]
+                  elsif issue.sent? then [ "Sent", "text-muted" ]
+                  else [ "Unknown", "text-muted" ]
+                  end %>
+<div id="<%= dom_id issue %>" class="card flex flex-col justify-between gap-5 p-5">
   <div>
-    <div class="flex justify-between items-end">
-      <span class="text-sm <%= 
-        case
-        when issue.in_progress?
-          'text-[var(--success-color)]'
-        when issue.upcoming?
-          'text-[var(--warning-color)]'
-        when issue.sent?
-          'text-[var(--info-color)]'
-        else
-          'text-gray-500'
-        end %>">
-        <%= case
-          when issue.in_progress? then 'Open'
-          when issue.upcoming? then 'Upcoming'
-          when issue.sent? then 'Sent'
-          else 'Unknown'
-        end %>
-      </span>
+    <div class="flex items-center justify-between gap-3">
+      <p class="kicker m-0 <%= tone %>"><%= status %></p>
 
+      <div data-controller="dropdown" class="relative">
+        <button type="button" data-action="click->dropdown#toggle" class="-m-2 rounded p-2 text-lg font-bold leading-none text-muted hover:text-ink" aria-label="More for <%= issue.title %>">…</button>
+        <div data-dropdown-target="menu" class="menu hidden">
+          <%= link_to "Edit answer", club_issue_new_reply_path(issue.club, issue), class: "menu-item" unless issue.sent? %>
+          <%= link_to "Edit issue", edit_club_issue_path(issue.club, issue), class: "menu-item" unless issue.sent? || !allowed_to?(:update?, issue) %>
+          <%= render "shared/modal",
+                modal_id: "see-issue-modal",
+                button_classes: "menu-item",
+                button_text: "Preview issue",
+                title: "Preview issue",
+                confirm_button: link_to("Preview issue", club_issue_path(issue.club, issue), class: "button") do %>
+            <p class="m-0">Peek at this issue now?</p>
+            <p class="m-0 text-muted">It's more fun to wait until it lands in your inbox, after everyone answers.</p>
+          <% end unless issue.sent? %>
+          <%= link_to "View issue", club_issue_path(issue.club, issue), class: "menu-item" if issue.sent? %>
+          <%= render "shared/modal",
+                modal_id: "deliver-issue-modal",
+                button_classes: "menu-item",
+                button_text: issue.sent? ? "Deliver again" : "Deliver now",
+                title: issue.sent? ? "Deliver again" : "Deliver now",
+                confirm_button: link_to(issue.sent? ? "Deliver again" : "Deliver now", club_issue_deliver_path(issue.club, issue), class: "button", data: { turbo_method: :post }) do %>
+            <p class="m-0"><%= issue.sent? ? "Send this issue to every member again, right now?" : "Send this issue to every member now?" %></p>
+          <% end if allowed_to?(:update?, issue) %>
+          <%= render "shared/modal",
+                modal_id: "delete-issue-modal",
+                button_classes: "menu-item danger",
+                button_text: "Delete issue",
+                title: "Delete issue",
+                required_input: "DELETE",
+                required_input_message: "Type DELETE to confirm",
+                confirm_button: link_to("Delete issue", club_issue_path(issue.club, issue), class: "button danger", data: { turbo_method: :delete }) do %>
+            <p class="m-0">Delete this issue and its answers?</p>
+            <p class="m-0 text-danger">You can't undo this.</p>
+          <% end if allowed_to?(:destroy?, issue) %>
+        </div>
+      </div>
+    </div>
 
-       <div data-controller="dropdown" class="relative">
-        <button data-action="click->dropdown#toggle" class="text-lg font-bold">…</button>
-        <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
-          <%= link_to "Edit answer",club_issue_new_reply_path(issue.club, issue), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" unless issue.sent? %>
-          <%= link_to "Edit Issue", edit_club_issue_path(issue.club, issue), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" unless issue.sent? || !allowed_to?(:update?, issue) %>
-          <%= render 'shared/modal',
-                 modal_id: 'delete-issue-modal',
-                 button_classes: 'block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100',
-                 button_text: 'Delete Issue',
-                 title: 'Delete Issue',
-                 required_input: 'DELETE',
-                 required_input_message: 'Type DELETE to confirm',
-                 confirm_button: link_to("Delete Issue", club_issue_path(issue.club, issue), method: :delete, class: 'button outline danger', data: { turbo_method: :delete }) do %>
-        <p>Delete this issue and its answers?</p>
-          <p class="text-[var(--danger-color)]">You can't undo this.</p>
-        <% end if allowed_to?(:destroy?, issue)%>
-       <%= render 'shared/modal',
-                 modal_id: 'deliver-issue-modal',
-                 button_classes: 'block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100',
-                 button_text: 'Deliver now',
-                 title: 'Deliver now',
-                 confirm_button: link_to("Deliver now", club_issue_deliver_path(issue.club, issue), method: :post, class: 'button secondary warning', data: { turbo_method: :post }) do %>
-        <p>Send this issue to every member now?</p>
-      <% end if allowed_to?(:update?, issue) && !issue.sent? %>
-             <%= render 'shared/modal',
-                 modal_id: 'deliver-issue-modal',
-                 button_classes: 'block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100',
-                 button_text: 'Deliver again',
-                 title: 'Deliver again',
-                 confirm_button: link_to("Deliver again", club_issue_deliver_path(issue.club, issue), method: :post, class: 'button secondary warning', data: { turbo_method: :post }) do %>
-        <p>Send this issue to every member again, right now?</p>
-      <% end if allowed_to?(:update?, issue) && issue.sent? %>
-      <%= render 'shared/modal',
-                 modal_id: 'see-issue-modal',
-                 button_classes: 'block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100',
-                 button_text: 'Preview Issue',
-                 title: 'Preview Issue',
-                 confirm_button: link_to('Preview Issue', club_issue_path(issue.club, issue), class: 'button secondary warning' ) do %>
-        <p>Peek at this issue now?</p>
-        <p>It's more fun to wait until it lands in your inbox, after everyone answers.</p>
-      <% end unless issue.sent? %>
-      <%= link_to "View Issue", club_issue_path(issue.club, issue), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" if issue.sent? %>
-    </div>
-</div>
-
-    </div>
-    <div class="">
-      <hgroup>
-        <h2 class=""><%= issue.title %></h2>
-        <p class="text-xs mt-2">
-          <% if issue.sent? %>
-            Sent:<br> <%= I18n.l(issue.sent_at, format: "%a %b %d, %Y at %I:%M %p %Z") %>
-          <% elsif issue.in_progress? %>
-            Goes out:<br> <%= I18n.l(issue.deliver_at, format: "%a %b %d, %Y at %I:%M %p %Z") %>
-          <% elsif issue.upcoming? %>
-            Opens for answers:<br> <%= I18n.l(issue.open_at, format: "%a %b %d, %Y at %I:%M %p %Z") %>
-          <% end %>
-        </p>
-      </hgroup>
-    </div>
-    </div>
-    <%= link_to "Answer now", club_issue_new_reply_path(issue.club, issue), class: "justify-end button text-center #{issue.in_progress? ? '' : 'secondary'}" if issue.waiting_for_reply?(issue.club.membership(current_user))%>
-    <%= link_to "Edit answer", club_issue_edit_reply_path(issue.club, issue), class: "justify-end button text-center" if issue.answered_by?(issue.club.membership(current_user)) && !issue.sent? %>
-    <%= link_to "View", club_issue_path(issue.club, issue), class: "justify-end button text-center" if issue.sent? %>
+    <h2 class="mb-0 mt-1 font-serif text-2xl font-semibold tracking-tight"><%= issue.title %></h2>
+    <p class="meta mb-0 mt-1">
+      <% if issue.sent? %>
+        Sent <%= going_out(issue.sent_at) %>
+      <% elsif issue.in_progress? %>
+        Goes out <%= going_out(issue.deliver_at) %>
+      <% elsif issue.upcoming? %>
+        Opens for answers <%= going_out(issue.open_at) %>
+      <% end %>
+    </p>
+  </div>
+  <% if issue.waiting_for_reply?(membership) %>
+    <%= link_to "Answer now", club_issue_new_reply_path(issue.club, issue), class: "button #{'secondary' unless issue.in_progress?}" %>
+  <% elsif issue.answered_by?(membership) && !issue.sent? %>
+    <%= link_to "Edit answer", club_issue_edit_reply_path(issue.club, issue), class: "button secondary" %>
+  <% elsif issue.sent? %>
+    <%= link_to "View", club_issue_path(issue.club, issue), class: "button secondary" %>
+  <% end %>
 </div>

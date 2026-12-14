@@ -1,40 +1,32 @@
-<div class="md:max-w-2xl md:mx-auto pt-15 overflow-auto">
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
-    <h1 class="text-2xl my-1"><%= @club.title %></h1>
-    <h3 class="text-lg"><%= @issue.title %> | <%= email_date(@issue.deliver_at, @member.time_zone) %></h3>
-    <hr class="my-1">
+<%= render "mailer/masthead", title: @club.title, kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @member.time_zone)}" %>
 
-    <p class="mt-5">Hello <%= @member.display_name %>,</p>
+<p>Hello <%= @member.display_name %>,</p>
 
-    <% if @last_call %>
-      <h2 class="text-xl mt-5">📣 Last call</h2>
-      <p class="mt-5">Nobody answered <%= @issue.title %> either. The crickets are getting comfortable.</p>
-      <p class="mt-5">If the next issue comes back empty too, I'll put <%= @club.title %> down for a nap and stop filling your inbox. No hard feelings. Anyone in the club can wake it up later.</p>
-    <% else %>
-      <h2 class="text-xl mt-5">🦗 Crickets</h2>
-      <p class="mt-5">Nobody answered <%= @issue.title %>, so instead of an empty newsletter you get this note. It happens. Life is busy.</p>
-      <p class="mt-5">If the next <%= pluralize(@issues_left, "issue") %> come back empty too, I'll pause the club so it stops cluttering your inbox.</p>
-    <% end %>
+<% if @last_call %>
+  <h2>📣 Last call</h2>
+  <p>Nobody answered <%= @issue.title %> either. The crickets are getting comfortable.</p>
+  <p>If the next issue comes back empty too, I'll put <%= @club.title %> down for a nap and stop filling your inbox. No hard feelings. Anyone in the club can wake it up later.</p>
+<% else %>
+  <h2>🦗 Crickets</h2>
+  <p>Nobody answered <%= @issue.title %>, so instead of an empty newsletter you get this note. It happens. Life is busy.</p>
+  <p>If the next <%= pluralize(@issues_left, "issue") %> come back empty too, I'll pause the club so it stops cluttering your inbox.</p>
+<% end %>
 
-    <% if @next_issue %>
-      <%= render "mailer/button", label: "Answer the next issue", url: club_issue_new_reply_url(@club, @next_issue) %>
-      <p class="mt-5">One answer from anyone keeps the club going. Even a short one counts.</p>
-    <% end %>
+<% if @next_issue %>
+  <%= render "mailer/button", label: "Answer the next issue", url: club_issue_new_reply_url(@club, @next_issue) %>
+  <p>One answer from anyone keeps the club going. Even a short one counts.</p>
+<% end %>
 
-    <% if @member.can_manage? %>
-      <h2 class="text-xl mt-8">🛠️ For the club owner</h2>
-      <p class="mt-3">A few things that tend to help:</p>
-      <ul class="mt-3 list-disc pl-5">
-        <li>Send it less often, so there's more to say each time.</li>
-        <li>Ask fewer questions, or swap them for ones that are easier to answer.</li>
-        <li>Invite someone new to stir things up.</li>
-        <li>Nudge a friend directly. A text still works wonders.</li>
-      </ul>
-      <div class="mt-5 text-center">
-        <%= link_to "Change club settings", edit_club_url(@club), class: "underline" %>
-      </div>
-    <% end %>
+<% if @member.can_manage? %>
+  <h2>🛠️ For the club owner</h2>
+  <p>A few things that tend to help:</p>
+  <ul style="margin: 0 0 16px; padding-left: 20px;">
+    <li>Send it less often, so there's more to say each time.</li>
+    <li>Ask fewer questions, or swap them for ones that are easier to answer.</li>
+    <li>Invite someone new to stir things up.</li>
+    <li>Nudge a friend directly. A text still works wonders.</li>
+  </ul>
+  <p><%= link_to "Change club settings", edit_club_url(@club) %></p>
+<% end %>
 
-    <%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>
-  </div>
-</div>
+<%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>

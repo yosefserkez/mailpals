@@ -52,8 +52,8 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
   test "a past page leaves out sections nobody wrote in" do
     sign_in_as @bob
     get club_issue_path(@club, @first)
-    assert_select "h3", text: I18n.t("clubs.sections.photo_wall.title")
-    assert_select "h3", text: I18n.t("clubs.sections.shout_outs.title"), count: 0
+    assert_select "h2", text: I18n.t("clubs.sections.photo_wall.title")
+    assert_select "h2", text: I18n.t("clubs.sections.shout_outs.title"), count: 0
   end
 
   test "admins find their tools on a sent issue, members don't" do

@@ -38,9 +38,6 @@ en:
       title:
         title: "Name"
         description: "The name of your MailPals club."
-      theme:
-        title: "Theme"
-        description: "Choose a visual theme for your MailPals club."
       sections:
         title: "Sections"
         description: "Pick the sections for each issue."

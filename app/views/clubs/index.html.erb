@@ -2,7 +2,7 @@
     newsletter), one tip for a new member, the clubs list, and Helpful bits at the end. %>
 <% if @clubs_list.pending.any? %>
   <section id="pending-invites" class="mb-6 grid gap-3">
-    <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">Invites</h2>
+    <%= component "section_label", title: "Invites" %>
     <%= render partial: "clubs/pending_club", collection: @clubs_list.pending, as: :club %>
   </section>
 <% end %>

@@ -37,9 +37,11 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     get club_issue_path(@club, @issue)
     assert_response :success
     assert_select "h1", "Alice's Club"
-    assert_select "h3", @question.prompt
-    assert_select "div", /Bob's big week/
-    assert_select "button", /Comments \(0\)/
+    assert_select "[data-masthead] h1", "Alice's Club"
+    assert_select "h2", @question.prompt
+    assert_select "[data-answer-words]", /Bob's big week/
+    assert_select "[data-comment-thread] button", "Reply"
+    assert_select "[data-comment]", count: 0
   end
 
   test "issue edit for owner" do
@@ -147,7 +149,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @alice
     get club_issue_answer_path(@club, @issue, answer)
     assert_response :success
-    assert_select "p", @question.prompt
+    assert_select "h1", @question.prompt
     assert_select "form[action=?]", club_issue_answer_comments_path(@club, @issue, answer)
   end
 
@@ -168,7 +170,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @alice
     post club_issue_answer_comments_path(@club, @issue, answer), params: { comment: { content: "Streamed" } }, as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[action=prepend][target=?]", "comments-#{answer.id}"
+    assert_select "turbo-stream[action=append][target=?]", "comments-#{answer.id}"
   end
 
   test "own comment does not send a notification" do

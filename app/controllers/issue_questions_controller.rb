@@ -3,17 +3,18 @@ class IssueQuestionsController < ApplicationController
   before_action :authorize_issue
   before_action :set_issue_question, only: [ :edit, :update, :destroy ]
 
-  # GET /issue_questions or /issue_questions.json
+  # The questions are edited on the issue's edit page; these pages send you there.
   def index
     @issue_questions = @issue.issue_questions.questions
     @sections = @issue.issue_questions.sections
+    respond_to do |format|
+      format.html { redirect_to edit_club_issue_path(@issue.club, @issue) }
+      format.json
+    end
   end
 
-  # GET /issue_questions/1 or /issue_questions/1.json
   def show
-    @issue_questions = @issue.issue_questions.questions
-    @sections = @issue.issue_questions.sections
-    render :index
+    redirect_to edit_club_issue_path(@issue.club, @issue)
   end
 
   # GET /issue_questions/new

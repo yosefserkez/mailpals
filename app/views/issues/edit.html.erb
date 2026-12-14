@@ -1,19 +1,21 @@
-<div class="w-full">
-  <h3 class="mt-2">Questions</h3>
-  <p class="subtitle">These questions show up in <%= @issue.title %> under Questions.</p>
+<% content_for :title, "Edit #{@issue.title} · #{@issue.club.title}" %>
+<%= component "page_header", title: "Edit #{@issue.title}", back: club_issues_path(@issue.club), back_label: @issue.club.title %>
 
-  <div id="issue-questions" class="space-y-4">
+<section class="mb-12">
+  <h2 class="m-0">Questions</h2>
+  <p class="hint mb-2">These questions show up in <%= @issue.title %> under Questions.</p>
+
+  <div id="issue-questions" class="rows">
     <%= render @issue.questions %>
   </div>
-  <div class="">
-    <%= render 'shared/modal',
-               modal_id: 'new-question-modal',
-               button_classes: 'button secondary mt-4',
-               button_text: '+ Add Question',
-               title: 'Add a question',
-               content: render('issue_questions/form', issue_question: @issue.issue_questions.build) %>
+  <div class="mt-4">
+    <%= render "shared/modal",
+          modal_id: "new-question-modal",
+          button_classes: "button secondary",
+          button_text: "Add a question",
+          title: "Add a question",
+          content: render("issue_questions/form", issue_question: @issue.issue_questions.build) %>
   </div>
+</section>
 
-  <div class="my-12">
-    <%= render 'form', issue: @issue %>
-  </div>
+<%= render "form", issue: @issue %>

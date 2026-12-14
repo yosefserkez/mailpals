@@ -7,7 +7,7 @@
   card = up_next.current
 %>
 <%= turbo_frame_tag "up_next" do %>
-  <section id="up-next" class="frame p-4 grid gap-4 shadow-[3px_3px_0_0_var(--primary-color)]" aria-label="Up next"
+  <section id="up-next" class="card grid gap-4 p-4 shadow-[3px_3px_0_0_rgb(var(--ink))] sm:p-6" aria-label="Up next"
            data-controller="up-next" data-up-next-focus-value="<%= focus.present? %>">
     <% if card %>
       <%
@@ -26,14 +26,14 @@
         answered, members = up_next.answered_count(issue)
       %>
       <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0 text-sm text-[var(--secondary-color)]">
-          <p class="break-words"><%= link_to club.title, club_issues_path(club), class: "font-bold text-[var(--primary-color)] underline", data: { turbo_frame: "_top" } %> · <%= link_to issue.title, club_issue_path(club, issue), class: "underline", title: "See the whole issue", data: { turbo_frame: "_top" } %></p>
+        <div class="meta min-w-0">
+          <p class="break-words"><%= link_to club.title, club_issues_path(club), class: "font-semibold text-ink hover:underline underline-offset-4", data: { turbo_frame: "_top" } %> · <%= link_to issue.title, club_issue_path(club, issue), class: "underline", title: "See the whole issue", data: { turbo_frame: "_top" } %></p>
           <p>Goes out <%= going_out(issue.deliver_at) %></p>
         </div>
         <% if saved %>
-          <p class="shrink-0 py-1 text-sm font-bold text-[var(--success-color)] animate-fade-out" role="status">✓ Saved</p>
+          <p class="shrink-0 py-1 text-sm font-bold text-action animate-fade-out" role="status">✓ Saved</p>
         <% elsif total > 1 %>
-          <p class="shrink-0 rounded border border-dashed border-gray-400 px-2 py-1 text-xs font-bold tabular-nums text-[var(--secondary-color)]"
+          <p class="chip shrink-0"
              aria-label="Question <%= position %> of <%= total %>"><%= position %> of <%= total %></p>
         <% end %>
       </div>
@@ -49,10 +49,10 @@
 
         <div data-draft-question="<%= question.id %>">
           <% unless question.section == "questions" %>
-            <p class="text-sm font-bold"><%= t("#{question.section}.title", scope: [:clubs, :sections]) %></p>
+            <p class="kicker mb-1"><%= t("#{question.section}.title", scope: [:clubs, :sections]) %></p>
           <% end %>
           <div class="mb-3 flex items-start justify-between gap-3">
-            <h2 class="text-lg font-bold leading-snug"><%= question.prompt %></h2>
+            <h2 class="m-0 font-serif text-question font-semibold tracking-tight"><%= question.prompt %></h2>
             <%= render "answers/draft_mark", question_id: question.id, drafted: draft.present?, saved_content: saved_answer.content %>
           </div>
           <%= render "answers/field", form: form, answer: saved_answer, saved: saved_answer, draft: draft, drafting: true, paths: paths,
@@ -60,10 +60,10 @@
         </div>
 
         <div class="flex items-center justify-between gap-4" data-up-next-target="actions">
-          <button type="submit" form="up-next-skip" class="button minimal py-2">Skip for now</button>
-          <button type="submit" class="button success px-5 py-2.5 text-base" data-turbo-submits-with="Saving…">Save and next</button>
+          <button type="submit" form="up-next-skip" class="button minimal">Skip for now</button>
+          <button type="submit" class="button px-5" data-turbo-submits-with="Saving…">Save and next</button>
         </div>
-        <p class="text-xs text-[var(--secondary-color)] empty:hidden" data-answer-draft-target="status" aria-live="polite"></p>
+        <p class="meta empty:hidden" data-answer-draft-target="status" aria-live="polite"></p>
       <% end %>
 
       <%= form_with url: clubs_path, method: :get, id: "up-next-skip", class: "hidden", hidden: true do %>
@@ -72,7 +72,7 @@
         <% end %>
       <% end %>
 
-      <p class="border-t border-gray-200 pt-3 text-sm text-[var(--secondary-color)]" data-answered-count>
+      <p class="meta border-t border-rule pt-3" data-answered-count>
         <% if answered.zero? %>
           Nobody in <%= club.title %> has answered yet. Be the first.
         <% else %>
@@ -80,15 +80,15 @@
         <% end %>
       </p>
     <% elsif up_next.all_skipped? %>
-      <p class="text-lg font-bold">That's the lot for now.</p>
-      <p>You skipped the rest for now. They'll wait. <%= link_to "Go through them again", clubs_path, class: "underline" %></p>
+      <p class="m-0 font-serif text-xl font-semibold">That's the lot for now.</p>
+      <p>You skipped the rest for now. They'll wait. <%= link_to "Go through them again", clubs_path, class: "link" %></p>
     <% else %>
       <% if saved %>
-        <p class="text-sm font-bold text-[var(--success-color)]" role="status">✓ Saved</p>
+        <p class="text-sm font-bold text-action" role="status">✓ Saved</p>
       <% end %>
-      <p class="text-lg font-bold">You're all caught up ✨</p>
+      <p class="m-0 font-serif text-xl font-semibold">You're all caught up ✨</p>
       <% if (next_issue = up_next.next_issue) %>
-        <p class="text-[var(--secondary-color)]">
+        <p class="text-muted">
           <%= next_issue.club.title %>'s <%= next_issue.title %> goes out <%= going_out(next_issue.deliver_at) %>.
         </p>
       <% end %>

@@ -1,6 +1,35 @@
 module MailerHelper
   include TextFormattingHelper
 
+  # The design system's light colours, as hex: mail clients can't read the CSS variables
+  # the web uses (DESIGN.md, "Email"). Mail views write these inline, never Tailwind
+  # colour classes and never var(--…).
+  COLORS = {
+    paper: "#f6f3ec",
+    sheet: "#fffdf8",
+    ink: "#1f1c18",
+    muted: "#6a645a",
+    rule: "#e3ddd1",
+    accent: "#b8262f",
+    action: "#0b7a3b",
+    action_ink: "#ffffff",
+    highlight: "#fbefc4"
+  }.freeze
+
+  # Georgia stands in for Source Serif 4: every mail client has it.
+  SERIF = "Georgia, 'Times New Roman', serif".freeze
+  SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif".freeze
+
+  # "Answers from Ana, Bob and Cy, and 4 photos." The newsletter's first line and its
+  # inbox preview.
+  def issue_summary_line(names, photo_count)
+    return "This issue went out quiet." if names.empty?
+
+    line = "Answers from #{names.to_sentence}"
+    line += ", and #{pluralize(photo_count, "photo")}" if photo_count.positive?
+    "#{line}."
+  end
+
   # A date as the member reads it. Pass Member#time_zone: a UTC date can be a day off.
   def email_date(time, zone, format = "%B %-d, %Y")
     time.in_time_zone(zone).strftime(format)

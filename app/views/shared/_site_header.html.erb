@@ -1,0 +1,26 @@
+<%# locals: (crumbs: []) %>
+<%# The top of every signed-in member page: the logo on the left (home), the account menu
+    on the right, and under them the way back up: crumbs: [[label, path]], the pages above
+    this one, each a link. The page's own title is on the page, not here. DESIGN.md, "Components". %>
+<div class="mb-6 grid gap-3" data-site-header>
+  <div class="flex items-center justify-between gap-4">
+    <%= link_to root_path, class: "shrink-0" do %>
+      <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "w-20" %>
+    <% end %>
+    <% if current_user %>
+      <%= render "shared/account_menu" %>
+    <% end %>
+  </div>
+  <% if crumbs.any? %>
+    <nav aria-label="Breadcrumb" class="meta min-w-0">
+      <ol class="m-0 flex list-none flex-wrap items-center gap-x-1.5 p-0">
+        <% crumbs.each_with_index do |(label, path), index| %>
+          <li class="ml-0 flex min-w-0 items-center gap-1.5">
+            <% if index.positive? %><span aria-hidden="true" class="text-faint">/</span><% end %>
+            <%= link_to label, path, class: "truncate hover:text-ink hover:underline underline-offset-4" %>
+          </li>
+        <% end %>
+      </ol>
+    </nav>
+  <% end %>
+</div>

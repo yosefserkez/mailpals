@@ -1,3 +1,3 @@
-<div class="">
-  <%= render "form", club: @club %>
-</div>
+<% content_for :title, "Settings · #{@club.title}" %>
+<%= component "page_header", title: "Settings", level: 2, subtitle: "Changes save as you go." %>
+<%= render "form", club: @club %>

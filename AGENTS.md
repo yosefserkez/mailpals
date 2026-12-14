@@ -9,12 +9,15 @@ MailPals sends private group newsletters. A club picks questions, members answer
 - The app adds convenience (nudges, the badge, drafts, sharing). It never gates anything. A member who never installs it misses nothing.
 - Say no to feature sprawl. Before you add a setting, ask if a good default removes the need.
 - All copy that users see follows [COPY.md](COPY.md).
+- Everything users see follows [DESIGN.md](DESIGN.md): colour tokens, the two typefaces, the shared partials and the email rules. Read it before you build or restyle a page or an email.
 
 ## Stack
 
 Rails 8.1, Ruby 4.0.10 (`.ruby-version`), SQLite, Solid Queue, Hotwire (Turbo, Stimulus, importmap), Tailwind v3, Resend for mail, Kamal 2 on one Hetzner server.
 
 Stay on Tailwind v3. v4 output breaks the premailer email inlining.
+
+There are two Tailwind builds: the site (`config/tailwind.config.js` → `app/assets/builds/tailwind.css`) and email (`config/tailwind.mailer.config.js` → `lib/assets/builds/mailer.css`, `lib/tasks/mailer_css.rake`). `bin/rails tailwindcss:build` makes both; `bin/dev` watches both.
 
 ## Commands
 
@@ -105,13 +108,17 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 3. Internal links never use `target="_blank"`: that leaves the app.
 4. If members get an email for a new event, ask whether they also want a nudge. Send it through `PushNotification`.
 5. Copy for nudges follows COPY.md: emoji, club name, then a short line.
+6. It follows the DESIGN.md checklist: tokens only, light and dark, shared partials, 44px targets.
 
 ## Code conventions
 
 - Authorization uses `action_policy` (`app/policies`). Check every new controller action against a policy.
 - Mailers have HTML views. Premailer inlines the CSS and builds the text part. Every email to a member carries an unsubscribe link.
 - Put mail previews in `test/mailers/previews`.
-- Member emails end with `mailer/_footer` (the leave link, small and grey) and use `mailer/_button` for the one main action. No flexbox or grid in mail: Gmail drops `flex-direction`.
+- Views use the design tokens (`text-ink`, `bg-sheet`, `border-rule`, `text-muted`…) and component classes (`.button`, `.card`, `.kicker`…) from DESIGN.md, never raw greys, hex or `var(--…)` classes. Repeated page parts are partials in `app/views/shared/components/`, rendered with `component "name", …`.
+- There are no club themes. Light and dark follow the device (`prefers-color-scheme`).
+- Member emails start with `mailer/_masthead`, end with `mailer/_footer` (the leave link, small and grey) and use `mailer/_button` for the one main action. Colours and fonts come from `MailerHelper::COLORS`, `SERIF` and `SANS` as inline styles. No flexbox or grid in mail: Gmail drops `flex-direction`.
+- The newsletter keeps every answer, but "Read it on MailPals" comes before the first answer, above Gmail's 102 KB clip. Keep it under that size (DESIGN.md, "Email").
 - Times in member emails use `Member#time_zone` (the user's zone, else the club's) through `email_date` and `email_time`. A user's UTC means "not known yet".
 - Use `generates_token_for` for links that act without login. Bind the token to the state it acts on, so a state change voids it.
 - A GET request never changes state. Mail scanners open links.
@@ -125,6 +132,9 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 - Write the failing test first for behavior changes.
 
 ## Gotchas
+
+- Never link the site's stylesheet in mail. Premailer copies Tailwind's preflight `--tw-*` variables onto every element, and a newsletter grows past Gmail's clip.
+- `outline` is a Tailwind utility. Don't name a CSS variant after a utility.
 
 - `bin/rails db:migrate` also rewrites `db/cable_schema.rb`, `db/cache_schema.rb` and `db/queue_schema.rb`. Restore them with `git checkout` unless you changed those databases.
 - Stage files by name. Never use `git add -A`.

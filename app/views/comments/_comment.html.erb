@@ -1,9 +1,7 @@
-<div id="<%= dom_id comment %>" class="p-1.5 bg-gray-50 text-gray-700 rounded text-xs <%= params[:comment] == comment.id.to_s ? 'bg-yellow-200' : '' %>">
-  <p class="flex justify-between">
-    <span class="font-medium text-gray-500"><%= comment.member.display_name %></span>     
-    <span class="text-gray-300 text-xs ml-2">
-      <%= time_ago_in_words(comment.created_at) %> ago
-    </span>
-  </p>
-  <%= format_and_sanitize_text(comment.content) %>
+<%# One comment under an answer: who and when on a meta line, the words in the serif, a
+    size down from the answer. The one a comment email linked to is highlighted. %>
+<% picked = params[:comment] == comment.id.to_s %>
+<div id="<%= dom_id comment %>" class="scroll-mt-6 <%= picked ? '-mx-2 rounded bg-highlight px-2 py-1' : '' %>" data-comment>
+  <p class="meta m-0"><span class="font-semibold text-ink"><%= comment.member.display_name %></span> · <%= time_ago_in_words(comment.created_at) %> ago</p>
+  <div class="font-serif text-base leading-relaxed text-ink [&_p+p]:mt-2 [&_p]:m-0"><%= format_and_sanitize_text(comment.content) %></div>
 </div>

@@ -1,0 +1,19 @@
+<%# locals: (answer:) %>
+<%# Under an answer on the issue page: a quiet "Reply", then the comments, small and set
+    in under a rule, oldest first. Comments are nice but they're not the newsletter, so
+    nothing here is louder than the answer above it. An email's Reply link opens the form
+    (?comment_on=), and a comment email's link highlights its comment (?comment=). %>
+<% comments = answer.comments.sort_by(&:created_at) %>
+<div class="mt-2" data-comment-thread>
+  <div class="meta">
+    <%= render "shared/modal",
+          modal_id: "new-comment-modal-#{answer.id}",
+          button_classes: "-my-2 py-2 hover:text-ink hover:underline underline-offset-4",
+          button_text: "Reply",
+          title: "Reply to #{answer.member.display_name}",
+          subtitle: answer.issue_question.prompt,
+          content: render("comments/form", comment: Comment.new, answer: answer),
+          open_on_connect: params[:comment_on] == answer.id.to_s %>
+  </div>
+  <div id="comments-<%= answer.id %>" class="mt-3 grid gap-3 border-l-2 border-rule pl-4 empty:hidden"><% comments.each do |comment| %><%= render comment %><% end %></div>
+</div>

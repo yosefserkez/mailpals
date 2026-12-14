@@ -3,23 +3,30 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
-    <style>
-      /* Email styles need to be inline */
-    </style>
+    <%# Light only: our colours are written out for paper. Clients that darken mail on
+        their own still get a readable page. %>
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <%# The email stylesheet, not the site's (config/tailwind.mailer.config.js says why).
+        Premailer inlines it and drops the link. %>
+    <%= stylesheet_link_tag "mailer" %>
   </head>
 
-  <%# No flexbox or grid here. Gmail keeps display: flex but drops flex-direction, so
-      the body's children sat side by side and the footer became a right-hand column.
-      Plain blocks inside a table stack the same way in every mail client. %>
-  <body style="margin: 0; padding: 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
+  <%# A sheet of paper on the desk, like the site. No flexbox or grid here: Gmail keeps
+      display: flex but drops flex-direction. Plain blocks inside a table stack the same
+      way in every mail client. Colours: MailerHelper::COLORS. %>
+  <% colors = MailerHelper::COLORS %>
+  <body style="margin: 0; padding: 0; background-color: <%= colors[:paper] %>;">
+    <% if content_for?(:preheader) %>
+      <%# The line inboxes show after the subject. Hidden in the email itself. %>
+      <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: <%= colors[:paper] %>;"><%= yield :preheader %></div>
+    <% end %>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: <%= colors[:paper] %>;">
       <tr>
-        <td align="center" valign="top" style="padding: 16px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 650px;">
+        <td align="center" valign="top" style="padding: 16px 8px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 640px; background-color: <%= colors[:sheet] %>; border: 1px solid <%= colors[:rule] %>; border-radius: 8px;">
             <tr>
-              <td align="left" valign="top">
+              <td align="left" valign="top" style="padding: 28px 24px; font-family: <%= MailerHelper::SANS %>; font-size: 16px; line-height: 1.6; color: <%= colors[:ink] %>;">
                 <%= yield %>
               </td>
             </tr>

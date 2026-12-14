@@ -3,6 +3,8 @@
 
 Made by: <%= @issue.club.members.active.pluck(:display_name).join(', ') %>
 
+Read it on MailPals: <%= club_issue_url(@club, @issue) %>
+
 <% @issue.sections_questions_answers(nil, @club.visible_members(@member)).each do |section| %>
 <%= t(section[:key], scope: [:clubs, :sections]) unless section[:key] == "questions" %>
 

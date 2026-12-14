@@ -19,17 +19,17 @@
   order_name = "answers[#{question_id}][order][]"
   removing = removing.map(&:to_s)
   row = "ml-0 flex shrink-0 snap-start flex-col gap-1"
-  tile = "relative flex h-40 min-w-[9rem] justify-center overflow-hidden rounded bg-gray-100"
+  tile = "relative flex h-40 min-w-[9rem] justify-center overflow-hidden rounded bg-ink/5"
   saved_captions = answer.persisted? ? answer.photo_captions : {}
   draft_captions = draft ? draft.photo_captions : {}
   caption_value = ->(attachment) { draft_captions.fetch(attachment.blob_id.to_s, saved_captions[attachment.blob_id.to_s]) }
   caption_name = ->(attachment) { "answers[#{question_id}][captions][#{attachment.blob_id}]" }
   caption_input = { placeholder: "Add a caption", maxlength: Answer::MAX_CAPTION, autocomplete: "off", enterkeyhint: "done",
-                    class: "w-0 min-w-full rounded border border-gray-300 px-2 py-1.5 text-sm", aria: { label: "Caption" } }
+                    class: "w-0 min-w-full rounded border border-faint px-2 py-1.5 text-sm", aria: { label: "Caption" } }
   photo = "block h-full w-auto max-w-[70vw] object-contain sm:max-w-sm"
   view = "absolute inset-0 cursor-zoom-in"
   close = "absolute right-1 top-1 grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-black/60 text-sm leading-none text-white"
-  tag = "pointer-events-none absolute bottom-1 left-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900"
+  tag = "pointer-events-none absolute bottom-1 left-1 rounded bg-highlight px-1.5 py-0.5 text-[10px] font-bold text-ink"
 %>
 <div class="grid gap-2"
      <% if drafting %>
@@ -50,7 +50,7 @@
     <div class="h-40 w-24 shrink-0" data-photo-upload-target="add">
       <input type="file" id="<%= input_id %>" name="answers[<%= question_id %>][images][]" accept="image/*" multiple
              class="peer !sr-only" data-photo-upload-target="picker" data-action="change->photo-upload#pick">
-      <label for="<%= input_id %>" class="grid h-full w-full cursor-pointer place-items-center rounded border-2 border-dashed border-gray-300 text-center text-xs text-[var(--secondary-color)] hover:border-gray-500 peer-focus-visible:ring-2">
+      <label for="<%= input_id %>" class="grid h-full w-full cursor-pointer place-items-center rounded border-2 border-dashed border-faint text-center text-xs text-muted hover:border-ink peer-focus-visible:ring-2">
         <span><span class="block text-2xl" aria-hidden="true">📷</span>Add photo</span>
       </label>
     </div>
@@ -74,7 +74,7 @@
                 <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
               </label>
               <label for="<%= switch_id %>" class="absolute inset-0 hidden cursor-pointer place-items-center peer-checked:grid peer-focus-visible:ring-2">
-                <span class="rounded bg-white/90 px-2 py-1 text-xs font-bold text-gray-900 shadow">Undo</span>
+                <span class="rounded bg-sheet/90 px-2 py-1 text-xs font-bold text-ink shadow">Undo</span>
               </label>
             </div>
             <%= text_field_tag caption_name.call(saved), caption_value.call(saved), id: nil, **caption_input %>
@@ -107,10 +107,10 @@
         <button type="button" class="<%= view %>" data-role="view" data-action="photo-viewer#open" aria-label="Open photo"></button>
         <span class="<%= tag %>" data-role="tag">Uploading</span>
         <span class="absolute inset-x-0 bottom-0 h-1 bg-black/20" data-role="bar">
-          <span class="block h-full w-0 bg-[var(--success-color)] transition-all" data-role="progress"></span>
+          <span class="block h-full w-0 bg-action transition-all" data-role="progress"></span>
         </span>
         <button type="button" class="absolute inset-0 hidden place-items-center bg-black/40" data-role="retry" data-action="photo-upload#retry">
-          <span class="rounded bg-white/90 px-2 py-1 text-xs font-bold text-gray-900 shadow">Try again</span>
+          <span class="rounded bg-sheet/90 px-2 py-1 text-xs font-bold text-ink shadow">Try again</span>
         </button>
         <button type="button" class="<%= close %>" data-action="photo-upload#removeDraft" title="Remove">
           <span aria-hidden="true">✕</span><span class="sr-only">Remove this photo</span>
@@ -120,8 +120,8 @@
     </li>
   </template>
 
-  <p class="text-xs text-[var(--secondary-color)]" data-photo-upload-target="hint">Up to <%= Answer::MAX_IMAGES %> photos.</p>
+  <p class="text-xs text-muted" data-photo-upload-target="hint">Up to <%= Answer::MAX_IMAGES %> photos.</p>
   <%# Shown once there are two photos to move (photo_sort_controller.js). %>
-  <p class="text-xs text-[var(--secondary-color)]" data-photo-sort-hint hidden>Press and hold a photo to move it.</p>
-  <p class="text-sm text-red-600" role="alert" data-photo-upload-target="error" hidden></p>
+  <p class="text-xs text-muted" data-photo-sort-hint hidden>Press and hold a photo to move it.</p>
+  <p class="text-sm text-danger" role="alert" data-photo-upload-target="error" hidden></p>
 </div>

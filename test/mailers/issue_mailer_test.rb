@@ -104,7 +104,8 @@ class IssueMailerTest < ActionMailer::TestCase
 
     html = assert_premailer_rendered(message)
     assert_equal "Mail Club", html.at_css("h1").text.strip
-    assert html.at_css("table.theme--base")
+    assert html.at_css("[data-masthead]")
+    assert html.at_css("[data-read-online] a[href*='/clubs/#{@club.id}/issues/#{@issue.id}']"), "expected Read it on MailPals near the top"
     assert html.at_css("a[href*='/unsubscribe/']"), "expected unsubscribe link"
     body = message.html_part.body.to_s
     assert_match "Bob answered this", body
@@ -261,7 +262,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
     leave = html.at_css("[data-email-footer] a[href*='/unsubscribe/']")
     assert leave, "expected the leave link in the footer"
-    assert_includes leave["style"], "#9ca3af"
+    assert_includes leave["style"], "#6a645a"
     assert_empty html.css("[data-email-footer] [data-email-button]")
   end
 

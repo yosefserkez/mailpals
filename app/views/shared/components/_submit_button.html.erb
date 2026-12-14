@@ -1,17 +1,10 @@
-<% text ||= 'Submit'
-   submits_with ||= nil
-   cancel_path ||= nil
-   cancel_action ||= nil %>
-
-<div class="flex space-x-4">
-   <%= form.submit text, data: {
-    controller: "submit-button",
-    turbo_submits_with: submits_with,
-    # action: "submit-button#disable" TODO: fix this on turbo stream (ie. submit question form)
-  }, class: 'button success' %>
+<%# locals: (form:, text: "Submit", submits_with: nil, cancel_path: nil, cancel_action: nil) %>
+<%# A form's main button, then a quiet Cancel beside it. DESIGN.md, "Components". %>
+<div class="flex items-center gap-6">
+  <%= form.submit text, data: { controller: "submit-button", turbo_submits_with: submits_with }, class: "button" %>
   <% if cancel_path %>
-    <%= link_to 'Cancel', cancel_path, class: 'button minimal' %>
+    <%= link_to "Cancel", cancel_path, class: "button minimal" %>
   <% elsif cancel_action %>
-    <%= button_tag 'Cancel', type: 'button', data: { action: cancel_action }, class: 'button minimal' %>
+    <%= button_tag "Cancel", type: "button", data: { action: cancel_action }, class: "button minimal" %>
   <% end %>
 </div>

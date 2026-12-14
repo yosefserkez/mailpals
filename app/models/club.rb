@@ -5,12 +5,10 @@ class Club < ApplicationRecord
   has_many :pending_issues, -> { unsent.chronological }, class_name: "Issue"
 
 
-  THEMES = %w[base cute retro dark].freeze
   PAUSE_REASONS = %w[owner admin inactivity].freeze
   SCHEDULE_ATTRIBUTES = %w[delivery_frequency delivery_day delivery_time timezone].freeze
   QUIET_ISSUES_BEFORE_PAUSE = 3
   QUIET_DAYS_BEFORE_PAUSE = 14
-  validates :theme, inclusion: { in: THEMES }
 
   validates :title, presence: true
   validates :title, length: { maximum: 60 }, safe_text: true, if: :will_save_change_to_title?

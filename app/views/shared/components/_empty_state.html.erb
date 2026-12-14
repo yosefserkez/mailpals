@@ -1,0 +1,12 @@
+<%# locals: (title:, hint: nil, action: nil) %>
+<%# Nothing here yet: one plain line, one muted line saying what will fill it, and an
+    optional action (HTML: a link or a button). DESIGN.md, "Components". %>
+<div class="card px-6 py-10 text-center" data-empty-state>
+  <p class="m-0 font-serif text-lg"><%= title %></p>
+  <% if hint %>
+    <p class="meta mx-auto mt-2 max-w-measure"><%= hint %></p>
+  <% end %>
+  <% if action %>
+    <div class="mt-4"><%= action %></div>
+  <% end %>
+</div>

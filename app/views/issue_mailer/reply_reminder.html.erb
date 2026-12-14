@@ -1,29 +1,21 @@
-<div class="md:max-w-2xl md:mx-auto pt-15 overflow-auto">
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
-    <h1 class="text-2xl my-1"><%= @club.title %></h1>
-    <h3 class="text-lg"><%= @issue.title %> | <%= email_date(@issue.deliver_at, @member.time_zone) %></h3>
-    <hr class="my-1">
+<%= render "mailer/masthead", title: @club.title, kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @member.time_zone)}" %>
 
-    <p class="mt-5">Hello <%= @member.display_name %>,</p>
+<p>Hello <%= @member.display_name %>,</p>
 
-    <% if @final %>
-      <p class="mt-5">This is the last reminder for this issue of <%= @club.title %>. It goes out tomorrow. Here are the questions:</p>
-    <% else %>
-      <p class="mt-5">The new issue of <%= @club.title %> is open. Here are the questions:</p>
-    <% end %>
+<% if @final %>
+  <p>This is the last reminder for this issue of <%= @club.title %>. It goes out tomorrow. Here are the questions:</p>
+<% else %>
+  <p>The new issue of <%= @club.title %> is open. Here are the questions:</p>
+<% end %>
 
-    <div class="mt-5">
-      <%= render "issue_mailer/questions", sections: @sections %>
-    </div>
+<%= render "issue_mailer/questions", sections: @sections %>
 
-    <% if @answered_names.any? %>
-      <p class="mt-5" data-answered><%= @answered_names.to_sentence %> already answered. Your answer goes in the same email.</p>
-    <% end %>
+<% if @answered_names.any? %>
+  <p data-answered><%= @answered_names.to_sentence %> already answered. Your answer goes in the same email.</p>
+<% end %>
 
-    <p class="mt-5">Answer by <strong data-deadline><%= email_time(@issue.deliver_at - 1.minute, @member.time_zone) %></strong>. Even a short answer counts.</p>
+<p>Answer by <strong data-deadline><%= email_time(@issue.deliver_at - 1.minute, @member.time_zone) %></strong>. Even a short answer counts.</p>
 
-    <%= render "mailer/button", label: "Answer now", url: @answer_url %>
+<%= render "mailer/button", label: "Answer now", url: @answer_url %>
 
-    <%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>
-  </div>
-</div>
+<%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>

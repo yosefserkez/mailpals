@@ -137,7 +137,6 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action=?]", clubs_path do
       assert_select "input[name='club[title]']"
-      assert_select "select[name='club[theme]'] option", Club::THEMES.size
       assert_select "button[type=submit]", "Create Club"
     end
   end
@@ -162,7 +161,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_difference "Club.count", 1 do
       assert_enqueued_jobs 2, only: IssueDeliveryJob do
         post clubs_path, params: { club: {
-          title: "New Club", theme: "retro", timezone: "UTC", default_number_questions: 2,
+          title: "New Club", timezone: "UTC", default_number_questions: 2,
           delivery_frequency: 7, delivery_time: 12, delivery_day: 3, sections: %w[questions photo_wall]
         } }
       end
@@ -170,7 +169,6 @@ class ClubsTest < ActionDispatch::IntegrationTest
     club = Club.last
     assert_redirected_to club_url(club)
     assert club.is_owner?(@alice)
-    assert_equal "retro", club.theme
     assert_equal 2, club.issues.count
   end
 

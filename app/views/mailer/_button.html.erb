@@ -1,10 +1,12 @@
-<%# locals: (label:, url:) %>
-<%# The main thing to do in an email. A table cell carries the color, so the button
-    shows in Outlook too, and the whole padded area is the link. %>
-<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin: 28px auto;" data-email-button>
+<%# locals: (label:, url:, full: false) %>
+<%# The one main thing to do in an email. A table cell carries the colour, so the button
+    shows in Outlook too, and the whole padded area is the link. full: true spans the
+    sheet, for the newsletter's "Read it on MailPals". Colours: MailerHelper::COLORS. %>
+<% colors = MailerHelper::COLORS %>
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" <%= 'width="100%"'.html_safe if full %> style="margin: 28px auto;<%= " width: 100%;" if full %>" data-email-button>
   <tr>
-    <td align="center" bgcolor="#098b40" style="border-radius: 10px; background-color: #098b40;">
-      <a href="<%= url %>" style="display: inline-block; padding: 14px 32px; border-radius: 10px; font-family: Inter, Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.2; color: #ffffff; text-decoration: none;"><%= label %></a>
+    <td align="center" bgcolor="<%= colors[:action] %>" style="border-radius: 8px; background-color: <%= colors[:action] %>;">
+      <a href="<%= url %>" style="display: <%= full ? "block" : "inline-block" %>; padding: 16px 32px; border-radius: 8px; font-family: <%= MailerHelper::SANS %>; font-size: 17px; font-weight: 700; line-height: 1.2; color: <%= colors[:action_ink] %>; text-align: center; text-decoration: none;"><%= label %></a>
     </td>
   </tr>
 </table>

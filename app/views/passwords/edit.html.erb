@@ -1,32 +1,13 @@
-<p style="color: red"><%= alert %></p>
+<% content_for :title, "Change your password · MailPals" %>
+<%= component "page_header", title: "Change your password", back: account_path, back_label: "Account settings" %>
+<% if alert.present? %><%= component "notice", message: alert, tone: :danger %><% end %>
 
-<h1>Change your password</h1>
-
-<%= form_with(url: password_path, method: :patch, class: "grid gap-2") do |form| %>
-
-  <div>
-    <%= form.label :password_challenge, class: "block" %>
-    <%= form.password_field :password_challenge, required: true, autofocus: true, autocomplete: "current-password" %>
-  </div>
-
-  <div>
-    <%= form.label :password, "New password", class: "block" %>
-    <%= form.password_field :password, required: true, autocomplete: "new-password" %>
-    <div>12 characters minimum.</div>
-  </div>
-
-  <div>
-    <%= form.label :password_confirmation, "Confirm new password", class: "block" %>
-    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
-  </div>
-
-  <div>
-    <%= form.submit "Save changes" %>
-  </div>
+<%= form_with(url: password_path, method: :patch, class: "grid max-w-sm gap-5") do |form| %>
+  <%= component "field", form: form, name: :password_challenge, label: "Current password", type: :password_field,
+        options: { required: true, autofocus: true, autocomplete: "current-password" } %>
+  <%= component "field", form: form, name: :password, label: "New password", type: :password_field, hint: "6 characters or more.",
+        options: { required: true, autocomplete: "new-password" } %>
+  <%= component "field", form: form, name: :password_confirmation, label: "Confirm new password", type: :password_field,
+        options: { required: true, autocomplete: "new-password" } %>
+  <div><%= form.submit "Save changes", class: "button" %></div>
 <% end %>
-
-<br>
-
-<div>
-  <%= link_to "← Account settings", account_path %>
-</div>

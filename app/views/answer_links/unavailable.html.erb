@@ -1,12 +1,9 @@
-<div class="max-w-2xl mx-auto py-8 px-4">
-  <div class="bg-white rounded-lg shadow p-6 text-center">
-    <% if @reason == :sent %>
-      <h1 class="text-2xl font-bold mb-4">This issue already went out</h1>
-      <p class="text-gray-600">Answers for it are closed. Sign in to read it, or to answer the next one.</p>
-    <% else %>
-      <h1 class="text-2xl font-bold mb-4">This link doesn't work anymore</h1>
-      <p class="text-gray-600">The link may be old, or the club may be taking a nap. Sign in to see your clubs.</p>
-    <% end %>
-    <p class="mt-6"><%= link_to "Sign in", sign_in_path, class: "button" %></p>
-  </div>
-</div>
+<% title = @reason == :sent ? "This issue already went out" : "This link doesn't work anymore" %>
+<%= component "message_page", title: title do %>
+  <% if @reason == :sent %>
+    <p class="m-0 text-muted">Answers for it are closed. Sign in to read it, or to answer the next one.</p>
+  <% else %>
+    <p class="m-0 text-muted">The link may be old, or the club may be taking a nap. Sign in to see your clubs.</p>
+  <% end %>
+  <div class="flex justify-end"><%= link_to "Sign in", sign_in_path, class: "button" %></div>
+<% end %>

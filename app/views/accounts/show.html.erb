@@ -1,13 +1,11 @@
 <% content_for :title, "Account settings · MailPals" %>
-<nav class="mb-6">
-  <%= link_to "← Clubs", clubs_path, class: "button minimal" %>
-</nav>
+<%= component "page_header", title: "Account settings", back: clubs_path, back_label: "Clubs",
+      subtitle: "Signed in as #{current_user.email}" %>
 
-<h1 class="text-xl font-bold">Account settings</h1>
-<p class="mb-6 text-sm text-[var(--secondary-color)]">Signed in as <%= current_user.email %></p>
-
-<ul class="divide-y divide-gray-200 border-y border-gray-200">
-  <li class="ml-0"><%= link_to "Change email", edit_identity_email_path, class: "block py-3" %></li>
-  <li class="ml-0"><%= link_to "Change password", edit_password_path, class: "block py-3" %></li>
-  <li class="ml-0"><%= link_to "Devices and sessions", sessions_path, class: "block py-3" %></li>
+<ul class="rows m-0 list-none p-0">
+  <% [ [ "Change email", edit_identity_email_path ], [ "Change password", edit_password_path ], [ "Devices and sessions", sessions_path ] ].each do |label, path| %>
+    <li class="ml-0">
+      <%= link_to label, path, class: "flex items-center justify-between py-4 after:text-muted after:content-['→']" %>
+    </li>
+  <% end %>
 </ul>

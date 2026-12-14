@@ -2,8 +2,12 @@
      older = @issue.older_issue
      newer = @issue.newer_issue
    end %>
-<div class="theme--<%= @issue.club.theme || 'base' %> md:max-w-2xl md:mx-auto pt-15 overflow-auto"
-     <% if @issue.sent? %>data-controller="page-flip" data-action="keydown@document->page-flip#keydown touchstart->page-flip#touchstart:passive touchend->page-flip#touchend"<% end %>>
+<% content_for :title, "#{@issue.title} · #{@issue.club.title}" %>
+<%# A newsletter on the web: one sheet of paper. On a phone it runs edge to edge, so the
+    words get the whole width; on a wider screen it sits on the desk with a paper stack
+    behind it (.journal-page). Questions are the headings, answers the reading text, and
+    comments stay small under them. DESIGN.md, "The newsletter". %>
+<div <% if @issue.sent? %>data-controller="page-flip" data-action="keydown@document->page-flip#keydown touchstart->page-flip#touchstart:passive touchend->page-flip#touchend"<% end %>>
   <% if @issue.sent? %>
     <%= render "issues/page_flip", issue: @issue, older: older, newer: newer, position: :top %>
   <% end %>
@@ -11,68 +15,62 @@
       data-photo-layout: a sideways row or stacked like the email, the member's choice
       (User#photo_layout). The CSS for "stacked" is in application.tailwind.css. %>
   <% photo_layout = current_user&.photo_layout || User::PHOTO_LAYOUTS.first %>
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible <%= 'journal-page frame p-4 md:p-8' if @issue.sent? %>"
-       data-photo-gallery data-photo-layout="<%= photo_layout %>"
-       data-controller="photo-layout" data-photo-layout-url-value="<%= preferences_path if current_user %>"
-       data-photo-layout-saved-at-value="<%= current_user&.preferences&.dig("photo_layout_set_at") %>">
-    <h1 class="my-1"><%= @issue.club.title %></h1>
-    <h3 class=""><%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %></h4>
-    <hr class="my-1">
-    <p class="text-sm m-0 secondary-color">Made by <%= @issue.club.members.active.pluck(:display_name).to_sentence %></p>
+  <article class="card -mx-4 mb-8 rounded-none border-x-0 px-5 py-8 sm:mx-0 sm:rounded-lg sm:border-x sm:px-10 sm:py-10 <%= 'journal-page' if @issue.sent? %>"
+           data-issue-sheet
+           data-photo-gallery data-photo-layout="<%= photo_layout %>"
+           data-controller="photo-layout" data-photo-layout-url-value="<%= preferences_path if current_user %>"
+           data-photo-layout-saved-at-value="<%= current_user&.preferences&.dig("photo_layout_set_at") %>">
+    <%= render "issues/masthead", issue: @issue %>
 
     <% sections = @issue.sections_questions_answers(nil, @issue.club.visible_members(@member || @issue.club.membership(current_user))) %>
     <%# A past page shows only what people wrote: no bare headings for sections nobody filled in. %>
     <% sections = sections.select { |section| section[:questions].any? { |qa| qa[:answers].any? { |answer| !answer.unanswered? } } } if @issue.sent? %>
     <% if @issue.sent? && sections.empty? %>
-      <p class="mt-10 text-center secondary-color" data-blank-page>Nobody wrote in this one. 🦗</p>
+      <p class="my-16 text-center font-serif text-lg text-muted" data-blank-page>Nobody wrote in this one. 🦗</p>
     <% end %>
     <%# The Row/Stack toggle sits once, by the first section with a row of photos. %>
     <% toggle_section = current_user && sections.find { |section| section[:questions].any? { |qa| qa[:answers].any? { |answer| answer.images.size > 1 } } } %>
+    <% first = true %>
     <% sections.each do |section| %>
-      <div class="mt-10">
-        <% if section[:key] != "questions" || section.equal?(toggle_section) %>
-          <div class="flex items-baseline justify-between gap-3">
-            <% if section[:key] != "questions" %>
-              <h3 class="font-semibold"><%= t("clubs.sections.#{section[:key]}.title") %></h3>
-            <% end %>
-            <% if section.equal?(toggle_section) %>
-              <%= render "issues/photo_layout_toggle", layout: photo_layout %>
-            <% end %>
-          </div>
-        <% end %>
-
-        <% section[:questions].each do |qa| %>
-          <div class="">
-            <% if qa[:question].section == "questions" %>
-              <h3 class="font-semibold"><%= qa[:question].prompt %></h3>
-            <% end %>
-            <div class="flex flex-col space-y-4 mt-4">
-              <%= render qa[:answers].reject(&:unanswered?) %>
+      <% section[:questions].each_with_index do |qa, index| %>
+        <%# Each question opens with a hairline, except the first on the page. %>
+        <section class="<%= first ? '' : 'mt-12 border-t border-rule pt-10' %>" data-question>
+          <% first = false %>
+          <% heading = section[:key] == "questions" ? qa[:question].prompt : (t("clubs.sections.#{section[:key]}.title") if index.zero?) %>
+          <% if heading || (index.zero? && section.equal?(toggle_section)) %>
+            <div class="flex items-start justify-between gap-4">
+              <% if heading %>
+                <h2 class="m-0 max-w-measure font-serif text-question font-semibold tracking-tight"><%= heading %></h2>
+              <% end %>
+              <% if index.zero? && section.equal?(toggle_section) %>
+                <%= render "issues/photo_layout_toggle", layout: photo_layout %>
+              <% end %>
             </div>
+          <% end %>
+          <div class="mt-6 grid gap-8">
+            <%= render qa[:answers].reject(&:unanswered?) %>
           </div>
-        <% end %>
-      </div>
+        </section>
+      <% end %>
     <% end %>
 
     <% if @issue.sent? %>
-      <p class="mt-10 mb-0 text-center secondary-color text-sm" aria-hidden="true">— <%= @issue.page_number %> —</p>
+      <p class="meta mb-0 mt-14 text-center" aria-hidden="true">— <%= @issue.page_number %> —</p>
     <% end %>
-  </div>
+  </article>
 
   <% if @issue.sent? %>
     <%= render "issues/page_flip", issue: @issue, older: older, newer: newer, position: :bottom %>
   <% end %>
 
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8">
-    <% if @issue.club.upcoming_issue.present? %>
-      <div class="mt-10 text-center">
-        The next issue of <a href="<%= club_url(@issue.club) %>" class="italic underline underline-offset-2"><%= @issue.club.title %></a> arrives
-        on <strong><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %></strong>.
-      </div>
-    <% end %>
+  <% if @issue.club.upcoming_issue.present? %>
+    <p class="mb-8 mt-10 text-center text-muted">
+      The next issue of <%= link_to @issue.club.title, club_url(@issue.club), class: "link text-ink" %> arrives
+      on <strong class="text-ink"><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %-d, %Y") %></strong>.
+    </p>
+  <% end %>
 
-    <% if @issue.sent? && allowed_to?(:update?, @issue) %>
-      <%= render "issues/admin_tools", issue: @issue %>
-    <% end %>
-  </div>
+  <% if @issue.sent? && allowed_to?(:update?, @issue) %>
+    <%= render "issues/admin_tools", issue: @issue %>
+  <% end %>
 </div>

@@ -1,34 +1,15 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "Devices and sessions · MailPals" %>
+<%= component "page_header", title: "Devices and sessions", back: account_path, back_label: "Account settings",
+      subtitle: "Everywhere you're signed in to MailPals. Sign out of any you don't recognise." %>
 
-<h1>Devices and sessions</h1>
-
-<div id="sessions">
+<ul id="sessions" class="rows m-0 list-none p-0">
   <% @sessions.each do |session| %>
-    <div id="<%= dom_id session %>">
-      <p>
-        <strong>Browser:</strong>
-        <%= session.user_agent %>
-      </p>
-
-      <p>
-        <strong>IP address:</strong>
-        <%= session.ip_address %>
-      </p>
-
-      <p>
-        <strong>Signed in:</strong>
-        <%= session.created_at %>
-      </p>
-
-    </div>
-    <p>
-      <%= button_to "Sign out", session, method: :delete %>
-    </p>
+    <li id="<%= dom_id session %>" class="ml-0 flex items-start justify-between gap-4 py-4">
+      <div class="min-w-0">
+        <p class="m-0 break-words text-sm"><%= session.user_agent %></p>
+        <p class="meta m-0 mt-1"><%= session.ip_address %> · Signed in <%= time_ago_in_words(session.created_at) %> ago</p>
+      </div>
+      <%= button_to "Sign out", session, method: :delete, class: "button minimal shrink-0 text-sm" %>
+    </li>
   <% end %>
-</div>
-
-<br>
-
-<div>
-  <%= link_to "← Account settings", account_path %>
-</div>
+</ul>

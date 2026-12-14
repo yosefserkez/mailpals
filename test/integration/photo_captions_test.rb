@@ -67,7 +67,7 @@ class PhotoCaptionsTest < ActionDispatch::IntegrationTest
     assert_select "figure figcaption", text: "#{@bob.display_name} Top of the hill" do
       assert_select "strong", @bob.display_name
     end
-    assert_select "#answer-#{Answer.find_by!(member: @bob, issue_question: @question).id} .bg-amber-50", count: 0, message: "no name bar without words"
+    assert_select "#answer-#{Answer.find_by!(member: @bob, issue_question: @question).id} [data-answer-words]", count: 0, message: "no words of its own"
     assert_select "button[data-photo-caption=?][data-photo-text=?]", @bob.display_name, "Top of the hill"
 
     message = IssueMailer.deliver_issue(@bob, @issue).tap(&:deliver_now)

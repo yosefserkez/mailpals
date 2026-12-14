@@ -1,0 +1,9 @@
+<%# locals: (form:, name:, label: nil, hint: nil, type: :text_field, options: {}) %>
+<%# One labelled form field: label, control, hint, and its errors. DESIGN.md, "Components". %>
+<% errors = form.object&.errors&.full_messages_for(name).to_a %>
+<div class="grid" data-field="<%= name %>">
+  <%= form.label name, label, class: "label" %>
+  <%= form.public_send(type, name, { class: "input" }.merge(options)) %>
+  <% if hint %><span class="hint"><%= hint %></span><% end %>
+  <% errors.each do |message| %><span class="field-error"><%= message %></span><% end %>
+</div>
