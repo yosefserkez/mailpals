@@ -8,7 +8,7 @@ const path = require("path")
 
 const root = path.join(__dirname, "..")
 const source = path.join(root, "app/assets/doodles")
-const ink = "#1f1c18", tint = "rgba(184, 38, 47, 0.55)", paper = "#f6f3ec"
+const ink = "#1f1c18", tint = "rgba(184, 38, 47, 0.55)", paper = "#f3ebd8"
 
 ;(async () => {
   const browser = await chromium.launch()

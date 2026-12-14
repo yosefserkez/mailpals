@@ -16,7 +16,7 @@ const { execFileSync } = require("child_process")
 
 const root = path.join(__dirname, "..")
 // The logo's colours (app/assets/images/mailpals_logo.png).
-const red = "#e42a34", ink = "#0b1220", speck = "#fffff5", paper = "#f6f3ec"
+const red = "#e42a34", ink = "#0b1220", speck = "#fffff5", paper = "#f3ebd8"
 
 // The planet in a 100×100 box. scale sets how much of the box it fills.
 function planet({ fill = red, line = ink, ring = ink, dots = speck, scale = 0.42, id = "p", solid = false }) {
