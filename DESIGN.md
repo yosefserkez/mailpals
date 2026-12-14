@@ -31,7 +31,7 @@ Colours are tokens: CSS variables holding RGB channels in
 | `sheet` | Cards, the issue sheet, menus | `#fffdf8` | `#1d1b18` |
 | `ink` | Text, headings | `#1f1c18` | `#ebe6dd` |
 | `muted` | Secondary text, meta lines, hints | `#6a645a` | `#a49e93` |
-| `faint` | Borders and decoration only, never text | `#8c8579` | `#77716a` |
+| `faint` | Borders and decoration; as text only for the reply line (see below) | `#8c8579` | `#77716a` |
 | `rule` | Hairlines, card borders | `#e3ddd1` | `#35322d` |
 | `accent` | The issue number, small editorial marks | `#b8262f` | `#f2737a` |
 | `action` | The main button, links that act | `#0b7a3b` | `#5ccb8a` |
@@ -52,7 +52,7 @@ Contrast on `sheet` (WCAG):
 | danger | 6.5 | 7.2 |
 | warning | 5.9 | 9.3 |
 | ink on highlight | 14.7 | 10.0 |
-| faint | 3.6 (decoration only) | 3.6 (decoration only) |
+| faint | 3.6 (decoration, the reply line) | 3.6 (decoration, the reply line) |
 
 The `mailpals-*` brand colours are for the logo and marketing pages only.
 
@@ -109,7 +109,8 @@ underline that appears on hover, doesn't count. Pick by what the link is:
 
 | Look | Class | For |
 |---|---|---|
-| Underlined text | `.link` | A link inside text or a meta line: "Reply", a name in club records, "Oldest first". |
+| Underlined text | `.link` | A link inside text or a meta line: a name in club records, "Oldest first". |
+| A small icon, then the word | — | A quiet action that mustn't compete with the reading: "↩ Reply", in `text-faint`, no underline. |
 | Words, then a small `›` | `.go` | A name or title that leads somewhere: a club's name, an issue's title. The masthead adds `.title-link`. |
 | A row that ends in `›` | `.go-row` | A whole row or card that opens something: a club on home, account settings, updates. |
 | A button | `.button` | An action. |
@@ -219,8 +220,10 @@ The issue page and the email are one publication.
 - **Questions** are serif headings (`text-question`), with a short rule between them.
 - **Answers** have no box: the name as a small sans byline, then the words as `.reading`
   text. Photos get the name once above them, then each its own caption.
-- **Replies are a side conversation.** Under each answer: "Reply" and, when there are
-  any, "· 2 replies", folded. Open, each reply is the name, then the words, a size down,
+- **Replies are a side conversation.** Under each answer: "↩ Reply" and, when there are
+  any, "· 2 replies ›", folded, in `faint`, the quietest line on the page, with no
+  underline (the arrow says it's tappable). `faint` is 3.6:1: enough for a control
+  (3:1), a step under body text, on purpose. Open, each reply is the name, then the words, a size down,
   under a `rule` line, oldest first. No times, no "2 days ago": who said what is all that
   matters. They open by themselves when a link points into them or after you post one.
 - On phones the sheet runs edge to edge; from `sm` up it sits on the paper with a small

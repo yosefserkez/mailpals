@@ -7,11 +7,13 @@
 <% comments = answer.comments.sort_by(&:created_at) %>
 <% here = answer.id.to_s %>
 <% open = (params[:answer] == here && params[:comment].present?) || params[:comment_on] == here if open.nil? %>
-<div id="comment-thread-<%= answer.id %>" class="meta mt-2 grid grid-cols-[auto_1fr] items-start gap-x-3" data-comment-thread>
+<%# The faintest line on the page: a small reply arrow says it's tappable, so it needs no
+    underline (DESIGN.md, "Links"). %>
+<div id="comment-thread-<%= answer.id %>" class="mt-2 grid grid-cols-[auto_1fr] items-start gap-x-3 font-sans text-meta text-faint" data-comment-thread>
   <%= render "shared/modal",
         modal_id: "new-comment-modal-#{answer.id}",
-        button_classes: "link -my-2 py-2 hover:text-ink",
-        button_text: "Reply",
+        button_classes: "-my-2 inline-flex items-center gap-1 py-2 hover:text-ink",
+        button_text: safe_join([ icon("reply", class: "h-3.5 w-3.5"), "Reply" ], " "),
         title: "Reply to #{answer.member.display_name}",
         subtitle: answer.issue_question.prompt,
         content: render("comments/form", comment: Comment.new, answer: answer),
@@ -20,7 +22,7 @@
     <details class="group min-w-0" <%= "open" if open %> data-comment-replies>
       <summary class="w-fit cursor-pointer list-none py-0 hover:text-ink [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true">·</span>
-        <span class="underline-offset-4 group-hover:underline"><%= pluralize(comments.size, "reply") %></span>
+        <span><%= pluralize(comments.size, "reply") %></span>
         <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span>
       </summary>
       <div id="comments-<%= answer.id %>" class="mt-3 grid gap-2 border-l-2 border-rule pl-3"><% comments.each do |comment| %><%= render comment %><% end %></div>

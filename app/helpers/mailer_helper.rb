@@ -9,6 +9,7 @@ module MailerHelper
     sheet: "#fffdf8",
     ink: "#1f1c18",
     muted: "#6a645a",
+    faint: "#8c8579",
     rule: "#e3ddd1",
     accent: "#b8262f",
     action: "#0b7a3b",
