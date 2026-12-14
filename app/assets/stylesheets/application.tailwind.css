@@ -406,6 +406,15 @@
     margin-right: calc(50% - 50vw);
     padding-right: calc(50vw - 50%);
   }
+  /* On the issue sheet, from sm up the sheet is a card on the desk: a row reaches the
+     sheet's own edges (its sm:px-10), never past them onto the paper. On a phone the
+     sheet runs edge to edge, so the window's edge is the sheet's. */
+  @media (min-width: 640px) {
+    .issue-sheet .bleed {
+      margin-inline: -2.5rem;
+      padding-inline: 2.5rem;
+    }
+  }
   @media (pointer: coarse) {
     .scroll-row {
       scrollbar-width: none;
