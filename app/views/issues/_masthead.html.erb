@@ -4,7 +4,8 @@
     "Made by" is every active member: the club makes each issue together. The ones who
     wrote in it are in bold (IssuesHelper#made_by). %>
 <header class="mb-10" data-masthead>
-  <h1 class="m-0 break-words font-serif text-[2rem] font-semibold leading-tight tracking-tight sm:text-masthead"><%= issue.club.title %></h1>
+  <%# The club's name is the way up to the club: there's no breadcrumb. %>
+  <h1 class="m-0 break-words font-serif text-[2rem] font-semibold leading-tight tracking-tight sm:text-masthead"><%= link_to issue.club.title, club_issues_path(issue.club), class: "text-ink no-underline decoration-faint decoration-2 underline-offset-[6px] hover:underline", data: { club_link: true } %></h1>
   <p class="kicker mb-0 mt-3"><span class="text-accent"><%= issue.title %></span> · <%= issue_date(issue) %></p>
   <hr class="my-4">
   <p class="meta m-0" data-made-by>Made by <%= made_by(issue, visible: visible) %></p>

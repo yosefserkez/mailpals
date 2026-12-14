@@ -89,12 +89,17 @@ asides, never for emphasis in the interface.
 
 ## Getting around
 
-- The logo goes home (`/clubs`) when signed in, the front page when not.
-- Club and issue pages have a breadcrumb under the logo, starting at "Home".
-- The menu in the top corner (a menu mark and your initial) has Home, each of your clubs,
-  then your account. The installed app has no back button on iOS, so every page relies on
-  these three, plus its own back link where it has a parent.
-- Inside a club, its tabs (Issues, Photos, Answers, Members, Settings).
+There's no breadcrumb. Three things get you anywhere:
+
+- **The logo** goes home (`/clubs`) when signed in, the front page when not.
+- **The menu** in the top corner (a menu mark and your initial): Home, each of your clubs,
+  then your account. The installed app has no back button on iOS, so this must be enough
+  on its own.
+- **The club's name on the page** is the way up from an issue to its club: the masthead,
+  the answer form's kicker, an answer page's kicker. Inside a club, its tabs.
+
+A page with its own parent outside this (an account sub-page, an issue's question editor)
+gets a back link in its `page_header`.
 
 ## Space and layout
 
@@ -149,7 +154,7 @@ Render them with `component "name", locals` (`ApplicationHelper#component`), fro
 | `message_page` | A one-message page (unsubscribed, link expired). Takes a block. |
 | `footer` | The site footer. |
 
-Also shared: `shared/_site_header` (logo, account menu, breadcrumb), `shared/_modal`,
+Also shared: `shared/_site_header` (logo and menu), `shared/_modal`,
 `shared/_toast`, `shared/_account_menu`, `shared/_photo_viewer`, `issues/_masthead`,
 `answers/_answer`, `comments/_thread`.
 
@@ -160,9 +165,9 @@ partial: Rails always passes one.
 
 The issue page and the email are one publication.
 
-- **Masthead, once.** Club name (serif), then a kicker: the issue title in `accent` and the
+- **Masthead, once.** Club name (serif, a link up to the club), then a kicker: the issue title in `accent` and the
   date. "Made by …" under a hairline: everyone in the club, with the people who wrote in
-  this issue first and in bold. The site header shows only the breadcrumb.
+  this issue first and in bold. The site header is just the logo and the menu.
 - **Turning pages:** "← Issue #31" and "Issue #33 →", no page count.
 - **Questions** are serif headings (`text-question`), with a short rule between them.
 - **Answers** have no box: the name as a small sans byline, then the words as `.reading`

@@ -38,6 +38,9 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Alice's Club"
     assert_select "[data-masthead] h1", "Alice's Club"
+    # No breadcrumb: the club's name is the way up, the logo the way home.
+    assert_select "[data-masthead] h1 a[href=?]", club_issues_path(@club)
+    assert_select "nav[aria-label=Breadcrumb]", count: 0
     assert_select "h2", @question.prompt
     assert_select "[data-answer-words]", /Bob's big week/
     assert_select "[data-comment-thread] button", "Reply"
@@ -65,6 +68,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     get club_issue_new_reply_path(@club, @issue)
     assert_response :success
     assert_select "h1", "Answering as Bob Member"
+    assert_select "[data-answer-header] a[data-club-link][href=?]", club_issues_path(@club)
     assert_select "form[action=?]", club_issue_answers_path(@club, @issue) do
       assert_select "textarea[name=?]", "answers[#{@question.id}][content]"
     end

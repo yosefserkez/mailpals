@@ -13,10 +13,8 @@
   end
 %>
 <% content_for :content do %>
-  <% if @club.present? %>
-    <%= render "shared/site_header", crumbs: [ [ "Home", clubs_path ] ] %>
-  <% else %>
-    <%= render "shared/site_header" %>
+  <%= render "shared/site_header" %>
+  <% unless @club.present? %>
     <%# Home: the logo says where you are, so the title is for screen readers only. %>
     <h1 class="sr-only">Clubs</h1>
   <% end %>

@@ -109,11 +109,12 @@ A walk through every member page, partial, layout and email.
    Email can't read CSS variables, so it uses the light values as hex, from one helper.
 4. **The content is the biggest thing on the page.** Answers are 18px serif body text, no
    box. Questions are serif headings. Names are small bold bylines. Chrome is small sans.
-5. **Comments are quiet.** One line under an answer: "Reply", and "1 comment" only when
-   there is one. Comments read like answers, smaller, indented under a rule.
+5. **Replies are quiet.** One line under an answer: "Reply", and "· 2 replies" folded,
+   only when there are some. Open, they show who and what, never when.
 6. **One masthead.** The issue page states the club and issue once, magazine style: club
-   name, then "Issue #32 · December 1, 2026", then "Made by …". The page header shows only
-   the breadcrumb.
+   name, then "Issue #32 · December 1, 2026", then "Made by …" with the people who wrote in bold.
+   No breadcrumb: the logo goes home, the menu lists Home and every club, and the club's
+   name in the masthead leads up to the club.
 7. **Shared partials for repeated parts**, in `app/views/shared/components/` through the
    `component` helper: page header, section label, empty state, notice, auth frame. Each
    partial documents its locals.
@@ -143,7 +144,7 @@ rule is tested (`issue_mailer_test.rb`). Only its look changes.
 ## The issue page, after
 
 ```
-Clubs / Book Club                               (Y)
+MailPals                                    (≡ Y)
 
 ← Issue #31                            Issue #33 →
 

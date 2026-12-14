@@ -1,27 +1,13 @@
-<%# locals: (crumbs: []) %>
-<%# The top of every signed-in member page: the logo on the left (home), the account menu
-    on the right, and under them the way back up: crumbs: [[label, path]], the pages above
-    this one, each a link. The page's own title is on the page, not here. DESIGN.md, "Components". %>
-<div class="mb-6 grid gap-3" data-site-header>
-  <div class="flex items-center justify-between gap-4">
-    <%# The logo goes home: your clubs when signed in, the front page when not. %>
-    <%= link_to (current_user ? clubs_path : root_path), class: "shrink-0" do %>
-      <%= image_tag "mailpals_logo_rect.png", alt: "MailPals home", class: "w-20" %>
-    <% end %>
-    <% if current_user %>
-      <%= render "shared/account_menu" %>
-    <% end %>
-  </div>
-  <% if crumbs.any? %>
-    <nav aria-label="Breadcrumb" class="meta min-w-0">
-      <ol class="m-0 flex list-none flex-wrap items-center gap-x-1.5 p-0">
-        <% crumbs.each_with_index do |(label, path), index| %>
-          <li class="ml-0 flex min-w-0 items-center gap-1.5">
-            <% if index.positive? %><span aria-hidden="true" class="text-faint">/</span><% end %>
-            <%= link_to label, path, class: "truncate hover:text-ink hover:underline underline-offset-4" %>
-          </li>
-        <% end %>
-      </ol>
-    </nav>
+<%# The top of every signed-in member page: the logo on the left, the menu on the right.
+    The logo goes home (your clubs) and the menu has Home, each club and your account, so
+    there's no breadcrumb: the way up from an issue is its club's name on the page (the
+    masthead, the answer form's kicker). DESIGN.md, "Getting around". %>
+<div class="mb-6 flex items-center justify-between gap-4" data-site-header>
+  <%# The logo goes home: your clubs when signed in, the front page when not. %>
+  <%= link_to (current_user ? clubs_path : root_path), class: "shrink-0" do %>
+    <%= image_tag "mailpals_logo_rect.png", alt: "MailPals home", class: "w-20" %>
+  <% end %>
+  <% if current_user %>
+    <%= render "shared/account_menu" %>
   <% end %>
 </div>

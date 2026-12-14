@@ -1,11 +1,8 @@
 <%# An issue, its answer form, and sharing into an answer. The page itself says which
-    issue it is (the masthead, or the form's title), so the header is just the way back. %>
+    issue it is and links its club (the masthead, or the form's kicker), so the header is
+    just the logo and the menu. %>
 <% content_for :content do %>
-  <% crumbs = [ [ "Home", clubs_path ] ] %>
-  <% if @issue.present? %>
-    <% crumbs << [ @issue.club.title, club_issues_path(@issue.club) ] %>
-  <% end %>
-  <%= render "shared/site_header", crumbs: crumbs %>
+  <%= render "shared/site_header" %>
   <%= yield %>
 <% end %>
 <%= render template: "layouts/application" %>

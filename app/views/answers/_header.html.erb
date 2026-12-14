@@ -3,7 +3,9 @@
     it goes out, and whose answers these are. %>
 <% content_for :title, "#{issue.title} · #{issue.club.title}" %>
 <header class="mb-10" data-answer-header>
-  <p class="kicker m-0"><%= issue.club.title %> · <span class="text-accent"><%= issue.title %></span></p>
+  <%# The club's name leads up to the club, for a signed-in member. From an email's answer
+    link nobody is signed in, so it's just the name. %>
+  <p class="kicker m-0"><%= current_user ? link_to(issue.club.title, club_issues_path(issue.club), class: "hover:text-ink", data: { club_link: true }) : issue.club.title %> · <span class="text-accent"><%= issue.title %></span></p>
   <h1 class="mb-0 mt-2">Answering as <%= member.display_name %></h1>
   <p class="m-0 mt-2 text-muted">Goes out <%= going_out(issue.deliver_at) %>. Everyone gets one email with all the answers.</p>
 </header>
