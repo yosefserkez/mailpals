@@ -1,7 +1,7 @@
 <%# An open or upcoming issue on the club page: where it stands, its title, when it opens
     or goes out, and the one thing to do. Admin actions sit in the "…" menu's "For club admins" part. %>
 <% membership = issue.club.membership(current_user) %>
-<% status, tone = if issue.in_progress? then [ "Open", "text-action" ]
+<% status, tone = if issue.in_progress? then [ "Open", "text-success" ]
                   elsif issue.upcoming? then [ "Upcoming", "text-muted" ]
                   elsif issue.sent? then [ "Sent", "text-muted" ]
                   else [ "Unknown", "text-muted" ]

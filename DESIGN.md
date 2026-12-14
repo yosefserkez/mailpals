@@ -7,7 +7,7 @@ the same thing for looks. The reasoning is in
 
 ## Principles
 
-- **A small, well-made publication.** Every screen should read like a good newsletter or
+- **Editorial: a small, well-made publication.** Every screen should read like a good newsletter or
   magazine: plain, warm, nostalgic, never flashy. No gradients, no glass, no badges for
   their own sake.
 - **The content is the biggest thing on the page.** Questions, answers and photos come
@@ -27,15 +27,16 @@ Colours are tokens: CSS variables holding RGB channels in
 
 | Token | Use | Light | Dark |
 |---|---|---|---|
-| `paper` | The desk behind the page | `#f6f3ec` | `#141311` |
-| `sheet` | Cards, the issue sheet, menus | `#fffdf8` | `#1d1b18` |
+| `paper` | The desk behind the page | `#f3ebd8` | `#141311` |
+| `sheet` | Cards, the issue sheet, menus | `#fdf8ec` | `#1d1b18` |
 | `ink` | Text, headings | `#1f1c18` | `#ebe6dd` |
 | `muted` | Secondary text, meta lines, hints | `#6a645a` | `#a49e93` |
 | `faint` | Borders and decoration; as text only for the reply line (see below) | `#8c8579` | `#77716a` |
-| `rule` | Hairlines, card borders | `#e3ddd1` | `#35322d` |
+| `rule` | Hairlines, card borders | `#e6dcc5` | `#35322d` |
 | `accent` | The issue number, small editorial marks | `#b8262f` | `#f2737a` |
-| `action` | The main button, links that act | `#0b7a3b` | `#5ccb8a` |
-| `action-ink` | Text on `action` | `#ffffff` | `#0f1a13` |
+| `action` | The main button, links that act: the ink, like a printed letter | `#1f1c18` | `#ebe6dd` |
+| `action-ink` | Text on `action` | `#fdf8ec` | `#1d1b18` |
+| `success` | Done and saved: "✓ Saved", "✓ Answered", an open issue. Never a button | `#1b7040` | `#7cc395` |
 | `danger` | Destructive actions, errors | `#b42318` | `#f8877c` |
 | `warning` | Draft and caution notes | `#925406` | `#f0b45a` |
 | `highlight` | A linked comment, a draft mark | `#fbefc4` | `#3b3322` |
@@ -44,19 +45,21 @@ Contrast on `sheet` (WCAG):
 
 | Pair | Light | Dark |
 |---|---|---|
-| ink | 16.7 | 13.8 |
-| muted | 5.8 (5.3 on paper) | 6.5 (7.0 on paper) |
-| accent | 6.2 | 6.1 |
-| action | 5.4 | 8.5 |
-| action-ink on action | 5.4 | 8.8 |
-| danger | 6.5 | 7.2 |
-| warning | 5.9 | 9.3 |
+| ink | 16.0 | 13.8 |
+| muted | 5.5 (4.9 on paper) | 6.5 (7.0 on paper) |
+| accent | 5.9 | 6.1 |
+| action | 16.0 | 13.8 |
+| action-ink on action | 16.0 | 13.8 |
+| success | 5.8 (5.1 on paper) | 8.3 (8.9 on paper) |
+| danger | 6.2 | 7.2 |
+| warning | 5.7 | 9.3 |
 | ink on highlight | 14.7 | 10.0 |
-| faint | 3.6 (decoration, the reply line) | 3.6 (decoration, the reply line) |
+| faint | 3.4 (decoration, the reply line) | 3.6 (decoration, the reply line) |
 
-The `mailpals-*` brand colours are for the logo and marketing pages only.
+Black and red are the colours, as in the logo. Green is only a helper that says "done"; it
+is never a button. The `mailpals-*` brand colours are for the logo and marketing pages only.
 
-`theme-color` (the address bar and the installed app's status bar) is `#f6f3ec` in light
+`theme-color` (the address bar and the installed app's status bar) is `#f3ebd8` in light
 and `#141311` in dark: two `<meta name="theme-color" media=…>` tags in the layout. The
 manifest carries the light one.
 

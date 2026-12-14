@@ -20,15 +20,16 @@
   :root {
     color-scheme: light dark;
 
-    --paper: 246 243 236;       /* #f6f3ec */
-    --sheet: 255 253 248;       /* #fffdf8 */
+    --paper: 243 235 216;       /* #f3ebd8 */
+    --sheet: 253 248 236;       /* #fdf8ec */
     --ink: 31 28 24;            /* #1f1c18 */
     --muted: 106 100 90;        /* #6a645a */
     --faint: 140 133 121;       /* #8c8579 */
-    --rule: 227 221 209;        /* #e3ddd1 */
+    --rule: 230 220 197;        /* #e6dcc5 */
     --accent: 184 38 47;        /* #b8262f */
-    --action: 11 122 59;        /* #0b7a3b */
-    --action-ink: 255 255 255;
+    --action: 31 28 24;         /* #1f1c18, the ink: buttons are printed, not painted */
+    --action-ink: 253 248 236;  /* #fdf8ec */
+    --success: 27 112 64;       /* #1b7040: done and saved, never a button */
     --danger: 180 35 24;        /* #b42318 */
     --warning: 146 84 6;        /* #925406 */
     --highlight: 251 239 196;   /* #fbefc4 */
@@ -43,8 +44,9 @@
       --faint: 119 113 106;     /* #77716a */
       --rule: 53 50 45;         /* #35322d */
       --accent: 242 115 122;    /* #f2737a */
-      --action: 92 203 138;     /* #5ccb8a */
-      --action-ink: 15 26 19;
+      --action: 235 230 221;    /* #ebe6dd, the ink */
+      --action-ink: 29 27 24;   /* #1d1b18 */
+      --success: 124 195 149;   /* #7cc395 */
       --danger: 248 135 124;    /* #f8877c */
       --warning: 240 180 90;    /* #f0b45a */
       --highlight: 59 51 34;    /* #3b3322 */
@@ -231,7 +233,7 @@
   .photo-stack-print {
     @apply absolute left-[11%] top-[11%] h-[78%] w-[78%] rounded-sm border-2 object-cover
            shadow-[0_1px_3px_rgb(0_0_0/0.3)];
-    border-color: #fffdf8;
+    border-color: #fdf8ec;
   }
   .photo-stack-behind-1 { transform: translate(9%, -6%) rotate(9deg); }
   .photo-stack-behind-2 { transform: translate(-8%, 5%) rotate(-11deg); }
@@ -260,6 +262,10 @@
     box-shadow: 3px 3px 0 0 rgb(var(--ink));
     touch-action: pan-y pinch-zoom;
     transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+  }
+  /* At night a cream edge glares; the shadow is a grey print instead. */
+  @media (prefers-color-scheme: dark) {
+    .deck-card { box-shadow: 3px 3px 0 0 rgb(var(--faint)); }
   }
   .deck-card[data-deck-place="behind-1"],
   .deck-card[data-deck-place="behind-2"] {

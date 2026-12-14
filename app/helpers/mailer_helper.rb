@@ -5,15 +5,16 @@ module MailerHelper
   # the web uses (DESIGN.md, "Email"). Mail views write these inline, never Tailwind
   # colour classes and never var(--…).
   COLORS = {
-    paper: "#f6f3ec",
-    sheet: "#fffdf8",
+    paper: "#f3ebd8",
+    sheet: "#fdf8ec",
     ink: "#1f1c18",
     muted: "#6a645a",
     faint: "#8c8579",
-    rule: "#e3ddd1",
+    rule: "#e6dcc5",
     accent: "#b8262f",
-    action: "#0b7a3b",
-    action_ink: "#ffffff",
+    action: "#1f1c18",
+    action_ink: "#fdf8ec",
+    success: "#1b7040",
     highlight: "#fbefc4"
   }.freeze
 
