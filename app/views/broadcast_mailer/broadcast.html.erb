@@ -1,3 +1,4 @@
+<% content_for :preheader, strip_tags(broadcast_email_body_html(@broadcast.body)).squish.truncate(110) %>
 <% colors = MailerHelper::COLORS %>
 <%= render "mailer/masthead", title: @broadcast.subject, kicker: "MailPals news" %>
 

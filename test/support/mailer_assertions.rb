@@ -17,7 +17,19 @@ module MailerAssertions
 
     html = Nokogiri::HTML(message.html_part.body.to_s)
     assert_empty html.css("link[rel=stylesheet]"), "premailer should replace stylesheet links"
+    assert_preheader(message, html)
     html
+  end
+
+  # Every member email sets the line inboxes show after the subject, and it says something
+  # the subject doesn't: without one, inboxes show the masthead, which repeats it.
+  def assert_preheader(message, html = Nokogiri::HTML(message.html_part.body.to_s))
+    node = html.at_css("body > div[style*='display: none']")
+    assert node, "expected a preheader (content_for :preheader)"
+    text = node.text.gsub(/[\u034F\u200C\u00A0\s]+/, " ").strip
+    assert text.present?, "expected preheader text"
+    refute_includes text.downcase, message.subject.to_s.downcase, "the preheader repeats the subject"
+    text
   end
 
   # A Tailwind utility class on this element should arrive as an inline style.

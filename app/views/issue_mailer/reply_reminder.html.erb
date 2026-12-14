@@ -1,3 +1,6 @@
+<%# The inbox preview: what the subject doesn't say. The first question, then when. %>
+<% first_prompt = @sections.flat_map { |section| section[:questions] }.first&.dig(:question)&.prompt %>
+<% content_for :preheader, (@final ? "It goes out tomorrow. #{@answered_names.any? ? "#{@answered_names.to_sentence} already answered." : "Even a short answer counts."}" : "#{first_prompt.to_s.squish.truncate(90)} Answer by #{email_date(@issue.deliver_at - 1.minute, @member.time_zone, "%A")}.").strip %>
 <%= render "mailer/masthead", title: @club.title, kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @member.time_zone)}" %>
 
 <p>Hello <%= @member.display_name %>,</p>

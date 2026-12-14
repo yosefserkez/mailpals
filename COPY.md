@@ -28,7 +28,9 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 ## Structure
 
 - **No emoji.** Our pictures are our own hand-drawn doodles (DESIGN.md, "Doodles"). A heading can open with one: the cricket before "Crickets", the moon before "Taking a nap". Words never lean on the picture: the heading reads the same with images off.
-- **Subject lines:** club name, then a short hook, no emoji. "Book Club: crickets", "Book Club is taking a nap".
+- **Subject lines:** club name, then a short hook, no emoji. "Book Club: crickets", "Book Club is taking a nap". The newsletter: the club, its number, then its first question, "Book Club #12: What made you laugh this week?", so a pile of newsletters landing at once reads as different emails.
+- **Sender:** a club's emails come from "Book Club via MailPals" (`ApplicationMailer#club_from`). Account emails come from "MailPals".
+- **Inbox preview** (`content_for :preheader`): every email sets one, and it says what the subject doesn't. The newsletter's is who wrote in, "Answers from Ana, Ben and Cy, and 4 photos." A reminder's is the first question and the deadline. Never repeat the subject.
 - **Nudges (push):** the club name as the title, then one short line. The push's picture is the doodle, not an emoji in the text.
 - **Lead with what happened.** Then what it means. Then the one thing to do, as a button or a link.
 - **Owner-only advice goes in its own block** ("For the club owner", with the tools doodle), so members are not lectured.

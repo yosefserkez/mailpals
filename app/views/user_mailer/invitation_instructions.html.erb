@@ -1,3 +1,4 @@
+<% content_for :preheader, "#{@inviter&.name.presence || "A friend"} invited you to #{@club.title}. You won't get its emails unless you accept." %>
 <%= render "mailer/masthead", title: "You're invited", kicker: @club.title %>
 
 <p>Hey there,</p>
