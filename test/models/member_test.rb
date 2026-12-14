@@ -48,6 +48,7 @@ class MemberTest < ActiveSupport::TestCase
   end
 
   test "a club can have at most 25 pending members" do
+    @club.update!(member_limit: 100) # past the member cap, to reach the pending cap
     InviteLimits::MAX_PENDING_PER_CLUB.times { |i| add_member(@club, create_user(email: "pending#{i}@example.com"), active: false) }
     member = @club.members.build(user: users(:bob))
     assert_not member.valid?

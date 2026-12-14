@@ -16,6 +16,14 @@
   </div>
 <% end %>
 
+<% held = User.where.not(invites_held_at: nil).count %>
+<% if held > 0 %>
+  <div class="mb-6 rounded border border-[var(--warning-color)] bg-orange-50 p-4 text-sm flex items-center justify-between" data-held-invites>
+    <span><strong><%= held %></strong> <%= "person".pluralize(held) %> with invitations on hold: most of their invitations went unanswered.</span>
+    <%= link_to "Review", admin_users_path(held: 1), class: "button warning" %>
+  </div>
+<% end %>
+
 <% totals = @metrics.totals %>
 <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-2">
   <%= render "admin/shared/stat", label: "Users", stat: totals[:users] %>

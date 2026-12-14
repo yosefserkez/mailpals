@@ -27,17 +27,36 @@ class MemberInvitation
                                  invited_by: @inviter, activated_at: nil)
     return member unless valid?(member, user)
 
+    hold_invites! if !@inviter.invites_held? && InviteLimits.hold?(@inviter)
+    member.invitation_held_at = Time.current if @inviter.invites_held?
+
     Member.transaction do
       user.save! if user.new_record?
       member.save!
       @inviter.events.create!(action: InviteLimits::INVITE_EVENT)
     end
-    self.class.send_email(member, inviter: @inviter)
+    self.class.send_email(member, inviter: @inviter) unless member.invitation_held_at
     InviteAbuseMonitor.track(member)
     member
   end
 
+  # Sends the invitations an admin let through (Admin::InviteHoldsController).
+  def self.release_held(user)
+    user.update!(invites_held_at: nil, invites_released_at: Time.current)
+    Member.pending.where(invited_by: user).where.not(invitation_held_at: nil).includes(:club).find_each do |member|
+      member.update_column(:invitation_held_at, nil)
+      send_email(member, inviter: user)
+    end
+  end
+
   private
+
+  # Most of this person's invitations go unanswered (InviteLimits.hold?): keep the new
+  # ones until an admin has looked, and tell the admin.
+  def hold_invites!
+    @inviter.update_column(:invites_held_at, Time.current)
+    AdminMailer.invites_held(@inviter).deliver_later
+  end
 
   # Validates the member and a new invitee together, so the form shows every error.
   def valid?(member, user)

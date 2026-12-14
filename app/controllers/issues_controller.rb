@@ -6,7 +6,7 @@ class IssuesController < ApplicationController
 
   throttle only: :deliver, to: 5, within: 1.hour, per: :user
 
-  # GET /issues or /issues.json
+  # GET /issues
   def index
     @club = Club.find(params[:club_id])
     authorize! @club, to: :show?
@@ -19,7 +19,7 @@ class IssuesController < ApplicationController
     @sent = @club.issues.where.not(sent_at: nil).reorder(sent_at: direction, id: direction)
   end
 
-  # GET /issues/1 or /issues/1.json
+  # GET /issues/1
   def show
   end
 
@@ -36,17 +36,15 @@ class IssuesController < ApplicationController
     @issue = @club.issues.find(params[:id])
   end
 
-  # POST /issues or /issues.json
+  # POST /issues
   def create
     @issue = Issue.new(issue_params)
 
     respond_to do |format|
       if @issue.save
         format.html { redirect_to issue_url(@issue), notice: "Issue created." }
-        format.json { render :show, status: :created, location: @issue }
       else
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @issue.errors, status: :unprocessable_entity }
       end
     end
   end
@@ -76,13 +74,12 @@ class IssuesController < ApplicationController
     end
   end
 
-  # DELETE /issues/1 or /issues/1.json
+  # DELETE /issues/1
   def destroy
     @issue.destroy!
 
     respond_to do |format|
       format.html { redirect_to issues_url, notice: "Issue deleted." }
-      format.json { head :no_content }
     end
   end
 

@@ -29,6 +29,11 @@
     <%= f.check_box :active %>
     <%= f.label :active, "Active (pausing deletes unsent issues)", class: "text-sm" %>
   </div>
+  <div>
+    <%= f.label :member_limit, "Member limit", class: "block text-sm font-medium mb-1" %>
+    <%= f.number_field :member_limit, min: 1, placeholder: InviteLimits::MAX_MEMBERS_PER_CLUB, class: "input w-40" %>
+    <p class="text-gray-500 text-sm mt-1">Everyone in the club, pending included. Blank means the default, <%= InviteLimits::MAX_MEMBERS_PER_CLUB %>. Now <%= @club.members.count %>.</p>
+  </div>
   <div class="grid md:grid-cols-2 gap-4">
     <div>
       <%= f.label :timezone, class: "block text-sm font-medium mb-1" %>

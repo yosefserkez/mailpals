@@ -117,6 +117,27 @@ class Club < ApplicationRecord
     members.find_by(user: user)
   end
 
+  # Everyone in the club, accepted and pending, can't pass this (InviteLimits).
+  def member_cap
+    member_limit || InviteLimits::MAX_MEMBERS_PER_CLUB
+  end
+
+  def full?
+    members.count >= member_cap
+  end
+
+  # A club people actually use: invitees accepted, and an issue went out with answers
+  # from more than one person. It's what earns its owner more clubs (ClubLimits) and
+  # lifts the cap on pending invitations (InviteLimits::MAX_PENDING_UNPROVEN).
+  def proven?
+    return false if active_members.where.not(role: :owner).count < ClubLimits::PROVEN_MEMBERS
+
+    Answer.answered.joins(issue_question: :issue)
+          .where(issues: { club_id: id }).where.not(issues: { sent_at: nil })
+          .group("issues.id").having("COUNT(DISTINCT answers.member_id) >= ?", ClubLimits::PROVEN_WRITERS)
+          .exists?
+  end
+
   # Pending invitees (activated_at: nil) are not members yet. They can only accept or
   # decline, so the policy helpers below look at active memberships only.
   def active_membership(user)

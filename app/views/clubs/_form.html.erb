@@ -6,6 +6,7 @@
       controller: "#{club.new_record? ? '' : 'auto-submit'}",
       action: "change->auto-submit#submit"
     }) do |form| %>
+  <%= form_guard_fields if club.new_record? %>
   <% club_options.each do |key, option| %>
     <div class="py-6 first:pt-0">
       <h3 class="m-0"><%= option[:title] %></h3>

@@ -5,9 +5,12 @@ class MembersController < ApplicationController
   before_action :require_verified_email, only: %i[new create resend_invitation accept]
   include MembersHelper
 
+  HELD_NOTICE = "Saved. This invitation goes out once we've had a quick look."
+
   throttle only: :create, to: 20, within: 10.minutes, per: :user
   throttle only: :create, to: 60, within: 1.hour, per: :ip
   throttle only: :resend_invitation, to: 10, within: 10.minutes, per: :user
+  guard_form only: :create
 
   # GET /members or /members.json
   def index
@@ -43,12 +46,16 @@ class MembersController < ApplicationController
 
     respond_to do |format|
       if @member.persisted?
+        # A held invitation (InviteLimits.hold?) is saved but waits for us before it's sent.
+        notice = @member.invitation_held_at ? HELD_NOTICE : "Invitation sent."
         format.turbo_stream do
+          flash.now[:notice] = notice if @member.invitation_held_at
           render turbo_stream: [
-            turbo_stream.append("members-table-body", partial: "members/member", locals: { member: @member })
-          ]
+            turbo_stream.append("members-table-body", partial: "members/member", locals: { member: @member }),
+            (turbo_stream.update("flash", partial: "shared/toast") if @member.invitation_held_at)
+          ].compact
         end
-        format.html { redirect_to club_members_url(@club), notice: "Invitation sent." }
+        format.html { redirect_to club_members_url(@club), notice: notice }
       else
         flash.now[:alert] = @member.errors.full_messages.join("\n")
         format.turbo_stream do
@@ -159,6 +166,8 @@ class MembersController < ApplicationController
 
     if @member.active?
       redirect_to club_members_path(@club), alert: "#{@member.display_name} has already joined."
+    elsif @member.invitation_held_at
+      redirect_to club_members_path(@club), notice: HELD_NOTICE
     elsif @member.invitation_sent_at&.after?(InviteLimits::RESEND_COOLDOWN.ago)
       redirect_to club_members_path(@club), alert: "An invitation went out less than an hour ago. Try again later."
     else

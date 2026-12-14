@@ -97,7 +97,11 @@ Rails.application.routes.draw do
     resource :system, only: :show, controller: "system"
     resources :audit_logs, only: :index
     resources :users, only: [ :index, :show, :edit, :update, :destroy ] do
-      member { post :send_password_reset }
+      member do
+        post :send_password_reset
+        post :release_invites
+        post :delete_held_invites
+      end
       resource :sessions, only: :destroy, controller: "user_sessions"
       resource :impersonation, only: :create
     end

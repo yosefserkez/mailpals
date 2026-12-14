@@ -332,6 +332,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
   end
 
   test "club create is rate limited" do
+    @alice.update!(club_limit: 20) # past the club allowance, to reach the rate limit
     sign_in_as @alice
     5.times { post clubs_path, params: { club: { title: "Club", timezone: "UTC" } } }
     post clubs_path, params: { club: { title: "One too many", timezone: "UTC" } }

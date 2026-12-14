@@ -239,6 +239,7 @@ class MembersTest < ActionDispatch::IntegrationTest
   end
 
   test "invite limit shows a clear error" do
+    @club.update!(member_limit: 100) # past the member cap, to reach the pending cap
     sign_in_as @alice
     InviteLimits::MAX_PENDING_PER_CLUB.times { |i| add_member(@club, create_user(email: "p#{i}@example.com"), active: false) }
     assert_no_difference "Member.count" do

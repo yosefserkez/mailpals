@@ -33,6 +33,8 @@ class Member < ApplicationRecord
   validate :inviter_verified, on: :create, if: :invited_by
   validate :within_inviter_limit, on: :create, if: :invited_by
   validate :within_pending_limit, on: :create, unless: :active?
+  validate :within_member_limit, on: :create
+  validate :within_unproven_pending_limit, on: :create, if: -> { invited_by && !active? }
 
   before_create :set_defaults
 
@@ -135,6 +137,24 @@ class Member < ApplicationRecord
 
     errors.add(:base, "This club has #{InviteLimits::MAX_PENDING_PER_CLUB} open invitations. " \
                       "Wait for people to accept, or remove some, before you invite more.")
+  end
+
+  def within_member_limit
+    return if club.nil? || club.new_record? || !club.full?
+
+    errors.add(:base, "#{club.title} has #{club.member_cap} members, the most a club can have. " \
+                      "Write to hi@mailpals.net if your club needs more room.")
+  end
+
+  # Until one of the inviter's clubs is proven, their open invitations across all their
+  # clubs stay under InviteLimits::MAX_PENDING_UNPROVEN.
+  def within_unproven_pending_limit
+    limit = InviteLimits::MAX_PENDING_UNPROVEN
+    return if Member.pending.where(invited_by: invited_by).count < limit
+    return if invited_by.proven_clubs?
+
+    errors.add(:base, "You have #{limit} invitations waiting to be accepted. Once people join " \
+                      "and your club sends an issue, you can invite more.")
   end
 
   def ensure_one_owner
