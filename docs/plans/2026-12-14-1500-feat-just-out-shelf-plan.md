@@ -35,8 +35,6 @@ JUST OUT
 - **A random handful of photos.** Up to 4 photos picked at random from the whole issue on
   each visit (`JustOut#summary`, `ORDER BY RANDOM()`), not always the first four. A 2×2 grid,
   so each cover reads as a collage.
-- **The past issue list too.** Each row's cover photo is one picked at random from that
-  issue (`Scrapbook#cover_photos`), not always the first.
 
 ## More than one: the shelf
 
@@ -51,6 +49,30 @@ JUST OUT
   that issue's photos only.
 - Still read through `Scrapbook`: only sent issues with real answers, and only members and
   answers the viewer may see.
+
+## Past issues: a wall of covers
+
+```
+📖 Past issues                Oldest first
+2026
+┌──────────────┐ ┌──────────────┐
+│ [ph]  [ph]   │ │ [  photo  ]  │   ← up to 4 random photos, a collage
+│ [ph]  [ph]   │ │ [         ]  │
+│ Issue #29    │ │ Issue #28    │
+│ December 7   │ │ November 30  │
+│ 5 answers ·  │ │ 2 answers    │
+│ 6 photos     │ │              │
+└──────────────┘ └──────────────┘
+```
+
+- The list of rows becomes a grid of small covers, two across, still grouped by year
+  (so the date drops the year) and still in the chosen order.
+- Each cover's collage is up to 4 of its photos, picked at random on each visit
+  (`Scrapbook#cover_collages`, one query for the whole club). One photo fills the square,
+  two sit side by side, three put the first one tall. An issue without photos shows ✉️, or
+  🦗 when nobody wrote in it.
+- The whole cover is one link to the issue. The collage is decoration (`alt=""`), so a tap
+  opens the issue, not the photo viewer, as the old row's thumbnail did.
 
 ## Not doing
 

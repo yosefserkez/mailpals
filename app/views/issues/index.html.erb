@@ -43,7 +43,7 @@
       <% @sent.group_by { |issue| issue.deliver_at.in_time_zone(@club.timezone).year }.each do |year, issues| %>
         <div>
           <h4 class="text-xs uppercase tracking-widest secondary-color mt-4 mb-1"><%= year %></h4>
-          <ul class="list-none p-0 m-0 divide-y">
+          <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
             <% issues.each do |issue| %>
               <%= render "issues/past_issue", issue: issue, scrapbook: @scrapbook %>
             <% end %>
