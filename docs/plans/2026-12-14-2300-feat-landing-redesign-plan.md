@@ -23,8 +23,16 @@ New people should get what MailPals is in one screen, and want to try it.
    button stays hidden.
 5. **Who it's for, and what it isn't.** One line of who, then three promises with doodles:
    just email, only your people (no feed, no likes), no pressure.
-6. **Questions about questions.** Five FAQs, the app mentioned as optional.
-7. **One way in.** "Start your club in two minutes".
+6. **On your home screen, too.** MailPals is also an app: the website, installed, with
+   no app store. Nudges, the badge and answering in a tap. Android and desktop Chrome get
+   an "Add to home screen" button (`install_banner_controller.js`), iPhone the Share
+   steps, and "How to add it" jumps to the footer. Email still does everything.
+7. **Questions about questions.** Five FAQs, the app mentioned as optional.
+8. **One way in.** "Start your club in two minutes".
+9. **Footer.** The logo, and how to add MailPals to the home screen on iPhone and Android.
+
+Where the page used to say "all by email", it now says "by email, with an app if you
+like": we don't call it a native app, and we never make it a requirement.
 
 ## Rules kept
 

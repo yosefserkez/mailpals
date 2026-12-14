@@ -7,7 +7,7 @@
 <% hide_footer %>
 <% content_for :title, "MailPals: a newsletter written by your people" %>
 <% content_for :head do %>
-  <meta name="description" content="Every week or two, MailPals asks your friends or family a few good questions. Everyone answers when they have a minute, and one email lands with all the answers. Free, private, all by email.">
+  <meta name="description" content="Every week or two, MailPals asks your friends or family a few good questions. Everyone answers when they have a minute, and one email lands with all the answers. Free and private. It all comes by email, with an app on your home screen if you like.">
   <meta property="og:title" content="MailPals: a newsletter written by your people">
   <meta property="og:description" content="A few good questions, everyone's answers, one email. Private group newsletters for friends, families and teams.">
   <meta property="og:image" content="<%= image_url("mailpals_logo.png") %>">
@@ -40,7 +40,7 @@
       </p>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
         <%= link_to start_label, start_path, class: "button px-6" %>
-        <span class="meta">Free. Private. All by email.</span>
+        <span class="meta">Free. Private. By email, with an app if you like.</span>
       </div>
     </div>
 
@@ -140,7 +140,7 @@
     </div>
     <ul class="m-0 grid list-none gap-6 p-0 sm:grid-cols-3">
       <% [
-        [ "letter", "Just email", "The questions and the newsletter come by email. Anyone who can open one can take part." ],
+        [ "letter", "Email, and an app if you like", "Everything comes by email, so anyone can take part. Put MailPals on your phone's home screen for nudges and answering in a tap." ],
         [ "check_it_out", "Only your people", "Each club is private. No feed, no followers, no likes. Just the people you invited." ],
         [ "napping", "No pressure", "Skip an issue and nothing happens. Nobody owes the club an answer. Life is busy." ]
       ].each do |name, title, text| %>
@@ -153,13 +153,38 @@
     </ul>
   </section>
 
-  <%# 5. A few honest answers. %>
+  <%# 5. The app: MailPals on the home screen. It's the website, installed (a PWA), so
+      there's no app store: Android and desktop Chrome get a real "Add" button
+      (install_banner_controller.js), iPhone gets the Share steps, and the footer always
+      says how. Nothing about it is needed: email does everything. %>
+  <section class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3" aria-labelledby="landing-app">
+    <span class="row-span-2 text-ink" aria-hidden="true"><%= doodle "app", class: "h-12 w-12" %></span>
+    <div class="grid gap-2">
+      <h2 id="landing-app" class="m-0 font-serif text-title font-semibold tracking-tight">On your home screen, too</h2>
+      <p class="m-0 max-w-measure text-muted">
+        Add MailPals to your phone and it opens like an app: a nudge when it's your turn,
+        a badge for what's waiting, and answers in a tap. No app store, nothing to update.
+        Email still does everything, so nobody has to.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div class="flex flex-wrap items-center gap-3" data-controller="install-banner" hidden>
+        <button type="button" class="button secondary" data-install-banner-target="installButton" data-action="install-banner#install" hidden>Add to home screen</button>
+        <p class="m-0 text-sm" data-install-banner-target="iosSteps" hidden>
+          Tap <%= icon "share", class: "inline h-4 w-4 align-text-bottom", aria: { label: "Share" } %> <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+        </p>
+      </div>
+      <a href="#add-to-home-screen" class="go text-sm">How to add it</a>
+    </div>
+  </section>
+
+  <%# 6. A few honest answers. %>
   <section class="grid gap-4" aria-labelledby="landing-faq">
     <h2 id="landing-faq" class="m-0 font-serif text-title font-semibold tracking-tight">Questions about questions</h2>
     <div class="rows">
       <% [
         [ "Does everyone need an account or an app?",
-          "No. Invitations, questions and the newsletter all come by email, and answering takes a link. If you like, add MailPals to your phone's home screen for gentle nudges. Nobody has to." ],
+          "No. Invitations, questions and the newsletter all come by email, and answering takes a link. If you like, add MailPals to your phone's home screen for gentle nudges. It's the website, installed: no app store. Nobody has to." ],
         [ "Who picks the questions?",
           "MailPals suggests a few for each issue, from what happened this week to life stories and big ideas. Whoever runs the club can keep them, swap them or write their own." ],
         [ "How often does it go out?",
@@ -180,7 +205,7 @@
     </div>
   </section>
 
-  <%# 6. One way in. %>
+  <%# 7. One way in. %>
   <section class="card grid justify-items-center gap-4 px-6 py-10 text-center" aria-labelledby="landing-start">
     <span class="text-ink" aria-hidden="true"><%= doodle "sparkles", class: "h-12 w-12" %></span>
     <h2 id="landing-start" class="m-0 font-serif text-title font-semibold tracking-tight">Start your club in two minutes</h2>
@@ -190,4 +215,25 @@
       <p class="meta m-0">Already have an account? <%= link_to "Sign in", sign_in_path, class: "link" %></p>
     <% end %>
   </section>
+
+  <%# The page's own footer: the logo, and how to put MailPals on a home screen, for
+      every phone (the button above shows only where the browser offers one). %>
+  <footer id="add-to-home-screen" class="grid justify-items-center gap-5 border-t border-rule pt-10 text-center">
+    <%= link_to root_path do %>
+      <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "w-24" %>
+    <% end %>
+    <div class="grid max-w-measure gap-3">
+      <h2 class="m-0 font-sans text-base font-semibold">Add MailPals to your home screen</h2>
+      <dl class="m-0 grid gap-2 text-sm text-muted sm:grid-cols-2 sm:gap-6">
+        <div>
+          <dt class="font-semibold text-ink">iPhone and iPad</dt>
+          <dd class="m-0">Open mailpals.net in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-ink">Android</dt>
+          <dd class="m-0">Open mailpals.net in Chrome, tap the <strong>⋮</strong> menu, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</dd>
+        </div>
+      </dl>
+    </div>
+  </footer>
 </div>

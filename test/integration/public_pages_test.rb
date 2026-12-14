@@ -19,6 +19,18 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_select "button[data-shuffle-target=button][hidden]"
   end
 
+  test "landing page offers the app and says how to add it" do
+    get root_path
+    assert_select "h2", "On your home screen, too"
+    assert_select "[data-controller=install-banner][hidden] button", "Add to home screen"
+    assert_select "a[href='#add-to-home-screen']", "How to add it"
+    assert_select "footer#add-to-home-screen" do
+      assert_select "img[alt=MailPals]"
+      assert_select "dt", "iPhone and iPad"
+      assert_select "dt", "Android"
+    end
+  end
+
   test "landing page sends a signed-in member to their clubs" do
     sign_in_as users(:alice)
     get root_path
