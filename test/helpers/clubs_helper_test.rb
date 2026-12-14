@@ -21,4 +21,23 @@ class ClubsHelperTest < ActionView::TestCase
       end
     end
   end
+
+  test "went_out says when it landed" do
+    Time.use_zone("Eastern Time (US & Canada)") do
+      travel_to Time.zone.local(2026, 12, 14, 10, 0) do
+        assert_equal "today", went_out(Time.zone.local(2026, 12, 14, 8, 0))
+        assert_equal "yesterday", went_out(Time.zone.local(2026, 12, 13, 18, 0))
+        assert_equal "Wednesday", went_out(Time.zone.local(2026, 12, 9, 18, 0))
+        assert_equal "Dec 1", went_out(Time.zone.local(2026, 12, 1, 18, 0))
+        assert_equal "Dec 1, 2025", went_out(Time.zone.local(2025, 12, 1, 18, 0))
+      end
+    end
+  end
+
+  test "first_names keeps it short" do
+    assert_equal "Ann", first_names(%w[Ann])
+    assert_equal "Ann and Ben", first_names(%w[Ann Ben])
+    assert_equal "Ann, Ben and Cat", first_names(%w[Ann Ben Cat])
+    assert_equal "Ann, Ben and 3 others", first_names(%w[Ann Ben Cat Dan Eve])
+  end
 end

@@ -1,7 +1,7 @@
 <%# locals: (line:) %>
-<%# One club on home: the name, a grey line saying where it stands, and on the right the
-    count still to answer (a link into Up next) and the "⋯" menu. %>
-<li id="<%= dom_id line.club %>" class="ml-0 flex items-center gap-2" data-club-line>
+<%# One club on home: the name and a grey line saying where it stands open the club, where
+    its tabs are. On the right, the count still to answer opens it in Up next. %>
+<li id="<%= dom_id line.club %>" class="ml-0 flex items-center gap-3" data-club-line>
   <%= link_to club_issues_path(line.club), class: "block min-w-0 flex-1 py-3", data: { turbo_frame: "_top" } do %>
     <strong class="block break-words"><%= line.club.title %></strong>
     <span class="block text-sm text-[var(--secondary-color)]"><%= club_line_status(line) %></span>
@@ -14,5 +14,4 @@
                   class: "shrink-0 py-3 text-sm underline", data: { turbo_frame: "_top" } %>
     <% end %>
   <% end %>
-  <%= render "clubs/club_menu", club: line.club, member: line.member %>
 </li>

@@ -61,6 +61,27 @@ module ClubsHelper
     end
   end
 
+  # When something went out: "today", "yesterday", "Monday", "Dec 1", "Dec 1, 2025".
+  def went_out(time)
+    time = time.in_time_zone
+    today = Time.zone.today
+    days = (today - time.to_date).to_i
+
+    if days <= 0 then "today"
+    elsif days == 1 then "yesterday"
+    elsif days <= 6 then time.strftime("%A")
+    elsif time.year == today.year then time.strftime("%b %-d")
+    else time.strftime("%b %-d, %Y")
+    end
+  end
+
+  # "Ann", "Ann and Ben", "Ann, Ben and Cat", "Ann, Ben and 3 others".
+  def first_names(names)
+    return names.to_sentence(last_word_connector: " and ") if names.size <= 3
+
+    "#{names.first(2).join(", ")} and #{names.size - 2} others"
+  end
+
   # "6 pm", "9:30 am".
   def clock_time(time)
     time.strftime(time.min.zero? ? "%-l %P" : "%-l:%M %P")

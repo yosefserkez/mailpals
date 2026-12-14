@@ -48,15 +48,41 @@ type, one card, one list.
   buttons stay in view (`up_next_controller.js`, `visualViewport`).
 - The caught-up state uses the same wording for times.
 
+## Just out
+
+Home answers two questions: what to do now (Up next) and what just landed. Under Up next,
+"Just out" features the newest newsletter across the member's clubs (`JustOut`):
+
+```
+JUST OUT
+┌──────────────────────────────────────────┐
+│ Trail Fam <3 · Issue #28                 │
+│ Went out yesterday                       │
+│ [photo] [photo] [photo] [photo]          │
+│ 14 answers from Ann, Ben and 3 others.   │
+│                              [ Read it ] │
+└──────────────────────────────────────────┘
+The Kinder · Issue #60 · Monday       Read
+```
+
+- The newest sent issue with real answers, however old, so home always shows the last
+  newsletter. Empty issues never went out as newsletters, so they don't count.
+- Other clubs' latest issues from the last week follow as short lines (at most 3).
+- It reads through `Scrapbook`: only members and answers the viewer may see. Names are
+  fine here: the issue has gone out.
+- The club page shows the same card for that club only, under the open issue
+  (`JustOut.new(user, club:)`), without the club's name.
+- "Read it" is an outline button, so Save and next stays the one solid button on home.
+
 ## Clubs list
 
 ```
 GOING OUT TODAY
-Trail Fam <3                       3 to answer  ⋯
+Trail Fam <3                       3 to answer
 Goes out today at 6 pm · Issue #29
 
 YOUR CLUBS
-In My Life                         5 to answer  ⋯
+In My Life                         5 to answer
 Goes out Friday · Issue #9
 
 [ Create a club ]
@@ -66,9 +92,8 @@ Goes out Friday · Issue #9
 - The count is a link: it opens that club's next question in Up next
   (`/clubs?question=<id>#up-next`, the same parameter nudges use).
 - Clubs whose issue goes out today get their own small heading.
-- "⋯" is a real menu (a `<details>`, `menu_controller.js`): Photos, Answers, Members, and
-  Settings for owners and admins. It used to be a link to Settings that looked like it
-  just opened the club. Every member gets it, so the tap target is 44px.
+- No "⋯". It was a link to Settings that looked like it just opened the club. Tapping the
+  club opens it, and its tabs (Settings for admins) are there.
 - "Create a club" is a button.
 
 ## Page chrome
@@ -84,5 +109,5 @@ Goes out Friday · Issue #9
 ## Everywhere
 
 Home is a web page, so this works the same in a browser and in the installed app. Email is
-unchanged. Without JavaScript the "⋯" menu still opens (it is a `<details>`), and every
-link still works.
+unchanged, and it already carries the newsletter itself. Every link works without
+JavaScript.

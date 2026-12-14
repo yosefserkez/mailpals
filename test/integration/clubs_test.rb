@@ -24,15 +24,39 @@ class ClubsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the ⋯ on a club line is a menu of the club's pages" do
+  test "a club line has no menu: the club page has its tabs" do
+    sign_in_as @alice
+    get clubs_path
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} details", count: 0
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} a[href=?]", edit_club_path(@club), count: 0
+  end
+
+  test "home features the newest newsletter, and the club page its own" do
+    issue = current_issue_for(@club)
+    create_answer(@club.membership(@alice), question_for(issue), content: "Hello")
+    issue.update_columns(sent_at: 1.day.ago)
+
     sign_in_as @bob
     get clubs_path
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} details[data-club-menu][data-controller=menu]" do
-      assert_select "summary[aria-label=?]", "More for Alice's Club"
-      assert_select "a[href=?]", club_photos_path(@club), "Photos"
-      assert_select "a[href=?]", club_answers_path(@club), "Answers"
-      assert_select "a[href=?]", club_members_path(@club), "Members"
+    assert_select "#just-out [data-just-out-latest]" do
+      assert_select "a[href=?]", club_issues_path(@club), text: "Alice's Club"
+      assert_select "a[href=?]", club_issue_path(@club, issue), text: issue.title
+      assert_select "p", text: /Went out yesterday/
+      assert_select "p", text: "1 answer from #{@club.membership(@alice).first_name}."
+      assert_select "a.button[href=?]", club_issue_path(@club, issue), text: "Read it"
     end
+
+    get club_issues_path(@club)
+    assert_select "#just-out [data-just-out-latest]" do
+      assert_select "a[href=?]", club_issue_path(@club, issue), text: issue.title
+      assert_select "a[href=?]", club_issues_path(@club), count: 0
+    end
+  end
+
+  test "no Just out before a newsletter has gone out" do
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#just-out", count: 0
   end
 
   test "clubs whose issue goes out today get their own heading" do
@@ -52,12 +76,6 @@ class ClubsTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     get clubs_path
     assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}", text: /Goes out .+ · #{Regexp.escape(issue.title)}.*✓\u00A0Answered/m
-  end
-
-  test "club admins reach settings from the club line's menu" do
-    sign_in_as @alice
-    get clubs_path
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} details[data-club-menu] a[href=?]", edit_club_path(@club), "Settings"
   end
 
   test "clubs with an open issue come first, soonest first, then the rest, then paused ones folded away" do
