@@ -169,6 +169,9 @@ export default class extends Controller {
     item.photo.url = URL.createObjectURL(file)
     img.onerror = () => { img.alt = file.name }
     img.src = item.photo.url
+    // A tap opens it in the photo viewer, even before it finishes uploading.
+    const view = this.part(item, "view")
+    if (view) view.dataset.photoSrc = item.photo.url
   }
 
   forget(item) {

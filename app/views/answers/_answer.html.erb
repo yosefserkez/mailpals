@@ -2,10 +2,33 @@
 
 <div id="answer-<%= answer.id %>" class="my-2">
   <% if answer.images.attached? %>
-    <%# A resized copy (Answer :display), so the issue page and email load quickly. %>
+    <%# A resized copy (Answer :display), so the issue page and email load quickly. The email
+        stacks them. On the web one photo is full width and several sit in a row that scrolls
+        sideways, all the same height; each <img> carries its size (PhotosHelper#photo_size),
+        so nothing moves as they load. A tap opens the photo viewer. %>
     <div class="mt-5 border-[var(--primary-color)] overflow-hidden">
-      <% answer.images.each do |image| %>
-        <%= image_tag Answer.display_image(image), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "max-w-full h-auto align-middle block mb-1" %>
+      <% alt = "Photo from #{answer.member.display_name}" %>
+      <% if controller.is_a?(ActionMailer::Base) %>
+        <% answer.images.each do |image| %>
+          <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", class: "max-w-full h-auto align-middle block mb-1" %>
+        <% end %>
+      <% elsif answer.images.size == 1 %>
+        <% image = answer.images.first %>
+        <% width, height = photo_size(image) %>
+        <%= photo_button image, caption: answer.member.display_name, class: "block w-full mb-1 cursor-zoom-in" do %>
+          <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", width: width, height: height,
+                class: "block h-auto max-h-[75vh] w-full #{width ? 'object-contain' : 'aspect-square object-cover'}" %>
+        <% end %>
+      <% else %>
+        <div class="mb-1 flex snap-x snap-mandatory gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:thin]" data-photo-strip>
+          <% answer.images.each do |image| %>
+            <% width, height = photo_size(image) %>
+            <%= photo_button image, caption: answer.member.display_name, class: "h-56 shrink-0 snap-start cursor-zoom-in sm:h-80" do %>
+              <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", width: width, height: height,
+                    class: "block h-full w-auto max-w-[72vw] object-cover sm:max-w-md #{'aspect-square' unless width}" %>
+            <% end %>
+          <% end %>
+        </div>
       <% end %>
       <p class="px-7 py-2 m-0 text-sm bg-amber-50 rounded rounded-t-none"><strong><%= answer.member.display_name %></strong><% if answer.content.present? %><span class="font-normal"> <%= answer.content %></span><% end %></p>
     </div>

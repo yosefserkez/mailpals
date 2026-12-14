@@ -7,7 +7,8 @@
   <% if @issue.sent? %>
     <%= render "issues/page_flip", issue: @issue, older: older, newer: newer, position: :top %>
   <% end %>
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible <%= 'journal-page frame p-4 md:p-8' if @issue.sent? %>">
+  <%# data-photo-gallery: the photo viewer goes through every photo on the page. %>
+  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible <%= 'journal-page frame p-4 md:p-8' if @issue.sent? %>" data-photo-gallery>
     <h1 class="my-1"><%= @issue.club.title %></h1>
     <h3 class=""><%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %></h4>
     <hr class="my-1">

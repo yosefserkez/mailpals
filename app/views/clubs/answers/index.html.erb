@@ -49,9 +49,11 @@
                 <strong><%= link_to answer.member.display_name, club_answers_path(@club, member_id: answer.member_id, section: @section), class: "hover:underline" %></strong>
                 <%= format_and_sanitize_text(answer.content) if answer.content.present? %>
                 <% if answer.images.attached? %>
-                  <div class="flex flex-wrap gap-2 mt-2">
+                  <div class="flex flex-wrap gap-2 mt-2" data-photo-gallery>
                     <% answer.images.each do |image| %>
-                      <%= link_to club_issue_path(@club, issue, anchor: "answer-#{answer.id}") do %>
+                      <%= photo_button image, caption: answer.member.display_name,
+                            link: club_issue_path(@club, issue, anchor: "answer-#{answer.id}"), link_text: "See it in #{issue.title}",
+                            class: "cursor-zoom-in" do %>
                         <%= image_tag Answer.display_image(image, :thumb), alt: "Photo from #{answer.member.display_name}", loading: "lazy", class: "w-20 h-20 object-cover rounded" %>
                       <% end %>
                     <% end %>
