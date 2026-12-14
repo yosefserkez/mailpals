@@ -5,10 +5,10 @@
   items = []
 
   if @club.present? && @club.persisted?
-    items << { name: "Issues", path: club_issues_path(@club), active: active_page == "issues#index", icon: "newspaper" }
-    items << { name: "Photos", path: club_photos_path(@club), active: active_page == "clubs/photos#index", icon: "image" }
-    items << { name: "Answers", path: club_answers_path(@club), active: active_page == "clubs/answers#index", icon: "book-open" }
-    items << { name: "Members", path: club_members_path(@club), active: active_page == "members#index", icon: "users" }
+    items << { name: "Issues", path: club_issues_path(@club), active: active_page == "issues#index", doodle: "newspaper" }
+    items << { name: "Photos", path: club_photos_path(@club), active: active_page == "clubs/photos#index", doodle: "photo_wall" }
+    items << { name: "Answers", path: club_answers_path(@club), active: active_page == "clubs/answers#index", doodle: "scrapbook" }
+    items << { name: "Members", path: club_members_path(@club), active: active_page == "members#index", doodle: "members" }
   end
 %>
 <% content_for :content do %>
@@ -25,7 +25,7 @@
         changes size, so the page never jumps (sticky_controller.js, .club-bar). %>
     <div class="club-bar" data-controller="sticky" data-club-bar>
     <p class="club-bar-name" aria-hidden="true"><span><%= @club.title %></span></p>
-    <%# On phones the tabs share the row evenly, icon over label, so all of them fit
+    <%# On phones the tabs share the row evenly, doodle over label, so all of them fit
         without scrolling. From sm up they sit in one line. The page you're on is ink
         with a rule under it; the rest are muted. %>
     <nav class="border-b border-rule" aria-label="<%= @club.title %>">
@@ -35,7 +35,7 @@
             <%= link_to item[:path],
                   class: "-mb-px flex flex-col items-center gap-1 border-b-2 px-1 pb-2 pt-1 text-xs font-medium sm:flex-row sm:gap-2 sm:text-sm #{item[:active] ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}",
                   aria: { current: (item[:active] ? "page" : nil) } do %>
-              <%= icon item[:icon], class: "h-5 w-5 sm:h-4 sm:w-4" %>
+              <%= doodle item[:doodle], class: "tab-doodle" %>
               <%= item[:name] %>
             <% end %>
           </li>
