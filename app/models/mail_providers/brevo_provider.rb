@@ -14,8 +14,10 @@ class MailProviders::BrevoProvider
 
   ENDPOINT = URI("https://api.brevo.com/v3/smtp/email").freeze
 
-  # Brevo's 400 codes for an allowance that is used up. Brevo doesn't document the code
-  # for its daily cap: add it here when we see it in the logs.
+  # Brevo's 400 codes for an allowance that is used up. Its error table lists
+  # not_enough_credits ("Insufficient credits"), and 402 means "requires additional
+  # credits". Neither is tied to the free plan's 300 a day in the docs. If the cap shows
+  # up in the logs under another code, add it here.
   QUOTA_CODES = %w[not_enough_credits].freeze
   # A 400 code for an account Brevo is still reviewing. Try again later.
   WAIT_CODES = %w[account_under_validation].freeze

@@ -10,8 +10,11 @@ class MailProviders::MailjetProvider
 
   ENDPOINT = URI("https://api.mailjet.com/v3.1/send").freeze
 
-  # Mailjet's error codes for an allowance that is used up. Mailjet doesn't document the
-  # code for its free plan's daily cap: add it here when we see it in the logs.
+  # Mailjet's error codes for an allowance that is used up. Mailjet documents none for
+  # its free plan's daily or monthly cap (its error list stops at mj-0015 and send-0016),
+  # so this starts empty. Until then a spent quota is a rejection: each email still
+  # moves on to the next provider, but Mailjet is asked again for every one. FailoverDelivery
+  # logs every refusal with Mailjet's codes: add the quota code here when it shows up.
   QUOTA_CODES = %w[].freeze
 
   class Error < StandardError; end
@@ -38,6 +41,9 @@ class MailProviders::MailjetProvider
 
     status, _headers, body = @transport.call({ Messages: [ message(mail) ] }.to_json)
     data = parse_json(body)
+
+    # Mailjet can answer 2xx with the message's own Status "error": nothing was sent.
+    status = 400 if status.between?(200, 299) && data.dig("Messages", 0, "Status") != "success"
 
     case status
     when 200..299

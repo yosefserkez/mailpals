@@ -50,6 +50,15 @@ class MailProviders::MailjetProviderTest < ActiveSupport::TestCase
     assert_equal "1152921547879287282", message.message_id
   end
 
+  test "a 2xx whose message status is error is a rejection, not a send" do
+    body = { Messages: [ { Status: "error", Errors: [ { ErrorCode: "send-0003", ErrorMessage: "At least To, Cc or Bcc" } ] } ] }
+    message = mail
+    refusal = assert_raises(MailProviders::Refused) { provider(201, body).deliver(message) }
+
+    assert_equal :rejected, refusal.kind
+    assert_equal "send-0003: At least To, Cc or Bcc", refusal.message
+  end
+
   test "429 is a rate refusal" do
     assert_equal :rate, assert_raises(MailProviders::Refused) { provider(429, {}).deliver(mail) }.kind
   end

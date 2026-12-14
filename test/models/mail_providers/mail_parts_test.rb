@@ -25,7 +25,7 @@ class MailProviders::MailPartsTest < ActiveSupport::TestCase
   end
 
   test "Mailjet posts to v3.1/send with basic auth" do
-    body = { Messages: [ { To: [ { MessageID: 7 } ] } ] }.to_json
+    body = { Messages: [ { Status: "success", To: [ { MessageID: 7 } ] } ] }.to_json
     request = capture_request(body) do
       MailProviders::MailjetProvider.new(api_key: "key", secret_key: "secret").deliver(mail)
     end
