@@ -45,6 +45,17 @@ class Answer < ApplicationRecord
     photo_captions[attachment.blob_id.to_s].presence
   end
 
+  # The photos in the order the member put them (photo_order, blob ids), then any not in
+  # that order, oldest first. The issue page, the email and the archive show this order.
+  def ordered_images
+    Answer.order_photos(images.to_a, photo_order)
+  end
+
+  def self.order_photos(attachments, order)
+    position = order.map(&:to_s).each_with_index.to_h
+    attachments.sort_by { |attachment| [ position.fetch(attachment.blob_id.to_s, order.size), attachment.id ] }
+  end
+
   # One line, no extra spaces.
   def self.clean_caption(text)
     text.to_s.squish

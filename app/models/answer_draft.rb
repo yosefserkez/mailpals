@@ -36,6 +36,7 @@ class AnswerDraft < ApplicationRecord
         draft.content = typed.nil? || typed == normalize(answer&.content) ? nil : typed
         draft.removed_image_ids = answer ? answer.images_attachments.where(id: removing).pluck(:id).map(&:to_s) : []
         draft.photo_captions = caption_changes(data[:captions], answer) if data.key?(:captions)
+        draft.photo_order = order_change(data[:order], answer, draft) if data.key?(:order)
         draft.keep_or_drop!
       end
     end
@@ -56,17 +57,28 @@ class AnswerDraft < ApplicationRecord
          .reject { |blob_id, text| text == saved[blob_id].to_s }
   end
 
+  # The order the form sent, if it differs from the one the form shows without a draft
+  # order: the answer's photos in their order, then the draft's in the order added.
+  def self.order_change(typed, answer, draft)
+    typed = Array(typed).compact_blank.map(&:to_s)
+    unchanged = (answer ? answer.ordered_images.map(&:blob_id) : []) +
+                (draft.persisted? ? draft.images_attachments.order(:id).pluck(:blob_id) : [])
+    typed == unchanged.map(&:to_s) ? [] : typed
+  end
+
   def self.normalize(text)
     text.to_s.gsub("\r\n", "\n")
   end
 
   def changes_answer?
-    !content.nil? || removed_image_ids.any? || images.attached? || photo_captions.any?
+    !content.nil? || removed_image_ids.any? || images.attached? || photo_captions.any? || photo_order.any?
   end
 
-  # Captions only for photos still on the draft or the answer.
+  # Captions and order only for photos still on the draft or the answer.
   def keep_or_drop!
-    self.photo_captions = photo_captions.slice(*photo_blob_ids)
+    blob_ids = photo_blob_ids
+    self.photo_captions = photo_captions.slice(*blob_ids)
+    self.photo_order = photo_order.map(&:to_s) & blob_ids
     if changes_answer?
       save!
     elsif persisted?

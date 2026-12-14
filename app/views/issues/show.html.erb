@@ -7,8 +7,14 @@
   <% if @issue.sent? %>
     <%= render "issues/page_flip", issue: @issue, older: older, newer: newer, position: :top %>
   <% end %>
-  <%# data-photo-gallery: the photo viewer goes through every photo on the page. %>
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible <%= 'journal-page frame p-4 md:p-8' if @issue.sent? %>" data-photo-gallery>
+  <%# data-photo-gallery: the photo viewer goes through every photo on the page.
+      data-photo-layout: a sideways row or stacked like the email, the member's choice
+      (User#photo_layout). The CSS for "stacked" is in application.tailwind.css. %>
+  <% photo_layout = current_user&.photo_layout || User::PHOTO_LAYOUTS.first %>
+  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible <%= 'journal-page frame p-4 md:p-8' if @issue.sent? %>"
+       data-photo-gallery data-photo-layout="<%= photo_layout %>"
+       data-controller="photo-layout" data-photo-layout-url-value="<%= preferences_path if current_user %>"
+       data-photo-layout-saved-at-value="<%= current_user&.preferences&.dig("photo_layout_set_at") %>">
     <h1 class="my-1"><%= @issue.club.title %></h1>
     <h3 class=""><%= @issue.title %> | <%= @issue.deliver_at.strftime("%B %d, %Y") %></h4>
     <hr class="my-1">
@@ -20,10 +26,19 @@
     <% if @issue.sent? && sections.empty? %>
       <p class="mt-10 text-center secondary-color" data-blank-page>Nobody wrote in this one. 🦗</p>
     <% end %>
+    <%# The Row/Stack toggle sits once, by the first section with a row of photos. %>
+    <% toggle_section = current_user && sections.find { |section| section[:questions].any? { |qa| qa[:answers].any? { |answer| answer.images.size > 1 } } } %>
     <% sections.each do |section| %>
       <div class="mt-10">
-        <% if section[:key] != "questions" %>
-          <h3 class="font-semibold"><%= t("clubs.sections.#{section[:key]}.title") %></h3>
+        <% if section[:key] != "questions" || section.equal?(toggle_section) %>
+          <div class="flex items-baseline justify-between gap-3">
+            <% if section[:key] != "questions" %>
+              <h3 class="font-semibold"><%= t("clubs.sections.#{section[:key]}.title") %></h3>
+            <% end %>
+            <% if section.equal?(toggle_section) %>
+              <%= render "issues/photo_layout_toggle", layout: photo_layout %>
+            <% end %>
+          </div>
         <% end %>
 
         <% section[:questions].each do |qa| %>
@@ -55,11 +70,6 @@
         on <strong><%= @issue.club.upcoming_issue.deliver_at.strftime("%B %d, %Y") %></strong>.
       </div>
     <% end %>
-    <div class="mt-10 text-center">
-      <%= link_to root_url do %>
-        <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto' %>
-      <% end %>
-    </div>
 
     <% if @issue.sent? && allowed_to?(:update?, @issue) %>
       <%= render "issues/admin_tools", issue: @issue %>

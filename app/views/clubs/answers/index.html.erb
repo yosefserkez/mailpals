@@ -51,7 +51,7 @@
                 <%= format_and_sanitize_text(answer.content) if answer.content.present? && !answer.images.attached? %>
                 <% if answer.images.attached? %>
                   <div class="flex flex-wrap gap-2 mt-2" data-photo-gallery>
-                    <% answer.images.each do |image| %>
+                    <% answer.ordered_images.each do |image| %>
                       <figure class="m-0 w-20">
                         <%= photo_button image, caption: answer.member.display_name, text: answer.caption_for(image),
                               link: club_issue_path(@club, issue, anchor: "answer-#{answer.id}"), link_text: "See it in #{issue.title}",

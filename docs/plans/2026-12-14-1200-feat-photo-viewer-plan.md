@@ -83,6 +83,25 @@ the photo does.
 - Without JavaScript, saved photos get caption boxes; a new photo can take a caption after
   it's saved.
 
+## 3a. Moving photos, and Row or Stack
+
+- **Order.** In the answer form a long press (400 ms, still finger) lifts a photo and a
+  drag moves it along the row; the row scrolls near its edges. A finger that moves first
+  scrolls as usual. Keyboard: Alt + arrow keys on a focused photo. The order is blob ids,
+  sent as the form's order of photos: the draft keeps a changed order, Save keeps it on the
+  answer (`photo_order`). The issue page, email and archive show it. The photo wall and
+  Just out list photos across answers by date, so they don't use it.
+- **Add photo stays in view.** It sits before the row, not at its end, and new photos
+  scroll into view as they're added.
+- **Row or Stack.** One small toggle per issue page, by the first section with a row of
+  photos. Stack is the email's column, full width, each photo whole with its name and
+  caption. It switches at once and saves in the background. Saved on the member
+  (`users.preferences`, JSON, room for other small choices) and cached on the device, with
+  a timestamp so the newer one wins. Row is the default.
+- **Which do members prefer?** The preference records when it was set and how often it
+  changed. `bin/rails preferences:report` counts Row, Stack, members who switched back and
+  forth, and members who never chose.
+
 ## 4. Where it applies
 
 | Page | Before | After |

@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   resource  :account, only: :show
   resource  :up_next, only: :create, controller: "up_next"
   post "tips/:tip/dismissal", to: "tip_dismissals#create", as: :tip_dismissal
+  resource :preferences, only: :update
   post "nudges/:token/decline", to: "nudge_declines#create", as: :decline_nudge
   resource  :password, only: [ :edit, :update ]
   namespace :identity do

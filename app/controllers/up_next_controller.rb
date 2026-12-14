@@ -43,7 +43,7 @@ class UpNextController < ApplicationController
 
   # Only this card's question, whatever else the request carries.
   def answer_params
-    data = params.fetch(:answers, {}).permit(@question.id.to_s => [ :content, { images: [], captions: {} } ])
+    data = params.fetch(:answers, {}).permit(@question.id.to_s => [ :content, { images: [], order: [], captions: {} } ])
     { @question.id.to_s => data.fetch(@question.id.to_s, {}) }
   end
 

@@ -53,7 +53,8 @@ export default class extends Controller {
     const item = this.templateTarget.content.firstElementChild.cloneNode(true)
     item.photo = { file, state: "waiting" }
     this.preview(item, file)
-    this.addTarget.before(item)
+    this.listTarget.append(item)
+    item.scrollIntoView({ inline: "end", block: "nearest", behavior: "smooth" })
     this.enqueue(item)
   }
 
@@ -103,12 +104,21 @@ export default class extends Controller {
     }
   }
 
-  // The caption box goes live once the photo is stored: its name carries the blob id.
+  // The caption box and the photo's place in the order go live once the photo is
+  // stored: both carry its blob id.
   enableCaption(item, blobId) {
+    if (!blobId) return
     const caption = this.part(item, "caption")
-    if (!caption || !blobId) return
-    caption.name = caption.dataset.name.replace("__BLOB__", blobId)
-    caption.disabled = false
+    if (caption) {
+      caption.name = caption.dataset.name.replace("__BLOB__", blobId)
+      caption.disabled = false
+    }
+    const order = this.part(item, "order")
+    if (order) {
+      order.name = order.dataset.name
+      order.value = blobId
+      order.disabled = false
+    }
   }
 
   failed(item, message, canRetry = true) {
@@ -250,6 +260,8 @@ export default class extends Controller {
   refresh() {
     const count = this.count
     this.addTarget.hidden = count >= this.maxValue
+    const sortHint = this.element.querySelector("[data-photo-sort-hint]")
+    if (sortHint) sortHint.hidden = this.listTarget.children.length < 2
     this.hintTarget.textContent = count ? `${count} of ${this.maxValue} photos.` : `Up to ${this.maxValue} photos.`
   }
 
