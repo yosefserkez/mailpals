@@ -19,7 +19,7 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 |-----------|------|
 | Nobody answered | "Nobody answered, so instead of an empty newsletter you get this note. It happens. Life is busy." |
 | Last call | "Nobody answered either. The crickets are getting comfortable." |
-| Club paused | "Nobody has answered in a while, so I've paused it. No more issues or reminders will land in your inbox." / "Sweet dreams. 🌙" |
+| Club paused | "Nobody has answered in a while, so I've paused it. No more issues or reminders will land in your inbox." / "Sweet dreams." |
 | Encouragement | "One answer from anyone keeps the club going. Even a short one counts." |
 | Feature note | "Now you can reply to someone's response and then reply to that. (Don't forget to pick up the phone and call sometime too!)" |
 | Fixed links | "No more broken dreams... err, links!" |
@@ -27,10 +27,11 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 
 ## Structure
 
-- **Emoji headings.** One emoji at the start of an email's heading or an update section: 🦗 Crickets, 📣 Last call, 😴 Taking a nap, ☀️ Awake, 💬 Commenting is Here!
-- **Subject lines:** emoji, club name, then a short hook. "🦗 Book Club: crickets", "😴 Book Club is taking a nap".
+- **No emoji.** Our pictures are our own hand-drawn doodles (DESIGN.md, "Doodles"). A heading can open with one: the cricket before "Crickets", the moon before "Taking a nap". Words never lean on the picture: the heading reads the same with images off.
+- **Subject lines:** club name, then a short hook, no emoji. "Book Club: crickets", "Book Club is taking a nap".
+- **Nudges (push):** the club name as the title, then one short line. The push's picture is the doodle, not an emoji in the text.
 - **Lead with what happened.** Then what it means. Then the one thing to do, as a button or a link.
-- **Owner-only advice goes in its own block** ("🛠️ For the club owner"), so members are not lectured.
+- **Owner-only advice goes in its own block** ("For the club owner", with the tools doodle), so members are not lectured.
 - **Every member email ends with a way out.** "Don't want these emails? You can leave this club." Use that exact link text in every member email.
 
 ## Words

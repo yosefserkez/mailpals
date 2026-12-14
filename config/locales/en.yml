@@ -64,23 +64,23 @@ en:
         description: "Pausing the club deletes its unsent issues and stops new ones."
     sections:
       questions:
-        title: "🤔 Questions"
+        title: "Questions"
         description: "Answer the club's questions."
       photo_wall:
-        title: "📸 Photo Wall"
+        title: "Photo Wall"
         description: "Share a photo or video for everyone to see."
       one_good_thing:
-        title: "🌟 One Good Thing"
+        title: "One Good Thing"
         description: "Share something positive that recently happened."
       shout_outs:
-        title: "📣 Shout-outs"
+        title: "Shout-outs"
         description: "Say thanks or congrats to someone in the club!"
       phone_a_friend:
-        title: "☎️ Phone a Friend"
+        title: "Phone a Friend"
         description: "Ask for help on anything, big or small."
       check_it_out:
-        title: "👀 Check It Out"
+        title: "Check It Out"
         description: "Got an article, video, or song you want to share?"
       announcements:
-        title: "📢 Announcements"
+        title: "Announcements"
         description: "Share news with the club."

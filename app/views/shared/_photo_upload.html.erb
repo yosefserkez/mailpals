@@ -51,7 +51,7 @@
       <input type="file" id="<%= input_id %>" name="answers[<%= question_id %>][images][]" accept="image/*" multiple
              class="peer !sr-only" data-photo-upload-target="picker" data-action="change->photo-upload#pick">
       <label for="<%= input_id %>" class="grid h-full w-full cursor-pointer place-items-center rounded border-2 border-dashed border-faint text-center text-xs text-muted hover:border-ink peer-focus-visible:ring-2">
-        <span><span class="block text-2xl" aria-hidden="true">📷</span>Add photo</span>
+        <span><span class="block"><%= doodle "photo_wall", class: "mx-auto h-8 w-8" %></span>Add photo</span>
       </label>
     </div>
     <ul class="flex min-w-0 flex-1 snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-2"

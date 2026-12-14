@@ -175,6 +175,23 @@
     @apply cursor-not-allowed opacity-50;
   }
 
+  /* A doodle: our hand-drawn picture, in place of an emoji (DoodlesHelper). It sits on
+     the line of the text around it; size it with h-* w-* to stand alone. The patch
+     behind the lines is the accent, faint, so it follows dark mode. */
+  .doodle {
+    display: inline-block;
+    width: 1.5em;
+    height: 1.5em;
+    flex-shrink: 0;
+    vertical-align: -0.38em;
+  }
+  .doodle .doodle-tint {
+    fill: rgb(var(--accent) / 0.2);
+  }
+  @media (prefers-color-scheme: dark) {
+    .doodle .doodle-tint { fill: rgb(var(--accent) / 0.28); }
+  }
+
   /* A card: a sheet of paper on the desk. The one box we use. */
   .card {
     @apply rounded-lg border border-rule bg-sheet;
@@ -245,7 +262,7 @@
     @apply block w-full;
   }
 
-  /* A small pinned label: "📝 Draft", "2 of 5". */
+  /* A small pinned label: "Draft", "2 of 5". */
   .chip {
     @apply inline-flex items-center gap-1 rounded-full border border-rule bg-sheet px-2 py-0.5 text-xs font-semibold text-muted tabular-nums;
   }

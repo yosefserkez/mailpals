@@ -37,9 +37,9 @@
 
 
   <% if club.persisted? && club.paused_for_inactivity? %>
-    <div class="pt-6"><%= component "notice", message: "😴 This club fell asleep after a few issues in a row went unanswered. Activate it to start a new issue today." %></div>
+    <div class="pt-6"><%= component "notice", message: safe_join([ doodle("napping"), "This club fell asleep after a few issues in a row went unanswered. Activate it to start a new issue today." ], " ") %></div>
   <% elsif club.persisted? && club.suspended_by_admin? %>
-    <div class="pt-6"><%= component "notice", message: "🚧 MailPals paused this club. Get in touch with us to restart it." %></div>
+    <div class="pt-6"><%= component "notice", message: safe_join([ doodle("paused"), "MailPals paused this club. Get in touch with us to restart it." ], " ") %></div>
   <% end %>
 
   <div class="flex items-center justify-between gap-4 py-6">

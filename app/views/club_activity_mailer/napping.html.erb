@@ -2,12 +2,12 @@
 
 <p>Hello <%= @member.display_name %>,</p>
 
-<h2>😴 Taking a nap</h2>
+<h2><%= email_doodle "napping", size: 28 %>Taking a nap</h2>
 <p>Nobody has answered <%= @club.title %> in a while, so I've paused it. No more issues or reminders will land in your inbox.</p>
 <p>All your old answers are safe. If you miss it, one click wakes it back up and new issues start on the usual schedule.</p>
 
 <%= render "mailer/button", label: "Wake up #{@club.title}", url: club_wakeup_url(@wake_token) %>
 
-<p>Sweet dreams. 🌙</p>
+<p>Sweet dreams.</p>
 
 <%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token), prompt: "Done with it for good?" %>

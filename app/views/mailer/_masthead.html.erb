@@ -1,10 +1,11 @@
-<%# locals: (title:, kicker: nil) %>
+<%# locals: (title:, kicker: nil, doodle: nil) %>
 <%# The top of a member email, like the issue page's masthead: a serif title, an optional
-    small line over a hairline ("Issue #12 · December 7, 2026"). Inline styles from
+    small line over a hairline ("Issue #12 · December 7, 2026"), an optional doodle
+    before the title (MailerHelper#email_doodle). Inline styles from
     MailerHelper::COLORS: mail clients can't read the web's CSS variables. %>
 <% colors = MailerHelper::COLORS %>
 <div data-masthead style="margin: 0 0 24px;">
-  <h1 style="margin: 0; font-family: <%= MailerHelper::SERIF %>; font-size: 30px; font-weight: 600; line-height: 1.15; color: <%= colors[:ink] %>;"><%= title %></h1>
+  <h1 style="margin: 0; font-family: <%= MailerHelper::SERIF %>; font-size: 30px; font-weight: 600; line-height: 1.15; color: <%= colors[:ink] %>;"><%= email_doodle(doodle, size: 32) if doodle %><%= title %></h1>
   <% if kicker %>
     <p style="margin: 10px 0 0; font-family: <%= MailerHelper::SANS %>; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: <%= colors[:muted] %>;"><%= kicker %></p>
   <% end %>

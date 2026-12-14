@@ -3,7 +3,7 @@
     panel over the page, so nothing moves. The panel shows what the newsletter has now and
     discards the draft. answer_draft_controller.js shows and hides it. %>
 <details class="relative shrink-0 text-xs" data-draft-mark <%= "hidden" unless drafted %>>
-  <summary class="chip cursor-pointer list-none border-transparent bg-highlight text-ink [&::-webkit-details-marker]:hidden">📝 Draft <span aria-hidden="true">▾</span></summary>
+  <summary class="chip cursor-pointer list-none border-transparent bg-highlight text-ink [&::-webkit-details-marker]:hidden"><%= doodle "draft", class: "h-4 w-4" %> Draft <span aria-hidden="true">▾</span></summary>
   <div class="menu z-10 mt-1 gap-2 p-3 font-normal">
     <% if saved_content.present? %>
       <p class="meta m-0">Not saved yet. The newsletter has your saved version:</p>

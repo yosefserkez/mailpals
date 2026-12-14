@@ -20,7 +20,7 @@
 
 <% @issue.sections_questions_answers(nil, @club.visible_members(@member)).each do |section| %>
   <% if section[:key] != "questions" %>
-    <p style="margin: 36px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: <%= colors[:accent] %>;"><%= t("clubs.sections.#{section[:key]}.title") %></p>
+    <p style="margin: 36px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: <%= colors[:accent] %>;"><%= email_doodle section[:key], size: 22 %><%= t("clubs.sections.#{section[:key]}.title") %></p>
   <% end %>
 
   <% section[:questions].each do |qa| %>
@@ -37,14 +37,14 @@
 <%# Club records (Scrapbook#records), unless the club turned them off. %>
 <% if @records.any? %>
   <div style="margin-top: 36px;" data-club-records>
-    <h2 style="margin: 0 0 10px; font-family: <%= MailerHelper::SERIF %>; font-size: 20px; font-weight: 600; color: <%= colors[:ink] %>;">🏆 Club records</h2>
+    <h2 style="margin: 0 0 10px; font-family: <%= MailerHelper::SERIF %>; font-size: 20px; font-weight: 600; color: <%= colors[:ink] %>;"><%= email_doodle "records", size: 26 %>Club records</h2>
     <% @records.each do |record| %>
-      <p style="margin: 4px 0; font-size: 15px; color: <%= colors[:ink] %>;"><%= record.emoji %> <%= record.title %>: <strong><%= record.members.map(&:display_name).join(" & ") %></strong> <span style="color: <%= colors[:muted] %>;">(<%= record.summary %>)</span></p>
+      <p style="margin: 4px 0; font-size: 15px; color: <%= colors[:ink] %>;"><%= email_doodle record.doodle, size: 20 %><%= record.title %>: <strong><%= record.members.map(&:display_name).join(" & ") %></strong> <span style="color: <%= colors[:muted] %>;">(<%= record.summary %>)</span></p>
     <% end %>
   </div>
 <% end %>
 
-<p style="margin: 24px 0 0; font-size: 15px;" data-scrapbook-link>📖 <a href="<%= club_issues_url(@club, anchor: "past-issues") %>" style="color: <%= colors[:ink] %>;">Flip back through past issues and photos</a></p>
+<p style="margin: 24px 0 0; font-size: 15px;" data-scrapbook-link><%= email_doodle "scrapbook", size: 22 %><a href="<%= club_issues_url(@club, anchor: "past-issues") %>" style="color: <%= colors[:ink] %>;">Flip back through past issues and photos</a></p>
 
 <% if @next_issue %>
   <div style="margin-top: 36px;" data-next-issue>

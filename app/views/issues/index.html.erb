@@ -34,7 +34,7 @@
   <% if @sent.any? %>
     <section id="past-issues" aria-labelledby="past-issues-heading" class="border-t border-rule pt-8">
       <div class="flex justify-between items-baseline gap-4">
-        <h2 id="past-issues-heading" class="m-0">📖 Past issues</h2>
+        <h2 id="past-issues-heading" class="m-0"><%= doodle "scrapbook" %> Past issues</h2>
         <%= link_to (@oldest_first ? "Newest first" : "Oldest first"),
               club_issues_path(@club, order: (@oldest_first ? nil : "oldest"), anchor: "past-issues"),
               class: "meta link whitespace-nowrap" %>

@@ -27,7 +27,7 @@
     <%# A past page shows only what people wrote: no bare headings for sections nobody filled in. %>
     <% sections = sections.select { |section| section[:questions].any? { |qa| qa[:answers].any? { |answer| !answer.unanswered? } } } if @issue.sent? %>
     <% if @issue.sent? && sections.empty? %>
-      <p class="my-16 text-center font-serif text-lg text-muted" data-blank-page>Nobody wrote in this one. 🦗</p>
+      <p class="my-16 text-center font-serif text-lg text-muted" data-blank-page>Nobody wrote in this one. <%= doodle "crickets" %></p>
     <% end %>
     <%# The Row/Stack toggle sits once, by the first section with a row of photos. %>
     <% toggle_section = current_user && sections.find { |section| section[:questions].any? { |qa| qa[:answers].any? { |answer| answer.images.size > 1 } } } %>
@@ -37,7 +37,7 @@
         <%# Each question opens with a hairline, except the first on the page. %>
         <section class="<%= first ? '' : 'mt-12 border-t border-rule pt-10' %>" data-question>
           <% first = false %>
-          <% heading = section[:key] == "questions" ? qa[:question].prompt : (t("clubs.sections.#{section[:key]}.title") if index.zero?) %>
+          <% heading = section[:key] == "questions" ? qa[:question].prompt : (section_heading(section[:key]) if index.zero?) %>
           <% if heading || (index.zero? && section.equal?(toggle_section)) %>
             <div class="flex items-start justify-between gap-4">
               <% if heading %>

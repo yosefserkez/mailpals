@@ -3,11 +3,11 @@
 <p>Hello <%= @member.display_name %>,</p>
 
 <% if @last_call %>
-  <h2>📣 Last call</h2>
+  <h2><%= email_doodle "shout_outs", size: 28 %>Last call</h2>
   <p>Nobody answered <%= @issue.title %> either. The crickets are getting comfortable.</p>
   <p>If the next issue comes back empty too, I'll put <%= @club.title %> down for a nap and stop filling your inbox. No hard feelings. Anyone in the club can wake it up later.</p>
 <% else %>
-  <h2>🦗 Crickets</h2>
+  <h2><%= email_doodle "crickets", size: 28 %>Crickets</h2>
   <p>Nobody answered <%= @issue.title %>, so instead of an empty newsletter you get this note. It happens. Life is busy.</p>
   <p>If the next <%= pluralize(@issues_left, "issue") %> come back empty too, I'll pause the club so it stops cluttering your inbox.</p>
 <% end %>
@@ -18,7 +18,7 @@
 <% end %>
 
 <% if @member.can_manage? %>
-  <h2>🛠️ For the club owner</h2>
+  <h2><%= email_doodle "tools", size: 28 %>For the club owner</h2>
   <p>A few things that tend to help:</p>
   <ul style="margin: 0 0 16px; padding-left: 20px;">
     <li>Send it less often, so there's more to say each time.</li>

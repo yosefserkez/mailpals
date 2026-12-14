@@ -80,11 +80,11 @@ class IssueTest < ActiveSupport::TestCase
     User.update_all(weekly_note_opted_out_at: 1.day.ago) # earlier reminders are for them only
 
     perform_enqueued_jobs { IssueReminderJob.perform_now(@issue.id, 1.day) }
-    assert_equal [ "⏰" ], ActionMailer::Base.deliveries.map { |m| m.subject[0] }.uniq
+    assert_equal [ "last day to answer" ], ActionMailer::Base.deliveries.map { |m| m.subject.split(": ").last }.uniq
 
     ActionMailer::Base.deliveries.clear
     perform_enqueued_jobs { IssueReminderJob.perform_now(@issue.id, 3.days) }
-    assert_equal [ "✏️" ], ActionMailer::Base.deliveries.map { |m| m.subject.split(" ").first }.uniq
+    assert_equal [ "new questions are open" ], ActionMailer::Base.deliveries.map { |m| m.subject.split(": ").last }.uniq
   end
 
   test "reminders skip members who already answered" do

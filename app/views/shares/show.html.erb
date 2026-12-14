@@ -4,13 +4,13 @@
 <section id="share" class="grid gap-4">
   <% if @staged.nil? %>
     <div class="card p-4 text-center">
-      <p class="m-0 font-serif text-lg">📎 Nothing to share right now</p>
+      <p class="m-0 font-serif text-lg"><%= doodle "paperclip" %> Nothing to share right now</p>
       <p class="meta mt-2">Share a photo or some text from another app, and pick MailPals.</p>
       <%= link_to "Back to my clubs", clubs_path, class: "button secondary mt-4" %>
     </div>
   <% else %>
     <div class="card p-4 grid gap-3">
-      <p class="kicker m-0">📎 Add this to an answer</p>
+      <p class="kicker m-0"><%= doodle "paperclip" %> Add this to an answer</p>
       <% if @blobs.any? %>
         <div class="flex min-w-0 gap-2 overflow-x-auto" data-photo-gallery data-photo-strip>
           <% @blobs.each do |blob| %>

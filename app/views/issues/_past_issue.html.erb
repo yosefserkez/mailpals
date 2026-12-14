@@ -30,7 +30,7 @@
         <%= render "issues/glimpse", glimpse: glimpse, prompt: false, lines: "line-clamp-5" %>
       </div>
     <% else %>
-      <span class="flex aspect-square items-center justify-center rounded bg-ink/5 text-4xl" aria-hidden="true"><%= answers.zero? ? "🦗" : "✉️" %></span>
+      <span class="flex aspect-square items-center justify-center rounded bg-ink/5 text-muted"><%= doodle(answers.zero? ? "crickets" : "letter", class: "h-12 w-12") %></span>
     <% end %>
     <span class="block px-1 pb-1">
       <span class="go block font-serif text-lg font-semibold leading-snug group-hover:underline"><%= issue.title %></span>

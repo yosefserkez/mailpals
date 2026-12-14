@@ -9,7 +9,7 @@ class ClubActivityMailer < ApplicationMailer
     return unless member_of_club?
 
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
-    subject = @last_call ? "📣 #{@club.title}: last call" : "🦗 #{@club.title}: crickets"
+    subject = @last_call ? "#{@club.title}: last call" : "#{@club.title}: crickets"
     log_recipient @member.user
     mail to: @member.email, subject: subject
   end
@@ -22,7 +22,7 @@ class ClubActivityMailer < ApplicationMailer
     @wake_token = @member.generate_token_for(:club_wake)
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     log_recipient @member.user
-    mail to: @member.email, subject: "😴 #{@club.title} is taking a nap"
+    mail to: @member.email, subject: "#{@club.title} is taking a nap"
   end
 
   def woken(member, waker)
@@ -33,7 +33,7 @@ class ClubActivityMailer < ApplicationMailer
 
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     log_recipient @member.user
-    mail to: @member.email, subject: "☀️ #{@club.title} is awake"
+    mail to: @member.email, subject: "#{@club.title} is awake"
   end
 
   private

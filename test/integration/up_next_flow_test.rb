@@ -147,7 +147,7 @@ class UpNextFlowTest < ActionDispatch::IntegrationTest
   test "all caught up says when the next issue goes out" do
     @cards.each { |question| create_answer(@member, question) }
     get clubs_path
-    assert_select "#up-next", text: /You're all caught up ✨/
+    assert_select "#up-next", text: /You're all caught up/
     assert_select "#up-next", text: /#{Regexp.escape(@issue.title)} goes out/
     assert_select "#up-next form", count: 0
   end

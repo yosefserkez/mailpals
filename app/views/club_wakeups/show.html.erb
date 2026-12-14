@@ -1,6 +1,6 @@
-<%= component "message_page", title: "😴 #{@club.title} is taking a nap" do %>
+<%= component "message_page", title: safe_join([ doodle("napping"), "#{@club.title} is taking a nap" ], " ") do %>
   <p class="m-0 text-muted">Wake it up and a new issue opens today. The next ones go out on the usual schedule.</p>
   <div class="flex justify-end">
-    <%= button_to "☀️ Wake up #{@club.title}", club_wakeup_path(token: params[:token]), class: "button" %>
+    <%= button_to "Wake up #{@club.title}", club_wakeup_path(token: params[:token]), class: "button" %>
   </div>
 <% end %>

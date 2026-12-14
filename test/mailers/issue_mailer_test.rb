@@ -13,7 +13,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "reply_reminder" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
-    assert_equal "✏️ Mail Club: new questions are open", message.subject
+    assert_equal "Mail Club: new questions are open", message.subject
     assert_equal [ "bob@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
@@ -90,7 +90,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "the final reminder says it is the last one" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue, final: true))
-    assert_equal "⏰ Mail Club: last day to answer", message.subject
+    assert_equal "Mail Club: last day to answer", message.subject
     assert_match "last reminder", message.html_part.body.to_s
   end
 
@@ -99,7 +99,7 @@ class IssueMailerTest < ActionMailer::TestCase
     create_answer(@alice_member, @question, content: "Alice answered too")
 
     message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
-    assert_equal "📬 Mail Club: Issue #1", message.subject
+    assert_equal "Mail Club: Issue #1", message.subject
     assert_equal [ "alice@example.com" ], message.to
 
     html = assert_premailer_rendered(message)

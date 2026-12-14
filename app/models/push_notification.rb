@@ -23,7 +23,8 @@ class PushNotification
     end
     new(
       user: nudge.user,
-      title: "#{last_day ? "⏰" : "✏️"} #{issue.club.title}",
+      title: issue.club.title,
+      doodle: last_day ? "alarm" : "draft",
       body: line.squish.truncate(180),
       kind: :nudge,
       issue: issue,
@@ -35,7 +36,8 @@ class PushNotification
   def self.issue_delivered(member, issue)
     new(
       user: member.user,
-      title: "📬 #{issue.club.title}",
+      title: issue.club.title,
+      doodle: "letter",
       body: "#{issue.title} is here. See what everyone said.",
       kind: :issue,
       issue: issue,
@@ -47,7 +49,8 @@ class PushNotification
     answer = comment.answer
     new(
       user: answer.member.user,
-      title: "💬 #{answer.issue.club.title}",
+      title: answer.issue.club.title,
+      doodle: "comment",
       body: "#{comment.member.name} commented on your answer: #{comment.content.to_s.squish.truncate(120)}",
       kind: :comment,
       issue: answer.issue,
@@ -56,7 +59,7 @@ class PushNotification
     )
   end
 
-  def initialize(user:, title:, body:, kind:, issue:, tag:, comment: nil, nudge: nil)
+  def initialize(user:, title:, body:, kind:, issue:, tag:, doodle:, comment: nil, nudge: nil)
     @user = user
     url = url_for_kind(kind, issue, comment, nudge)
     @payload = {
@@ -65,6 +68,7 @@ class PushNotification
         title: title,
         body: body,
         navigate: url,
+        icon: doodle_url(doodle),
         tag: tag,
         lang: "en-US",
         dir: "ltr",
@@ -88,6 +92,13 @@ class PushNotification
   end
 
   private
+
+  # The push's picture: our doodle on a paper tile (public/icons/doodles, made by
+  # script/doodle_pngs.js). Android and desktop show it; iOS shows the app icon. Titles
+  # carry no emoji (COPY.md): the club name, then the line.
+  def doodle_url(name)
+    "#{root_url.chomp("/")}/icons/doodles/#{name}.png"
+  end
 
   def url_for_kind(kind, issue, comment, nudge)
     club = issue.club

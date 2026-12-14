@@ -4,7 +4,7 @@
 # the newsletter's records all read from here, so those rules can't drift.
 class Scrapbook
   # One club record: who holds it (ties hold it together) and the number behind it.
-  Record = Data.define(:key, :emoji, :title, :members, :count) do
+  Record = Data.define(:key, :doodle, :title, :members, :count) do
     def summary
       key == :streak ? "#{count} in a row" : "#{count} #{Scrapbook::RECORD_NOUNS.fetch(key).pluralize(count)}"
     end
@@ -17,10 +17,10 @@ class Scrapbook
   GLIMPSE_LENGTH = 180
   RECORD_NOUNS = { answers: "answer", issues: "issue", photos: "photo" }.freeze
   RECORDS = [
-    [ :answers, "✍️", "Most answers" ],
-    [ :issues, "🗓️", "Shows up most" ],
-    [ :photos, "📸", "Most photos" ],
-    [ :streak, "🔥", "On a roll" ]
+    [ :answers, "writing", "Most answers" ],
+    [ :issues, "calendar", "Shows up most" ],
+    [ :photos, "photo_wall", "Most photos" ],
+    [ :streak, "streak", "On a roll" ]
   ].freeze
 
   attr_reader :club, :viewer
@@ -103,12 +103,12 @@ class Scrapbook
 
   # The club's records, best first in a fixed order. Empty until an answer goes out.
   def records
-    @records ||= RECORDS.filter_map do |key, emoji, title|
+    @records ||= RECORDS.filter_map do |key, doodle, title|
       counts = record_counts(key).slice(*record_members.map(&:id))
       best = counts.values.max.to_i
       next if best.zero?
 
-      Record.new(key: key, emoji: emoji, title: title, members: record_members.select { |m| counts[m.id] == best }, count: best)
+      Record.new(key: key, doodle: doodle, title: title, members: record_members.select { |m| counts[m.id] == best }, count: best)
     end
   end
 

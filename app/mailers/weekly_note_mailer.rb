@@ -14,7 +14,7 @@ class WeeklyNoteMailer < ApplicationMailer
     @unsubscribe_url = weekly_note_unsubscribe_url(user.generate_token_for(:weekly_note_unsubscribe), e: nil, h: nil)
 
     # Resend forwards only this headers: hash to the recipient.
-    mail to: user.email, subject: "🗓️ Your week in MailPals", headers: {
+    mail to: user.email, subject: "Your week in MailPals", headers: {
       "List-Unsubscribe" => "<#{@unsubscribe_url}>",
       "List-Unsubscribe-Post" => "List-Unsubscribe=One-Click"
     }

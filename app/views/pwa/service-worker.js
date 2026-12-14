@@ -41,7 +41,7 @@ self.addEventListener("push", (event) => {
       lang: notification.lang,
       dir: notification.dir,
       silent: notification.silent,
-      icon: "/icons/icon-192.png",
+      icon: notification.icon || "/icons/icon-192.png",
       badge: "/icons/badge-planet-96.png",
       actions: actions.map(({ action, title }) => ({ action, title })),
       data: { navigate: notification.navigate || "/clubs", actions, declineUrl: notification.data?.decline_url }
