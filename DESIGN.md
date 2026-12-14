@@ -213,7 +213,7 @@ The issue page and the email are one publication.
 - **Turning pages:** "← Issue #31" and "Issue #33 →", no page count.
 - **Questions** are serif headings (`text-question`), with a short rule between them.
 - **Answers** have no box: the name as a small sans byline, then the words as `.reading`
-  text. A photo carries the name and its caption under it.
+  text. Photos get the name once above them, then each its own caption.
 - **Replies are a side conversation.** Under each answer: "Reply" and, when there are
   any, "· 2 replies", folded. Open, each reply is the name, then the words, a size down,
   under a `rule` line, oldest first. No times, no "2 days ago": who said what is all that

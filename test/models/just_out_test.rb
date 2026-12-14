@@ -77,15 +77,18 @@ class JustOutTest < ActiveSupport::TestCase
     assert_equal sent.last(JustOut::CLUB_COVERS).reverse, JustOut.new(@bob, club: @club).covers
   end
 
-  test "shows a random few of the issue's photos, never more than four" do
+  test "shows up to four photos, everyone's first before anyone's second" do
     issue = current_issue_for(@club)
     question = issue.issue_questions.find_by!(section: "photo_wall")
-    answer = Answer.create!(member: @club.membership(@alice), issue_question: question, content: "")
-    Answer::MAX_IMAGES.times { |i| answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "photo#{i}.png", content_type: "image/png") }
+    answers = [ @club.membership(@alice), @member ].map do |member|
+      answer = Answer.create!(member: member, issue_question: question, content: "")
+      3.times { |i| answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "photo#{i}.png", content_type: "image/png") }
+      answer
+    end
     issue.update_columns(sent_at: 1.day.ago)
 
-    samples = 10.times.map { ActiveRecord::Base.uncached { JustOut.new(@bob).summary(issue).photos.map(&:id) } }
-    assert samples.all? { |ids| ids.size == JustOut::MAX_PHOTOS && (ids - answer.images.ids).empty? }
-    assert samples.uniq.size > 1, "a different few each visit"
+    photos = JustOut.new(@bob).summary(issue).photos
+    assert_equal 4, photos.size
+    assert_equal answers.map { |answer| answer.ordered_images.first(2).map(&:id) }.flatten.sort, photos.map(&:id).sort
   end
 end

@@ -1,0 +1,12 @@
+<%# locals: (glimpse:, prompt: true, lines: "line-clamp-4") %>
+<%# One written answer, quoted on a cover to draw the member in (Scrapbook#glimpses): the
+    question small, the words in the reading serif, then who wrote them. %>
+<figure class="m-0 min-w-0" data-glimpse>
+  <% if prompt %>
+    <figcaption class="meta mb-1 line-clamp-2"><%= glimpse.prompt %></figcaption>
+  <% end %>
+  <blockquote class="m-0 border-l-2 border-rule pl-3">
+    <p class="<%= lines %> m-0 font-serif italic leading-snug text-ink">“<%= glimpse.excerpt %>”</p>
+    <p class="meta m-0 mt-1">— <%= glimpse.name %></p>
+  </blockquote>
+</figure>

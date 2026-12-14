@@ -1,11 +1,13 @@
 <%# locals: (issue:, scrapbook:) %>
 <%# One small cover on the past issues wall: a collage of up to 4 of its photos, picked at
-    random on each visit (Scrapbook#cover_collages), then the issue, its date and counts.
+    random on each visit (Scrapbook#cover_collages), or without photos one answer quoted
+    (Scrapbook#glimpses), then the issue, its date and counts.
     The whole cover is one link; the collage is decoration, so a tap opens the issue. %>
 <%
   answers = scrapbook.answer_counts[issue.id].to_i
   photos = scrapbook.photo_counts[issue.id].to_i
   collage = scrapbook.cover_collages[issue.id] || []
+  glimpse = scrapbook.glimpses[issue.id]
   # One photo fills the square, two sit side by side, three put the first one tall.
   tile = ->(index) {
     case collage.size
@@ -23,6 +25,10 @@
           <%= image_tag Answer.display_image(photo, :thumb), alt: "", loading: "lazy", class: "h-full w-full object-cover #{tile.(index)}" %>
         <% end %>
       </span>
+    <% elsif glimpse %>
+      <div class="flex aspect-square flex-col justify-center overflow-hidden rounded bg-ink/5 p-3 text-sm">
+        <%= render "issues/glimpse", glimpse: glimpse, prompt: false, lines: "line-clamp-5" %>
+      </div>
     <% else %>
       <span class="flex aspect-square items-center justify-center rounded bg-ink/5 text-4xl" aria-hidden="true"><%= answers.zero? ? "🦗" : "✉️" %></span>
     <% end %>

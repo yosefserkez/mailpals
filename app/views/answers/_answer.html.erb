@@ -1,7 +1,7 @@
 <%# One member's answer in a newsletter: the issue page, the answer page and the email.
-    Words: the name as a small byline, then the words as reading text, no box. Photos: each
-    photo carries the name and its own caption; a photo answer has no words of its own
-    (older ones moved to the first photo's caption). DESIGN.md, "The newsletter". %>
+    Words: the name as a small byline, then the words as reading text, no box. Photos: the name
+    once above them, then each photo with only its caption (the viewer shows both); a photo
+    answer has no words of its own (older ones moved to the first photo's caption). DESIGN.md, "The newsletter". %>
 <% name = answer.member.display_name %>
 <% alt = "Photo from #{name}" %>
 <% if controller.is_a?(ActionMailer::Base) %>
@@ -10,9 +10,14 @@
   <% colors = MailerHelper::COLORS %>
   <div id="answer-<%= answer.id %>" style="margin: 0 0 28px;">
     <% if answer.images.attached? %>
+      <p style="margin: 0 0 6px; font-family: <%= MailerHelper::SANS %>; font-size: 14px; font-weight: 600; color: <%= colors[:ink] %>;" data-photo-sender><%= name %></p>
       <% answer.ordered_images.each do |image| %>
         <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", style: "display: block; max-width: 100%; height: auto; margin: 0 0 6px;" %>
-        <p style="margin: 0 0 16px; font-family: <%= MailerHelper::SERIF %>; font-size: 16px; line-height: 1.5; color: <%= colors[:ink] %>;"><strong style="font-family: <%= MailerHelper::SANS %>; font-size: 14px;"><%= name %></strong><% if (caption = answer.caption_for(image)) %> <%= caption %><% end %></p>
+        <% if (caption = answer.caption_for(image)) %>
+          <p style="margin: 0 0 16px; font-family: <%= MailerHelper::SERIF %>; font-size: 16px; line-height: 1.5; color: <%= colors[:ink] %>;"><%= caption %></p>
+        <% else %>
+          <div style="height: 10px; line-height: 10px; font-size: 1px;">&nbsp;</div>
+        <% end %>
       <% end %>
     <% else %>
       <p style="margin: 0 0 4px; font-family: <%= MailerHelper::SANS %>; font-size: 14px; font-weight: 600; color: <%= colors[:ink] %>;"><%= name %></p>
@@ -31,7 +36,9 @@
           its box (object-contain), never cropped. Each <img> carries its size
           (PhotosHelper#photo_size), so nothing moves as they load. A tap opens the photo
           viewer. A member who picks "Stack" (User#photo_layout) gets the row as a column
-          like the email, by CSS on [data-photo-layout="stacked"], with no reload. %>
+          like the email, by CSS on [data-photo-layout="stacked"], with no reload. The
+          name sits once above the photos; each photo has only its caption. %>
+      <p class="m-0 mb-2 font-sans text-sm font-semibold text-ink" data-photo-sender><%= name %></p>
       <% if answer.images.size == 1 %>
         <% image = answer.ordered_images.first %>
         <% width, height = photo_size(image) %>
@@ -41,7 +48,7 @@
             <%= image_tag Answer.display_image(image), alt: alt, loading: "lazy", width: width, height: height,
                   class: "block h-auto max-h-[75vh] w-full rounded #{width ? 'object-contain' : 'aspect-square object-cover'}" %>
           <% end %>
-          <figcaption class="mt-2 font-serif text-base leading-snug text-ink"><strong class="font-sans text-sm"><%= name %></strong><% if caption %> <%= caption %><% end %></figcaption>
+          <% if caption %><figcaption class="mt-2 font-serif text-base leading-snug text-ink"><%= caption %></figcaption><% end %>
         </figure>
       <% else %>
         <div class="-mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-3 overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:thin] sm:mx-0 sm:scroll-px-0 sm:px-0" data-photo-strip>
@@ -54,7 +61,7 @@
                       class: "block h-full w-auto max-w-[calc(85vw-2rem)] rounded sm:max-w-md #{width ? 'object-contain' : 'aspect-square object-cover'}" %>
               <% end %>
               <%# As wide as its photo, never wider. %>
-              <figcaption data-strip-caption class="mt-2 w-0 min-w-full font-serif text-base leading-snug text-ink line-clamp-3"><strong class="font-sans text-sm"><%= name %></strong><% if caption %> <%= caption %><% end %></figcaption>
+              <% if caption %><figcaption data-strip-caption class="mt-2 w-0 min-w-full font-serif text-base leading-snug text-ink line-clamp-3"><%= caption %></figcaption><% end %>
             </figure>
           <% end %>
         </div>

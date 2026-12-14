@@ -10,7 +10,11 @@ class Scrapbook
     end
   end
 
+  # One written answer quoted on an issue's cover, to draw the member in.
+  Glimpse = Data.define(:prompt, :excerpt, :name)
+
   COLLAGE_SIZE = 4
+  GLIMPSE_LENGTH = 180
   RECORD_NOUNS = { answers: "answer", issues: "issue", photos: "photo" }.freeze
   RECORDS = [
     [ :answers, "✍️", "Most answers" ],
@@ -57,16 +61,38 @@ class Scrapbook
     @photo_counts ||= photo_scope.group("issues.id").count
   end
 
-  # { issue_id => [attachment, ...] }: up to COLLAGE_SIZE of each issue's photos, picked at
-  # random on each visit, for the past issue covers. One query for the whole club.
+  # { issue_id => [attachment, ...] }: up to COLLAGE_SIZE of each issue's photos for its
+  # cover, so everyone who sent photos shows up: each person's first photo, people in a
+  # random order, then each one's second, and so on. A person's photos go question by
+  # question, each answer's in the order they put them (Answer.order_photos).
   def cover_collages
     @cover_collages ||= begin
-      ids = photo_scope.pluck("issues.id", "active_storage_attachments.id")
-                       .group_by(&:first).transform_values { |pairs| pairs.map(&:last).sample(COLLAGE_SIZE) }
+      rows = photo_scope.order("issue_questions.id", "answers.id")
+                        .pluck("issues.id", "answers.member_id", "answers.id", "answers.photo_order",
+                               "active_storage_attachments.id", "active_storage_attachments.blob_id")
+      ids = rows.group_by(&:first).transform_values { |issue_rows| take_turns(issue_rows) }
       attachments = ActiveStorage::Attachment.where(id: ids.values.flatten)
-                                             .includes(blob: { variant_records: { image_attachment: :blob } })
+                                             .includes(blob: { variant_records: { image_attachment: :blob } }, record: :member)
                                              .index_by(&:id)
       ids.transform_values { |list| list.filter_map { |id| attachments[id] } }
+    end
+  end
+
+  # { issue_id => Glimpse }: one written answer to a text question of each issue, picked at
+  # random on each visit and cut on a word, for the covers. One query for ids, one to load.
+  def glimpses
+    @glimpses ||= begin
+      ids = answers.where(issue_questions: { kind: "text" })
+                   .where("TRIM(COALESCE(answers.content, ''), ' ' || char(9) || char(10) || char(13)) <> ''")
+                   .pluck("issue_questions.issue_id", "answers.id")
+                   .group_by(&:first).transform_values { |pairs| pairs.sample.last }
+      picked = Answer.where(id: ids.values).includes(:member, :issue_question).index_by(&:id)
+      ids.transform_values do |id|
+        answer = picked.fetch(id)
+        Glimpse.new(prompt: answer.issue_question.prompt,
+                    excerpt: answer.content.squish.truncate(GLIMPSE_LENGTH, separator: " ", omission: "…"),
+                    name: answer.member.first_name)
+      end
     end
   end
 
@@ -112,6 +138,25 @@ class Scrapbook
                              .joins("INNER JOIN answers ON answers.id = active_storage_attachments.record_id")
                              .joins("INNER JOIN issue_questions ON issue_questions.id = answers.issue_question_id")
                              .joins("INNER JOIN issues ON issues.id = issue_questions.issue_id")
+  end
+
+  # Attachment ids for one issue's collage: rounds of one photo per person, people shuffled
+  # each round, until the collage is full.
+  def take_turns(rows)
+    queues = rows.group_by { |row| row[1] }.values.map do |person|
+      person.group_by { |row| row[2] }.values.flat_map do |answer_rows|
+        order = answer_rows.first[3]
+        order = JSON.parse(order) if order.is_a?(String)
+        position = Array(order).map(&:to_s).each_with_index.to_h
+        answer_rows.sort_by { |row| [ position.fetch(row[5].to_s, position.size), row[4] ] }.map { |row| row[4] }
+      end
+    end
+
+    picks = []
+    while picks.size < COLLAGE_SIZE && queues.any?(&:any?)
+      queues.select(&:any?).shuffle.each { |queue| picks << queue.shift if picks.size < COLLAGE_SIZE }
+    end
+    picks
   end
 
   def record_counts(key)
