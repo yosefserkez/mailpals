@@ -270,7 +270,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_select "#answer_errors_#{photo_question.id}", text: /must be JPEG, PNG, WebP, GIF or HEIC files/
   end
 
-  test "each photo in a photo answer shows the name and its own caption" do
+  test "a photo answer names its sender once, above the photos, and each photo its caption" do
     answer = photo_answer_for(@bob_member)
     answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "two.png", content_type: "image/png")
     first, second = answer.images_attachments.order(:id).to_a
@@ -279,9 +279,9 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     get club_issue_path(@club, @issue)
     assert_response :success
     assert_select "#answer-#{answer.id} img", count: 2
-    assert_select "#answer-#{answer.id} figcaption", count: 2
-    assert_select "#answer-#{answer.id} figcaption", text: "#{@bob_member.display_name} Beach day"
-    assert_select "#answer-#{answer.id} figcaption", text: @bob_member.display_name
+    assert_select "#answer-#{answer.id} [data-photo-sender]", count: 1, text: @bob_member.display_name
+    assert_select "#answer-#{answer.id} figcaption", count: 1, text: "Beach day"
+    assert_select "#answer-#{answer.id} button[data-photo-caption=?]", @bob_member.display_name, count: 2
     assert_equal 1, response.body.scan("Beach day").size - css_select("[data-photo-text='Beach day']").size
   end
 

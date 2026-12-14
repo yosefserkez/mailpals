@@ -1,6 +1,6 @@
 <%# locals: (just_out:) %>
-<%# Just out: a shelf of newsletter covers (JustOut), each with its dateline, who answered
-    and a random few of its photos. On home it's under Up next, the newest across the
+<%# Just out: a shelf of newsletter covers (JustOut), each with its dateline, one answer quoted,
+    a random few of its photos and who answered. On home it's under Up next, the newest across the
     member's clubs, then other clubs' issues from the last week. On the club page (JustOut
     with club:) it's that club's latest few, without the club's name. The row scrolls
     sideways; the next cover peeks in so it's clear there's more. Up next is what to do
@@ -16,7 +16,7 @@
           summary = just_out.summary(issue)
         %>
         <li class="ml-0 flex shrink-0 snap-start <%= covers.one? ? "w-full" : "w-[85%] max-w-sm" %>">
-          <article class="frame grid w-full content-start gap-3 p-4" data-photo-gallery <%= "data-just-out-latest" if index.zero? %> data-just-out-cover>
+          <article class="frame flex w-full flex-col gap-4 p-4" data-photo-gallery <%= "data-just-out-latest" if index.zero? %> data-just-out-cover>
             <header class="min-w-0">
               <% unless just_out.club %>
                 <p class="break-words text-sm">
@@ -29,8 +29,10 @@
               <p class="text-sm text-[var(--secondary-color)]"><%= issue_date(issue) %></p>
             </header>
 
+            <%= render "issues/glimpse", glimpse: summary.glimpse if summary.glimpse %>
+
             <% if summary.photos.any? %>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-4 gap-2">
                 <% summary.photos.each do |photo| %>
                   <%= photo_button photo, caption: photo.record.member.display_name, text: photo.record.caption_for(photo),
                         link: club_issue_path(club, issue, anchor: "answer-#{photo.record_id}"), link_text: "See it in #{issue.title}",
@@ -42,10 +44,9 @@
               </div>
             <% end %>
 
-            <p><%= pluralize(summary.answers, "answer") %> from <%= first_names(summary.names) %>.</p>
-
-            <div class="flex justify-end">
-              <%= link_to "Read it", club_issue_path(club, issue), class: "button outline px-5 py-2.5" %>
+            <div class="mt-auto flex items-center justify-between gap-3">
+              <p class="m-0 min-w-0 text-sm"><%= pluralize(summary.answers, "answer") %> from <%= first_names(summary.names) %>.</p>
+              <%= link_to "Read it", club_issue_path(club, issue), class: "button outline shrink-0 px-5 py-2.5" %>
             </div>
           </article>
         </li>
