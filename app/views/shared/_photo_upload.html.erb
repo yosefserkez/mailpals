@@ -56,7 +56,7 @@
         <span><span class="block"><%= doodle "photo_wall", class: "mx-auto h-8 w-8" %></span>Add photo</span>
       </label>
     </div>
-    <ul class="scroll-row bleed-end flex min-w-0 flex-1 snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-2"
+    <ul class="scroll-row bleed-end flex min-w-0 flex-1 items-start gap-3 overflow-x-auto overscroll-x-contain pb-2"
         data-photo-upload-target="list" data-photo-gallery data-photo-strip
         <% if drafting %>data-controller="photo-sort"<% end %>>
       <% photos.each do |photo_attachment| %>

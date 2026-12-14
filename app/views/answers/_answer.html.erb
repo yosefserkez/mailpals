@@ -51,7 +51,7 @@
           <% if caption %><figcaption class="mt-2 font-serif text-base leading-snug text-ink"><%= caption %></figcaption><% end %>
         </figure>
       <% else %>
-        <div class="bleed flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain pb-1 scroll-row" data-photo-strip>
+        <div class="bleed flex items-start gap-3 overflow-x-auto overscroll-x-contain pb-1 scroll-row" data-photo-strip>
           <% answer.ordered_images.each do |image| %>
             <% width, height = photo_size(image) %>
             <% caption = answer.caption_for(image) %>

@@ -389,10 +389,12 @@
      something pinned before it (Add photo). Needs a centred parent, as every page column
      is. The page itself clips at the window (html overflow-x: clip), so 100vw never adds a
      sideways scroll. */
+  /* No scroll snapping on these rows: scroll-padding would need the same width, but its %
+     counts the row's own width, not the page column's, so a snap would pull the first item
+     to the window's edge. They scroll freely instead. */
   .bleed {
     margin-inline: calc(50% - 50vw);
     padding-inline: calc(50vw - 50%);
-    scroll-padding-inline: calc(50vw - 50%);
   }
   .bleed-end {
     margin-right: calc(50% - 50vw);

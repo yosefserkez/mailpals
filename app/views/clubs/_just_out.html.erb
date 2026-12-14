@@ -9,7 +9,7 @@
   <% covers = just_out.covers %>
   <section id="just-out" class="mb-6" aria-labelledby="just-out-heading">
     <%= component "section_label", title: "Just out", id: "just-out-heading" %>
-    <ul class="bleed flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 scroll-row" data-just-out-shelf>
+    <ul class="bleed flex gap-3 overflow-x-auto overscroll-x-contain pb-2 scroll-row" data-just-out-shelf>
       <% covers.each_with_index do |issue, index| %>
         <%
           club = issue.club
