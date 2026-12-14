@@ -29,6 +29,12 @@ class LinkPreviewTest < ActiveSupport::TestCase
     assert LinkPreview.fetchable?("https://www.instagram.com/p/abc/")
   end
 
+  test "a preview fetched before its site was skipped shows no card" do
+    LinkPreview.create!(url: "https://www.tiktok.com/t/abc/", status: "ready", title: "TikTok - Make Your Day")
+
+    assert_empty LinkPreview.lookup([ "https://www.tiktok.com/t/abc/" ])
+  end
+
   test "a failed fetch is tried again after a day, a good one after a month" do
     assert LinkPreview.new(status: "failed", fetched_at: 2.days.ago).due?
     assert_not LinkPreview.new(status: "ready", fetched_at: 2.days.ago).due?

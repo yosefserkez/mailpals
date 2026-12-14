@@ -49,7 +49,10 @@ class LinkPreview < ApplicationRecord
     end
   end
 
+  # Ready previews by URL. A site added to SKIP_HOSTS stops showing cards at once, even
+  # for previews fetched before.
   def self.lookup(urls)
+    urls = urls.select { |url| fetchable?(url) }
     return {} if urls.empty?
 
     ready.where(url: urls).index_by(&:url)
