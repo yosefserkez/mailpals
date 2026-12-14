@@ -15,6 +15,16 @@ Rails.application.configure do
     subject = "#{error.severity}: #{error.exception_class}"
     reason == :reopened ? "#{subject} (back again)" : subject
   end
+  # Mail refusals group by provider and kind, not by their text, which carries times
+  # and addresses. Otherwise each refusal is a new error and gets its own email, and
+  # when no provider will send, those emails fail and report again.
+  config.solid_errors.fingerprint = lambda do |error:, attributes:|
+    case error
+    when MailProviders::AllRefused then "MailProviders::AllRefused"
+    when MailProviders::Refused then "MailProviders::Refused:#{error.provider}:#{error.kind}"
+    else attributes.values_at(:exception_class, :message, :severity, :source).join
+    end
+  end
   config.solid_errors.destroy_after = 30.days
   config.solid_errors.record_params = false
   config.solid_errors.record_arguments = false

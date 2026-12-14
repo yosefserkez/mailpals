@@ -23,6 +23,14 @@ class MailProviders::MonitorTest < ActiveSupport::TestCase
     Rails.error.unsubscribe(reports)
   end
 
+  def fake_provider(name, &deliver)
+    provider = Object.new
+    provider.define_singleton_method(:name) { name }
+    provider.define_singleton_method(:accepts?) { |_mail| true }
+    provider.define_singleton_method(:deliver, &deliver)
+    provider
+  end
+
   def refused(kind, provider: "resend", retry_at: nil)
     MailProviders::Refused.new("no", provider: provider, kind: kind, retry_at: retry_at)
   end
@@ -72,6 +80,15 @@ class MailProviders::MonitorTest < ActiveSupport::TestCase
     assert_equal 1, MailProviders::Monitor.counts.dig("all", :refused)
   end
 
+  test "refusals are one error per provider and kind, whatever their text" do
+    MailProviders::Monitor.refused(MailProviders::Refused.new("no at 10:00", provider: "mailjet", kind: :unavailable))
+    MailProviders::Monitor.refused(MailProviders::Refused.new("no at 10:05", provider: "mailjet", kind: :unavailable))
+    2.times { |i| MailProviders::Monitor.all_refused(MailProviders::AllRefused.new([ refused(:quota, retry_at: (i + 1).hours.from_now) ])) }
+
+    assert_equal 2, SolidErrors::Error.count
+    assert_equal 4, SolidErrors::Occurrence.count
+  end
+
   test "a provider error during delivery alerts the admins and is raised" do
     failing = Object.new
     failing.define_singleton_method(:name) { "mailjet" }
@@ -86,14 +103,16 @@ class MailProviders::MonitorTest < ActiveSupport::TestCase
   end
 
   test "a broken monitor never stops a delivery" do
-    sender = MailProviders::FailoverDeliveryTest::FakeProvider.new("mailjet")
-    first = MailProviders::FailoverDeliveryTest::FakeProvider.new("resend", error: refused(:quota, retry_at: 1.hour.from_now))
+    sent = []
+    sender = fake_provider("mailjet") { |mail| sent << mail }
+    refusal = refused(:quota, retry_at: 1.hour.from_now)
+    first = fake_provider("resend") { |_mail| raise refusal }
     mail = Mail.new(from: "mail@mail.mailpals.net", to: "a@example.com", subject: "Hi", body: "Hello")
 
     stub_method(MailProviders::Monitor, :refused, ->(*) { raise "monitor down" }) do
       MailProviders::FailoverDelivery.new([ first, sender ]).deliver!(mail)
     end
 
-    assert_equal 1, sender.sent.size
+    assert_equal 1, sent.size
   end
 end
