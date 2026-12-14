@@ -32,6 +32,17 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+/config/credentials/*.key
+
+# Kamal reads raw values from .env. Keep .kamal/secrets (it holds only lookups),
+# but never commit per-destination secret files.
+/.kamal/secrets.*
+/.kamal/secrets-*
+
+# SQLite databases outside storage/, and private keys.
+*.sqlite3
+*.sqlite3-*
+*.pem
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
