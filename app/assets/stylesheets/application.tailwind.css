@@ -240,12 +240,16 @@
   }
 
   /* Up next as a deck of cards (clubs/_up_next, up_next_controller.js). The top card sits
-     in the page with the offset shadow. The next two peek out behind it, tilted a little
-     like the photo pile on covers, as blank sheets: the top card is the one to read. The
+     in the page with the offset shadow. The next two fan out to the right behind it, like a
+     hand of cards, as blank sheets: the top card is the one to read. The
      rest wait out of sight, still in the page, so their drafts keep saving. A card that
      leaves flies off sideways and slides in behind. */
   .up-next-deck {
     @apply relative;
+  }
+  /* Room on the right for the fan. */
+  .up-next-deck.fanned {
+    @apply mr-5 mt-2;
   }
   .deck-card {
     @apply relative z-30;
@@ -262,9 +266,20 @@
   .deck-card[data-deck-place="behind-2"] > * {
     visibility: hidden;
   }
-  .deck-card[data-deck-place="behind-1"] { @apply z-20; transform: translate(6px, 9px) rotate(1.5deg); }
-  .deck-card[data-deck-place="behind-2"] { @apply z-10; transform: translate(-5px, 14px) rotate(-1.8deg); }
+  .deck-card[data-deck-place="behind-1"],
+  .deck-card[data-deck-place="behind-2"] { transform-origin: bottom left; }
+  .deck-card[data-deck-place="behind-1"] { @apply z-20; transform: translateX(8px) rotate(1.5deg); }
+  .deck-card[data-deck-place="behind-2"] { @apply z-10; transform: translateX(16px) rotate(3deg); }
   .deck-card[data-deck-place="away"] { display: none; }
+  /* The pill in a card's corner: "‹ 3 of 14 ›". Narrow to look at; each arrow's tap area
+     reaches 44px past its edges. */
+  .deck-pill {
+    @apply m-0 inline-flex h-7 items-center rounded-full border border-rule bg-sheet px-0.5 text-xs font-semibold tabular-nums text-muted;
+  }
+  .deck-pill button {
+    @apply relative h-6 w-6 rounded-full text-sm leading-none text-ink hover:bg-paper;
+  }
+  .deck-pill button::after { content: ""; position: absolute; inset: -10px; }
   /* On its way off (or, turning back, on its way in): over the deck, whatever its place. */
   .deck-card[data-leaving] { @apply absolute inset-x-0 top-0 z-40 grid; }
   .deck-card[data-leaving] > * { visibility: visible; }

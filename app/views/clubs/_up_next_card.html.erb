@@ -16,7 +16,7 @@
   content = mine ? failed[:content] : (draft&.content || saved_answer.content)
   paths = { draft: club_issue_reply_draft_path(club, issue), photos: club_issue_reply_photos_path(club, issue),
             photo: club_issue_reply_photo_path(club, issue, id: "__ID__") }
-  position, total = up_next.position_in(card)
+  position, total = up_next.place_of(card)
   answered, members = up_next.answered_count(issue)
   skip_form = "up-next-skip-#{question.id}"
 %>
@@ -31,8 +31,13 @@
     <% if saved && top %>
       <p class="shrink-0 py-1 text-sm font-bold text-action animate-fade-out" role="status">✓ Saved</p>
     <% elsif total > 1 %>
-      <p class="chip shrink-0"
-         aria-label="Question <%= position %> of <%= total %>"><%= position %> of <%= total %></p>
+      <%# The pill: this card's place among everything to answer, in every club. With
+          JavaScript its arrows turn the deck (up_next_controller.js shows them). %>
+      <p class="deck-pill shrink-0" data-deck-pill>
+        <button type="button" data-action="up-next#previous" aria-label="Back to the one before" hidden><span aria-hidden="true">‹</span></button>
+        <span class="px-1"><span class="sr-only">Question </span><%= position %> of <%= total %></span>
+        <button type="button" data-action="up-next#next" aria-label="On to the next one" hidden><span aria-hidden="true">›</span></button>
+      </p>
     <% end %>
   </div>
 

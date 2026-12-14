@@ -21,8 +21,8 @@ through them.
 ```
         ┌──────────────────────────────────────────┐
        ┌┴─────────────────────────────────────────┐│
-      ┌┴─────────────────────────────────────────┐││   ← the next two peek out, tilted,
-      │ Trail Fam <3 · Issue #29          1 of 3 │││     like the photo pile on covers
+      ┌┴─────────────────────────────────────────┐││   ← the next two fan out to the right,
+      │ Trail Fam <3 · Issue #29          1 of 3 │││     like a hand of cards
       │ Goes out today at 6 pm                   │││
       │                                          │││
       │ What made you laugh this week?           │┘│
@@ -32,23 +32,25 @@ through them.
       │ Skip for now             [Save and next] │
       │ 4 of 7 in Trail Fam have answered.       │
       └──────────────────────────────────────────┘
-                ←    2 of 5 to answer    →
 ```
 
 - **Every waiting question is a card**, in UpNext's order (soonest delivery first, then the
   answer form's order), with the current one on top (`UpNext#deck`). The card itself is
-  today's card: the top line (club, issue, "1 of 7", when it goes out), the question as the
+  today's card: the top line (club, issue, when it goes out, and the pill), the question as the
   heading, the field (`answers/_field`, drafts and photos), Skip for now, Save and next,
   and the answered count.
-- **The next two peek out behind**, a few pixels off and tilted, as blank sheets in the
+- **The next two fan out to the right behind it**, like a hand of cards, as blank sheets in the
   card's own `sheet` and `rule` tokens, so it reads the same in light and dark. The rest
   wait out of sight. Behind cards are `inert`: no taps, no tab stops, nothing read aloud.
 - **It's a circle.** Swipe left, Skip for now, → or the right arrow key moves the top card
   to the back and shows the next. After the last card comes the first again. Swipe right,
   ← or the left arrow key brings back the one before. So a member can look ahead and go
   back to answer an earlier question.
-- **Where you are:** one quiet line under the deck, "2 of 5 to answer", between the two
-  arrow buttons. It's read out when it changes.
+- **Nothing under the deck.** The fan shows there's more. Where you are lives in one
+  narrow pill in the card's top corner, "‹ 3 of 14 ›": the card's place among everything
+  the member has to answer, across all their clubs (`UpNext#place_of`). Its arrows turn
+  the deck back and on; they show only with JavaScript, and each reaches 44px. Picking a
+  club from the pill is a possible next step, not built.
 - **Save and next** saves that card through `UpNextController#create` and
   `AnswerSubmission`, as today. The deck comes back without it, and the card after it in
   the circle is on top (`UpNext.new(user, after: question)`), so the member carries on from
@@ -57,15 +59,14 @@ through them.
   out of sight, so its draft autosave keeps running. Every card is its own form with its own
   draft controller, as the answer form is per issue.
 - **At most 10 cards.** Each card is a whole form with photo tiles, so the deck holds the
-  first 10 from the top card on (`UpNext::DECK_SIZE`). With more waiting, the count says
-  "2 of 10 here" and a line under it "14 to answer in all. More come in as you answer."
+  first 10 from the top card on (`UpNext::DECK_SIZE`). The rest come in as the member answers.
 - **Deep links** (`/clubs?question=<id>`, from nudges and the clubs list) put that card on
   top, with the ones after it next.
 
 ## Gestures and buttons
 
-Everything a swipe does has a button: Skip for now (next), ← and → by the count (back and
-next), each at least 44px. Arrow keys work too, unless the focus is in a field or the photo
+Skip for now is the button for going on (44px). Going back is a swipe right, or a drag
+with a mouse. Arrow keys work too, unless the focus is in a field or the photo
 viewer is open.
 
 A swipe is only a clearly sideways drag (more sideways than down, past a few pixels).
@@ -78,8 +79,7 @@ back. With reduced motion it just changes.
 ## Without JavaScript
 
 Today's card, unchanged in behaviour: the top card is the only one that can be used, Skip
-for now reloads home with `skip[]`, Save and next posts and reloads. The arrows and the
-count are hidden. With a single card, Skip for now does the same with JavaScript too, so the
+for now reloads home with `skip[]`, Save and next posts and reloads. With a single card, Skip for now does the same with JavaScript too, so the
 member still reaches "That's the lot for now."
 
 ## Everywhere

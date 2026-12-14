@@ -45,10 +45,6 @@ class UpNext
     end
   end
 
-  def deck_more?
-    cards.size > deck.size
-  end
-
   # The member's saved answer to a card's question (blank ones too), or a new one to fill.
   def saved_answer_for(card)
     saved_answers[card.question.id] || Answer.new(member: card.member, issue_question: card.question)
@@ -76,11 +72,10 @@ class UpNext
     cards.find { |card| card.issue.id == issue.id }&.question
   end
 
-  # Where a card sits in its issue: [2, 3] for the second of three questions this member
-  # gets. Answered questions count, so the number climbs as they save.
-  def position_in(card)
-    questions = questions_by_issue.fetch(card.issue.id, [])
-    [ questions.index(card.question).to_i + 1, questions.size ]
+  # A card's place among everything the member has to answer, across all their clubs, and
+  # how many that is: the pill on each card ("3 of 14").
+  def place_of(card)
+    [ cards.index(card).to_i + 1, cards.size ]
   end
 
   # How many of the club's active members have really answered an issue, and of how many.

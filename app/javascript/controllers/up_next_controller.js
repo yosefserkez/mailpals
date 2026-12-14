@@ -20,7 +20,7 @@ const DRAG_START_PX = 10
 const NOT_A_SWIPE = "textarea, input, select, label, summary, details, [contenteditable], [data-photo-strip], [data-controller~='photo-upload']"
 
 export default class extends Controller {
-  static targets = ["deck", "card", "nav", "position"]
+  static targets = ["deck", "card"]
   static values = { focus: Boolean }
 
   connect() {
@@ -30,7 +30,7 @@ export default class extends Controller {
     window.visualViewport?.addEventListener("resize", this.keepActionsInView)
 
     if (this.turns) {
-      this.navTarget.hidden = false
+      this.element.querySelectorAll("[data-deck-pill] button").forEach((button) => { button.hidden = false })
       this.onPointerDown = this.pointerDown.bind(this)
       this.onPointerMove = this.pointerMove.bind(this)
       this.onPointerUp = this.pointerUp.bind(this)
@@ -115,7 +115,6 @@ export default class extends Controller {
       this.landing = setTimeout(() => cards.forEach((card) => card.removeAttribute("data-leaving")), TURN_MS)
     }
 
-    this.positionTarget.textContent = this.index + 1
     if (hadFocus || document.activeElement === document.body) {
       arriving.querySelector("h2")?.focus({ preventScroll: true })
     }

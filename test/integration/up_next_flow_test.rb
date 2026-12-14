@@ -44,15 +44,11 @@ class UpNextFlowTest < ActionDispatch::IntegrationTest
     assert_equal @cards.map(&:prompt), prompts
     assert_select "#up-next [data-deck-card]:not([data-deck-place=top])[inert]", count: @cards.size - 1
     assert_select "#up-next [data-deck-card] form[action=?]", up_next_path, count: @cards.size
-    assert_select "#up-next [data-up-next-target=nav][hidden]" do
-      assert_select "[data-up-next-target=position]", "1"
-      assert_select "*", text: /1 of #{@cards.size} to answer/
-      assert_select "button[aria-label=?]", "Back to the one before"
-      assert_select "button[aria-label=?]", "On to the next one"
-    end
+    assert_select "#up-next [data-up-next-target=nav]", count: 0
+    assert_select "#{TOP} [data-deck-pill]", text: /1 of #{@cards.size}/
   end
 
-  test "the deck holds at most ten cards and says when more are waiting" do
+  test "the deck holds at most ten cards, with no arrows or counts under it" do
     2.times do |n|
       club = create_club(owner: create_user, title: "More #{n}")
       add_member(club, users(:bob))
@@ -60,16 +56,19 @@ class UpNextFlowTest < ActionDispatch::IntegrationTest
     total = UpNext.new(users(:bob)).cards.size
     get clubs_path
     assert_select "#up-next [data-deck-card]", count: UpNext::DECK_SIZE
-    assert_select "#up-next [data-up-next-target=nav]", text: /1 of #{UpNext::DECK_SIZE} here/
-    assert_select "#up-next [data-deck-more]", text: /#{total} to answer in all/
+    assert_select "#up-next .up-next-deck.fanned"
+    assert_select "#up-next [data-up-next-target=nav]", count: 0
+    assert_not_includes response.body, "#{total} to answer in all"
   end
 
-  test "the question is the heading, Save and next comes last, and progress counts this issue" do
+  test "the question is the heading, Save and next comes last, and the pill counts everything to answer" do
     get clubs_path
     assert_select "#{TOP} h2", @first.prompt
     assert_select "#{TOP} [data-up-next-actions] button:last-child", "Save and next"
-    total = UpNext.new(users(:bob)).position_in(UpNext.new(users(:bob)).current).last
-    assert_select "#{TOP} [aria-label=?]", "Question 1 of #{total}", text: "1 of #{total}"
+    total = UpNext.new(users(:bob)).cards.size
+    assert_select "#{TOP} [data-deck-pill]", text: /1 of #{total}/
+    assert_select "#{TOP} [data-deck-pill] button[data-action='up-next#previous'][hidden][aria-label=?]", "Back to the one before"
+    assert_select "#{TOP} [data-deck-pill] button[data-action='up-next#next'][hidden][aria-label=?]", "On to the next one"
     assert_select TOP, text: /Goes out /
   end
 

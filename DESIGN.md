@@ -222,9 +222,10 @@ MailPals says "crickets", "taking a nap" or "Photo Wall".
 | `.meta` | A muted 13px line. |
 | `.label`, `.hint`, `.field-error`, `.input` | Form parts. |
 | `.chip` | A small rounded count or state ("Draft", "3 to answer"). |
+| `.deck-pill` | The Up next card's corner pill, "‹ 3 of 14 ›": a count with an arrow each side. 28px tall to look at, 44px to tap. |
 | `.menu`, `.menu-item`, `.menu-item.danger` | A pop-over menu (`<details>` + `menu_controller.js`). |
 | `.rows` | A list split by hairlines: settings, members, sessions. |
-| `.up-next-deck`, `.deck-card` | The Up next deck on home: the top card with the offset shadow, the next two peeking out behind as blank tilted sheets, the rest out of sight (`data-deck-place`). Turned by `up_next_controller.js`. |
+| `.up-next-deck`, `.deck-card` | The Up next deck on home: the top card with the offset shadow, the next two fanned out to the right behind it as blank sheets (`.fanned` leaves room), the rest out of sight (`data-deck-place`). Turned by `up_next_controller.js`. |
 
 `outline` is a Tailwind utility; never name a variant after one.
 

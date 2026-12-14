@@ -83,14 +83,15 @@ class UpNextTest < ActiveSupport::TestCase
     assert_equal @issue, up_next.next_issue
   end
 
-  test "a card's place in its issue climbs as questions get answered" do
+  test "a card's place counts across everything to answer, in every club" do
     up_next = UpNext.new(@bob)
-    total = up_next.cards.count { |card| card.issue == @issue }
-    assert_equal [ 1, total ], up_next.position_in(up_next.current)
+    total = up_next.cards.size
+    assert_equal [ 1, total ], up_next.place_of(up_next.current)
+    assert_equal [ total, total ], up_next.place_of(up_next.cards.last)
 
     create_answer(@issue.club.membership(@bob), up_next.current.question)
     up_next = UpNext.new(@bob)
-    assert_equal [ 2, total ], up_next.position_in(up_next.current)
+    assert_equal [ 1, total - 1 ], up_next.place_of(up_next.current)
     assert_equal up_next.current.question, up_next.first_in(@issue)
   end
 
@@ -111,8 +112,7 @@ class UpNextTest < ActiveSupport::TestCase
     assert_equal ids.drop(2) + ids.take(2), deck
   end
 
-  test "the deck holds at most DECK_SIZE cards and says when there are more" do
-    assert_not UpNext.new(@bob).deck_more?
+  test "the deck holds at most DECK_SIZE cards" do
     2.times do |n|
       club = create_club(owner: create_user, title: "More #{n}")
       add_member(club, @bob)
@@ -120,7 +120,6 @@ class UpNextTest < ActiveSupport::TestCase
     up_next = UpNext.new(@bob)
     assert_operator up_next.cards.size, :>, UpNext::DECK_SIZE
     assert_equal UpNext::DECK_SIZE, up_next.deck.size
-    assert up_next.deck_more?
   end
 
   test "after a saved question, the card after it in the circle is on top" do
