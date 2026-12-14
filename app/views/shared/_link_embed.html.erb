@@ -1,13 +1,9 @@
 <%# locals: (embed:) %>
-<%# A Spotify, YouTube or Apple Music/Podcasts player in an answer (LinkEmbed), lazy-loaded,
-    then a labelled link for when the player can't load. Web only: email can't run players. %>
+<%# A compact player in an answer (LinkEmbed#player?): Spotify's one-line player, an Apple
+    song or episode. Lazy-loaded, then a labelled link for when it can't load. Videos are
+    cards that play when tapped (shared/_link_card), never a player up front. %>
 <div class="my-3 max-w-measure" data-link-embed="<%= embed.provider %>">
-  <% case embed.provider %>
-  <% when :youtube %>
-    <%= tag.iframe src: embed.embed_url, title: embed.label, loading: "lazy", allowfullscreen: true,
-          allow: "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen",
-          referrerpolicy: "strict-origin-when-cross-origin", class: "block aspect-video w-full rounded border-0" %>
-  <% when :spotify %>
+  <% if embed.provider == :spotify %>
     <%= tag.iframe src: embed.embed_url, title: embed.label, loading: "lazy", height: embed.height,
           allow: "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture",
           class: "block w-full rounded-xl border-0" %>

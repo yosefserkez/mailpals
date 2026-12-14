@@ -3,11 +3,22 @@
 # again on each redirect, and the connection pinned to the address it checked. Bodies
 # stop at MAX_BYTES (the <head> comes first) and every wait has a timeout.
 #
-# YouTube answers its oEmbed endpoint but often shows a consent page to servers, so it
-# goes through oEmbed. Everything else (Spotify, Apple Music, news, blogs) reads Open
-# Graph and Twitter card tags, then <title>.
+# Providers with an oEmbed endpoint that returns a title go through it first (OEMBED):
+# YouTube (its pages often show servers a consent page), Vimeo, SoundCloud and Bluesky.
+# When that gives nothing, and for everything else (Spotify, whose Open Graph names the
+# artist, Apple Music, news, blogs), it reads Open Graph and Twitter card tags, then
+# <title>. TikTok's and X's oEmbed return no title or picture, so they're skipped
+# (LinkPreview::SKIP_HOSTS).
 class LinkPreview::Fetcher
   Result = Data.define(:title, :description, :site_name, :image_url)
+
+  # Host => oEmbed endpoint. The URL goes in its url= parameter.
+  OEMBED = {
+    %w[youtube.com www.youtube.com m.youtube.com music.youtube.com youtu.be] => "https://www.youtube.com/oembed?format=json",
+    %w[vimeo.com www.vimeo.com player.vimeo.com] => "https://vimeo.com/api/oembed.json?",
+    %w[soundcloud.com on.soundcloud.com m.soundcloud.com] => "https://soundcloud.com/oembed?format=json",
+    %w[bsky.app] => "https://embed.bsky.app/oembed?"
+  }.flat_map { |hosts, endpoint| hosts.map { |host| [ host, endpoint ] } }.to_h.freeze
 
   MAX_BYTES = 512.kilobytes
   MAX_REDIRECTS = 4
@@ -31,8 +42,7 @@ class LinkPreview::Fetcher
   end
 
   def call
-    embed = LinkEmbed.for(@url)
-    embed&.provider == :youtube ? youtube(embed) : html_page
+    oembed || html_page
   rescue *ERRORS => error
     Rails.logger.info "LinkPreview::Fetcher: #{@url}: #{error.class}: #{error.message}"
     nil
@@ -40,12 +50,25 @@ class LinkPreview::Fetcher
 
   private
 
-  def youtube(embed)
-    body = get("https://www.youtube.com/oembed?format=json&url=#{CGI.escape(@url)}", accept: "application/json")
+  # nil when the provider has no endpoint or its answer has no title, so the page's own
+  # tags get a try.
+  def oembed
+    endpoint = OEMBED[URI.parse(@url).host.to_s.downcase]
+    return unless endpoint
+
+    body = get("#{endpoint}#{endpoint.end_with?('?') ? '' : '&'}url=#{CGI.escape(@url)}", accept: "application/json")
     return unless body
 
     data = JSON.parse(body)
-    build(title: data["title"], description: data["author_name"], site_name: "YouTube", image_url: embed.thumbnail_url)
+    return unless data.is_a?(Hash)
+
+    # A Bluesky post has no title: its words are in the embed's <p>.
+    title = data["title"].presence || Nokogiri::HTML(data["html"].to_s).at_css("p")&.text
+    # YouTube's oEmbed thumbnail is 4:3 with black bars; LinkEmbed's is 16:9.
+    image = LinkEmbed.for(@url)&.thumbnail_url || data["thumbnail_url"].presence
+    result = build(title: title, description: data["author_name"], site_name: data["provider_name"],
+                   image_url: absolute_image(image))
+    result if result.title
   end
 
   def html_page
