@@ -17,11 +17,13 @@
   paths = { draft: club_issue_reply_draft_path(club, issue), photos: club_issue_reply_photos_path(club, issue),
             photo: club_issue_reply_photo_path(club, issue, id: "__ID__") }
   position, total = up_next.place_of(card)
+  previous_id, next_id = up_next.neighbours(card)
   answered, members = up_next.answered_count(issue)
   skip_form = "up-next-skip-#{question.id}"
 %>
 <article id="up-next-card-<%= question.id %>" class="card deck-card grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-6"
          data-deck-card data-up-next-target="card" data-deck-place="<%= place %>" data-question-id="<%= question.id %>"
+         data-previous-id="<%= previous_id %>" data-next-id="<%= next_id %>"
          aria-labelledby="up-next-question-<%= question.id %>" <%= "inert" unless top %>>
   <div class="flex items-start justify-between gap-3">
     <div class="meta min-w-0">

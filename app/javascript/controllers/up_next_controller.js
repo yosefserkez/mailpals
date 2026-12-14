@@ -1,12 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Up next on home: a deck of question cards (clubs/_up_next). The top card is the one to
-// answer; the next two peek out behind it. The deck is a circle. A swipe works like a deck
-// of photos: the card tilts as it follows the finger and, let go far or fast enough, flies
-// off the screen the way it was thrown and goes to the back. Skip for now, the pill's ›
-// and the right arrow key do the same; the pill's ‹ and the left arrow key bring back the
-// one before. Every card keeps its form in the page, just out
-// of sight, so its draft keeps saving while it waits.
+// answer; the next two peek out behind it. The deck is a circle of everything the member
+// has to answer, in every club, and it turns both ways. A swipe works like a deck of
+// photos: the card tilts as it follows the finger and, let go far or fast enough, flies
+// off the screen the way it was thrown. Swiped left, Skip for now, the pill's › and the
+// right arrow key go on to the next; swiped right, the pill's ‹ and the left arrow key go
+// back to the one before. Every card keeps its form in the page, just out of sight, so
+// its draft keeps saving while it waits.
+//
+// The page holds only some of the cards (UpNext#deck). Each card knows the questions
+// before and after it in the whole circle; when that one isn't next in the page, the deck
+// loads again around it (the url value, with ?question=).
 //
 // Without JavaScript only the top card is used and Skip for now reloads home with skip[].
 // With one card left, Skip for now does that here too.
@@ -25,7 +30,7 @@ const NOT_A_SWIPE = "textarea, input, select, label, summary, details, [contente
 
 export default class extends Controller {
   static targets = ["deck", "card"]
-  static values = { focus: Boolean }
+  static values = { focus: Boolean, url: String }
 
   connect() {
     this.index = 0
@@ -94,20 +99,24 @@ export default class extends Controller {
   }
 
   // Forward: the top card flies off to the left and slides in behind. Back: the one before
-  // flies in from the left onto the top.
-  turn(step, thrown = "left") {
+  // flies in from the left onto the top, or, swiped, the top card flies off to the right.
+  turn(step, thrown = null) {
     const cards = this.cardTargets
     const leaving = this.topCard
     const hadFocus = leaving.contains(document.activeElement)
-    this.index = (this.index + step + cards.length) % cards.length
-    const arriving = this.topCard
+    const wanted = step > 0 ? leaving.dataset.nextId : leaving.dataset.previousId
+    const index = (this.index + step + cards.length) % cards.length
     const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (wanted && cards[index].dataset.questionId !== wanted) return this.load(wanted, leaving, animate && (thrown || (step > 0 ? "left" : "right")))
+
+    this.index = index
+    const arriving = this.topCard
 
     clearTimeout(this.landing)
     cards.forEach((card) => card.removeAttribute("data-leaving"))
-    if (animate && step > 0) {
+    if (animate && (thrown || step > 0)) {
       leaving.style.transform = ""
-      leaving.dataset.leaving = thrown
+      leaving.dataset.leaving = thrown || "left"
     } else if (animate) {
       arriving.dataset.dragging = ""
       arriving.dataset.leaving = "left"
@@ -123,6 +132,19 @@ export default class extends Controller {
     if (hadFocus || document.activeElement === document.body) {
       arriving.querySelector("h2")?.focus({ preventScroll: true })
     }
+  }
+
+  // The card to turn to isn't in the page: throw the top one and load the deck around it.
+  load(questionId, leaving, thrown) {
+    const frame = this.element.closest("turbo-frame")
+    if (!frame || !this.urlValue) return
+    if (thrown) {
+      leaving.style.transform = ""
+      leaving.dataset.leaving = thrown
+    }
+    const url = new URL(this.urlValue, window.location.href)
+    url.searchParams.set("question", questionId)
+    frame.src = url.toString()
   }
 
   // Each card's place counts round from the top one. Only the top card can be used.
@@ -184,8 +206,8 @@ export default class extends Controller {
     const far = Math.min(90, drag.card.offsetWidth * 0.25)
     const flicked = Math.abs(drag.speed || 0) > FLICK_SPEED && Math.sign(drag.speed) === Math.sign(drag.dx)
     if (event.type === "pointerup" && (Math.abs(drag.dx) > far || (flicked && Math.abs(drag.dx) > 30))) {
-      // On from where the finger let go, the way it was thrown.
-      this.turn(1, drag.dx < 0 ? "left" : "right")
+      // Thrown left: on to the next. Thrown right: back to the one before.
+      this.turn(drag.dx < 0 ? 1 : -1, drag.dx < 0 ? "left" : "right")
     } else {
       drag.card.style.transform = ""
     }

@@ -118,8 +118,18 @@ class UpNextTest < ActiveSupport::TestCase
       add_member(club, @bob)
     end
     up_next = UpNext.new(@bob)
-    assert_operator up_next.cards.size, :>, UpNext::DECK_SIZE
-    assert_equal UpNext::DECK_SIZE, up_next.deck.size
+    ids = up_next.cards.map { |card| card.question.id }
+    assert_operator ids.size, :>, UpNext::DECK_SIZE
+    ahead = UpNext::DECK_SIZE - UpNext::DECK_BEHIND
+    assert_equal ids.first(ahead) + ids.last(UpNext::DECK_BEHIND), up_next.deck.map { |card| card.question.id },
+                 "the cards after the top one, then the last few before it, so the deck turns both ways"
+  end
+
+  test "each card knows the questions before and after it in the whole circle" do
+    up_next = UpNext.new(@bob)
+    cards = up_next.cards
+    assert_equal [ cards.last.question.id, cards.second.question.id ], up_next.neighbours(cards.first)
+    assert_equal [ cards[-2].question.id, cards.first.question.id ], up_next.neighbours(cards.last)
   end
 
   test "after a saved question, the card after it in the circle is on top" do

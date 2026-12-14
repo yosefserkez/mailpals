@@ -43,9 +43,11 @@ through them.
   width and the sheets step 12px into the page's side padding, on screen on any phone in the
   card's own `sheet` and `rule` tokens, so it reads the same in light and dark. The rest
   wait out of sight. Behind cards are `inert`: no taps, no tab stops, nothing read aloud.
-- **It's a circle.** A swipe either way, Skip for now, the pill's › or the right arrow key
-  moves the top card to the back and shows the next. After the last card comes the first
-  again. The pill's ‹ or the left arrow key brings back the one before. So a member can look ahead and go
+- **It's a circle**, of everything to answer in every club, the pill's count. A swipe
+  left, Skip for now, the pill's › or the right arrow key moves the top card to the back
+  and shows the next. After the last card comes the first again. A swipe right, the
+  pill's ‹ or the left arrow key brings back the one before. The page holds 10 cards (7
+  ahead, 3 behind); past them the deck loads again around the next one. So a member can look ahead and go
   back to answer an earlier question.
 - **Nothing under the deck.** The fan shows there's more. Where you are lives in one
   narrow pill in the card's top corner, "‹ 3 of 14 ›": the card's place among everything

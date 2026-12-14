@@ -3,8 +3,11 @@
   # The top of home: a deck of cards, one for each question the member hasn't really
   # answered across their open issues (UpNext#deck). The top card is the one to answer;
   # the next two fan out to the right behind it. up_next_controller.js turns the deck in a
-  # circle: swipe, Skip for now or the arrow keys. No arrows or counts under it. Without JavaScript only the top card
-  # is used, and Skip for now reloads home with skip[]. Plan:
+  # circle of everything to answer, in every club: swipe left, Skip for now, › or → for the
+  # next; swipe right, ‹ or ← for the one before. Past the cards on the page it loads the
+  # deck again around the next one (?question=, turn=1). No arrows or counts under it.
+  # Without JavaScript only the top card is used, and Skip for now reloads home with skip[].
+  # Plan:
   # docs/plans/2026-12-15-0100-feat-up-next-deck-plan.md
   deck = up_next.deck
   places = %w[top behind-1 behind-2]
@@ -15,6 +18,7 @@
       screen, on a phone or a desktop, without the page scrolling sideways. %>
   <section id="up-next" aria-label="Up next" class="bleed [overflow-x:clip]"
            data-controller="up-next" data-up-next-focus-value="<%= focus.present? %>"
+           data-up-next-url-value="<%= clubs_path(skip: up_next.skipped.presence, turn: 1) %>"
            data-action="keydown@window->up-next#key">
     <% if deck.any? %>
       <div class="up-next-deck" data-up-next-target="deck">
