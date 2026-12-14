@@ -27,5 +27,7 @@ module Mailpals
     config.mission_control.jobs.base_controller_class = "AdminController"
     # AdminController handles auth; Mission Control 1.x otherwise adds closed HTTP basic auth.
     config.mission_control.jobs.http_basic_auth_enabled = false
+    # Solid Errors' pages (/admin/errors) sit behind the same admin login.
+    config.solid_errors.base_controller_class = "AdminController"
   end
 end

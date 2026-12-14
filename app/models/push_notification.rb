@@ -59,9 +59,16 @@ class PushNotification
     )
   end
 
-  def initialize(user:, title:, body:, kind:, issue:, tag:, doodle:, comment: nil, nudge: nil)
+  # A note to a platform admin (AdminAlert), such as every mail provider refusing to send.
+  def self.admin_alert(user, title:, body:, url:)
+    new(user: user, title: title, doodle: "bell", body: body.squish.truncate(180), kind: :alert,
+        tag: "admin-alert", url: url, action: "Open")
+  end
+
+  # url and action override the kind's own link and button title.
+  def initialize(user:, title:, body:, kind:, tag:, doodle:, issue: nil, comment: nil, nudge: nil, url: nil, action: nil)
     @user = user
-    url = url_for_kind(kind, issue, comment, nudge)
+    url ||= url_for_kind(kind, issue, comment, nudge)
     @payload = {
       web_push: DECLARATIVE_PUSH,
       notification: {
@@ -73,7 +80,7 @@ class PushNotification
         lang: "en-US",
         dir: "ltr",
         silent: false,
-        actions: actions_for_kind(kind, url)
+        actions: actions_for_kind(kind, url, action)
       }
     }
     # The service worker reads this for "Not this one" (NudgeDeclinesController).
@@ -115,12 +122,12 @@ class PushNotification
   # the same place. Declarative Web Push actions can only open a URL, so "Not this one"
   # opens the question too; where the service worker runs, it turns the question down
   # without opening anything (data.decline_url).
-  def actions_for_kind(kind, url)
+  def actions_for_kind(kind, url, title = nil)
     case kind
     when :nudge
       [ { action: "answer", title: "Answer", navigate: url }, { action: "decline", title: "Not this one", navigate: url } ]
     else
-      [ { action: kind.to_s, title: { issue: "Read it", comment: "Reply" }.fetch(kind), navigate: url } ]
+      [ { action: kind.to_s, title: title || { issue: "Read it", comment: "Reply" }.fetch(kind), navigate: url } ]
     end
   end
 end

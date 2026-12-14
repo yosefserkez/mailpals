@@ -18,8 +18,9 @@ module MailProviders
   UNAVAILABLE_WAIT = 5.minutes
 
   # The provider sent nothing. kind is :rate (per-second limit), :quota (daily or
-  # monthly allowance spent), :unavailable (no connection) or :rejected (it refused
-  # this email). retry_at is nil when the provider gave no time.
+  # monthly allowance spent), :unavailable (no connection), :rejected (it refused this
+  # email) or :skipped (it doesn't take this kind of email, see accepts?). retry_at is
+  # nil when the provider gave no time.
   class Refused < StandardError
     attr_reader :provider, :kind, :retry_at
 
@@ -31,7 +32,7 @@ module MailProviders
     end
 
     def retryable?
-      kind != :rejected
+      %i[rejected skipped].exclude?(kind)
     end
   end
 
