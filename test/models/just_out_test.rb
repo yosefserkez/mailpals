@@ -84,7 +84,7 @@ class JustOutTest < ActiveSupport::TestCase
     Answer::MAX_IMAGES.times { |i| answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "photo#{i}.png", content_type: "image/png") }
     issue.update_columns(sent_at: 1.day.ago)
 
-    samples = 10.times.map { JustOut.new(@bob).summary(issue).photos.map(&:id) }
+    samples = 10.times.map { ActiveRecord::Base.uncached { JustOut.new(@bob).summary(issue).photos.map(&:id) } }
     assert samples.all? { |ids| ids.size == JustOut::MAX_PHOTOS && (ids - answer.images.ids).empty? }
     assert samples.uniq.size > 1, "a different few each visit"
   end
