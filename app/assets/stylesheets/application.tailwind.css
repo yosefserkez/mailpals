@@ -175,6 +175,11 @@
     @apply cursor-not-allowed opacity-50;
   }
 
+  /* A card: a sheet of paper on the desk. The one box we use. */
+  .card {
+    @apply rounded-lg border border-rule bg-sheet;
+  }
+
   /* A club page's name and tabs (layouts/club): they stick to the top as you scroll, on
      the paper colour, and the name shrinks to one line once stuck (sticky_controller.js
      sets data-stuck). Menus (z-40) and the modal (z-50) still open over it. */
@@ -190,11 +195,6 @@
   }
   .club-bar[data-stuck] {
     @apply shadow-[0_1px_0_rgb(var(--rule))];
-  }
-
-  /* A card: a sheet of paper on the desk. The one box we use. */
-  .card {
-    @apply rounded-lg border border-rule bg-sheet;
   }
 
   /* A small label over a group: "JUST OUT", "YOUR CLUBS", an issue's dateline. */
