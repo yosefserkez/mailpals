@@ -167,6 +167,23 @@ class User < ApplicationRecord
     admin_email? && email_confirmed_at.present?
   end
 
+  # Clubs this user owns, paused ones included (ClubLimits counts them).
+  def owned_clubs
+    Club.where(id: members.where(role: :owner).select(:club_id))
+  end
+
+  def proven_clubs?
+    Club.where(id: members.active.where(role: [ :owner, :admin ]).select(:club_id)).any?(&:proven?)
+  end
+
+  def can_create_club?
+    owned_clubs.count < ClubLimits.allowance(self)
+  end
+
+  def invites_held?
+    invites_held_at.present?
+  end
+
   # True once the member opened the installed app. Safari can't see the app on iOS,
   # so the app reports in (AppHandoffsController#claim).
   def uses_app?

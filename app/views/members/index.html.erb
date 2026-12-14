@@ -22,7 +22,16 @@
   <% if allowed_to?(:manage?, @club) %>
     <% content_for :club_admin_section do %>
       <section id="invite" class="scroll-mt-24 px-3 pb-4 pt-1" aria-labelledby="invite-heading" data-invite>
-        <h3 id="invite-heading" class="mb-3 mt-0 font-sans text-base font-semibold">Invite people</h3>
+        <h3 id="invite-heading" class="mb-1 mt-0 font-sans text-base font-semibold">Invite people</h3>
+        <%# Everyone counts, pending invitations and the owner too (Club#member_cap), so the
+            limit is never a surprise. %>
+        <% count = @club.members.count %>
+        <p class="meta mb-3 mt-0" data-member-count><%= count %> of <%= @club.member_cap %> people</p>
+        <% if @club.full? %>
+          <%= component "notice", tone: :info, id: "club-full",
+                message: safe_join([ "This club is full: #{@club.member_cap} people is the most a club can have. Write to ",
+                                     mail_to("hi@mailpals.net", nil, class: "link"), " if it needs more room." ]) %>
+        <% else %>
         <div class="grid gap-4" data-controller="clipboard">
           <div>
             <%= render "shared/modal",
@@ -42,6 +51,7 @@
             </div>
           </div>
         </div>
+        <% end %>
       </section>
     <% end %>
   <% end %>

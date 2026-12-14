@@ -68,6 +68,16 @@ Every pause records `paused_reason`: `owner`, `admin` or `inactivity`. Read it t
 - Any admin save that leaves a club inactive is an admin suspension (`Club#suspend_by_admin`). It voids old wake links.
 - A newsletter goes out before its issue is marked sent, so a failed job can run again. An empty issue is marked sent first, because the pause deletes unsent issues and the notice links to the next one.
 
+### Spam prevention
+
+The plan is in `docs/plans/2026-12-15-0000-feat-spam-prevention-plan.md`. Every limit is a default an admin can lift; never break an existing club to enforce one.
+
+- A club holds 25 people, pending included (`InviteLimits::MAX_MEMBERS_PER_CLUB`, `Club#member_cap`, admin override `clubs.member_limit`). Clubs already past it keep everyone.
+- A person can own 3 clubs, 10 once one of theirs is proven (`ClubLimits`, `Club#proven?`: 2 people joined, an issue out with answers from 2). Paused clubs count. Admin override `users.club_limit`.
+- Until then, 25 open invitations across all their clubs. Invitations mostly ignored for a week are held, not sent (`InviteLimits.hold?`, `members.invitation_held_at`), until an admin releases them from the user's admin page.
+- Sign-up, new club and invite forms carry `form_guard_fields` and their actions `guard_form` (`FormGuard`: a honeypot and a 2-second clock). Integration tests get a valid timestamp from `FormGuardTestHelper`. Sign-up turns away throwaway inboxes (`DisposableEmail`).
+- There's no JSON API. Don't add `format.json` or jbuilder views except for the app's own JavaScript.
+
 ## Home (`/clubs`)
 
 The plan is in `docs/plans/2026-12-13-1500-feat-home-up-next-plan.md`. Home answers "what do I do now?" and "what just landed?", top to bottom: pending invites, Up next, Just out, one tip, the clubs list.

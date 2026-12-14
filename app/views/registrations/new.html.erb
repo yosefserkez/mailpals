@@ -1,5 +1,6 @@
 <%= component "auth_frame", title: "Sign up" do %>
   <%= form_with(url: sign_up_path, class: "grid gap-5") do |form| %>
+    <%= form_guard_fields %>
     <%= component "field", form: form, name: :name, label: "Your name",
           options: { value: @user.name, required: true, autofocus: true, autocomplete: "name" } %>
     <%= component "field", form: form, name: :email, type: :email_field,

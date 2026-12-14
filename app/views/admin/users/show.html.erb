@@ -37,6 +37,32 @@
   </div>
 <% end %>
 
+<% held = Member.pending.where(invited_by: @user).where.not(invitation_held_at: nil).includes(:club, :user) %>
+<% if @user.invites_held? || held.any? %>
+  <section id="held-invitations" class="border border-amber-300 bg-amber-50 rounded p-4 mb-6 text-sm">
+    <h2 class="font-semibold mb-1">Invitations on hold</h2>
+    <% sent = Member.where(invited_by: @user) %>
+    <p class="mb-3">
+      Held since <%= @user.invites_held_at&.strftime("%Y-%m-%d %H:%M") || "-" %>.
+      They've invited <%= sent.count %> people; <%= sent.active.count %> joined.
+      <%= held.size %> invitations are waiting and no email has gone out for them.
+    </p>
+    <% if held.any? %>
+      <ul class="list-disc pl-5 mb-3">
+        <% held.each do |member| %>
+          <li><%= member.user.email %> to <%= member.club.title %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <div class="flex gap-2">
+      <%= button_to "Release and send them", release_invites_admin_user_path(@user), class: "button",
+            data: { turbo_confirm: "Send #{held.size} held invitations and lift the hold?" } %>
+      <%= button_to "Delete held invitations", delete_held_invites_admin_user_path(@user), class: "button outline",
+            data: { turbo_confirm: "Delete #{held.size} held invitations? The hold stays on." } %>
+    </div>
+  </section>
+<% end %>
+
 <section class="bg-white border border-gray-200 rounded p-4 mb-6 text-sm">
   <h2 class="font-semibold mb-3">Profile</h2>
   <dl class="grid grid-cols-2 md:grid-cols-3 gap-3">

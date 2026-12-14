@@ -9,7 +9,6 @@ class IssueQuestionsController < ApplicationController
     @sections = @issue.issue_questions.sections
     respond_to do |format|
       format.html { redirect_to edit_club_issue_path(@issue.club, @issue) }
-      format.json
     end
   end
 

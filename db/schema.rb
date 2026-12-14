@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -143,6 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
     t.string "paused_reason"
     t.datetime "paused_at"
     t.boolean "show_stats", default: true, null: false
+    t.integer "member_limit"
   end
 
   create_table "comments", force: :cascade do |t|
@@ -212,6 +213,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
     t.datetime "updated_at", null: false
     t.integer "role", default: 0, null: false
     t.integer "invited_by_id"
+    t.datetime "invitation_held_at"
     t.index ["club_id"], name: "index_members_on_club_id"
     t.index ["invited_by_id", "created_at"], name: "index_members_on_invited_by_id_and_created_at"
     t.index ["user_id"], name: "index_members_on_user_id"
@@ -303,6 +305,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
     t.datetime "weekly_note_sent_at"
     t.datetime "weekly_note_opted_out_at"
     t.json "preferences", default: {}, null: false
+    t.integer "club_limit"
+    t.datetime "invites_held_at"
+    t.datetime "invites_released_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
