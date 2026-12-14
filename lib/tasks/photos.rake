@@ -14,7 +14,7 @@ namespace :photos do
       next unless remove
 
       attachment.delete # SQL deletes: there is no file to purge
-      blob.delete
+      ActiveStorage::Blob.where(id: blob.id).delete_all # Blob#delete deletes the file, not the row
     end
     puts remove ? "Removed #{missing} missing photos." : "#{missing} missing photos. Run with REMOVE=1 to delete them."
   end
