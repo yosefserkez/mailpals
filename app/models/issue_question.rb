@@ -23,7 +23,7 @@ class IssueQuestion < ApplicationRecord
 
   def set_defaults
     self.section ||= "questions"
-    self.asked_by ||= "System"
+    self.asked_by ||= "MailPals"
     self.kind ||= "text"
   end
 end

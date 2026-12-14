@@ -68,7 +68,7 @@ class Issue < ApplicationRecord
     Club.sections.each do |key|
       next if excluded_sections.include?(key)
       option = Club.sections_options[key]
-      issue_questions.create!(title: option[:title], prompt: option[:description], section: key.to_s, asked_by: "System", kind: option[:kind], options: option[:options])
+      issue_questions.create!(title: option[:title], prompt: option[:description], section: key.to_s, asked_by: "MailPals", kind: option[:kind], options: option[:options])
     end
   end
 
