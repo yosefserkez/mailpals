@@ -61,4 +61,7 @@
   </div>
 <% end %>
 
+<%# Everyone who reads an issue has seen MailPals work: the one place to offer their own. %>
+<p style="margin: 36px 0 0; font-size: 15px; color: <%= colors[:muted] %>;" data-start-club><%= email_doodle "letter", size: 22 %>Got another group you'd love to hear from? <a href="<%= new_club_url %>" style="color: <%= colors[:ink] %>;">Start your own club</a>. It's free and takes two minutes.</p>
+
 <%= render "mailer/footer", unsubscribe_url: (unsubscribe_club_url(token: @unsubscribe_token) if @unsubscribe_token.present?) %>
