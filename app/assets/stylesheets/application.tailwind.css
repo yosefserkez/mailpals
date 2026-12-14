@@ -201,6 +201,20 @@
     .doodle .doodle-tint { fill: rgb(var(--accent) / 0.28); }
   }
 
+  /* A doodle at icon size: the club tabs. Heavier lines, so it reads at 20px. The tint
+     shows only on the tab you're on. */
+  .tab-doodle {
+    width: 1.5rem;
+    height: 1.5rem;
+    vertical-align: middle;
+  }
+  .tab-doodle g { stroke-width: 3; }
+  .tab-doodle .doodle-tint { fill: transparent; }
+  [aria-current="page"] > .tab-doodle .doodle-tint { fill: rgb(var(--accent) / 0.25); }
+  @media (min-width: 640px) {
+    .tab-doodle { width: 1.25rem; height: 1.25rem; }
+  }
+
   /* A cover's last photo when there are more (issues/_photo_stack): a little pile of
      prints, each with a paper edge and a soft shadow, tilted at different angles,
      all inside the tile. The edge is light in both modes, like a real print: it's part

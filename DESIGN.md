@@ -192,6 +192,11 @@ MailPals says "crickets", "taking a nap" or "Photo Wall".
 - **Email:** `email_doodle "crickets", size: 28` is the PNG copy
   (`app/assets/images/doodles`): mail clients don't show SVG. `alt` is empty, so the
   heading reads the same with images off. `mailer/_masthead` takes `doodle:`.
+- **At icon size:** the club tabs use `doodle name, class: "tab-doodle"`: heavier lines
+  so it reads at 20px, and the patch only on the tab you're on. Issues is `newspaper`,
+  Photos `photo_wall`, Answers `scrapbook`, Members `members`. Plain interface icons
+  (menu, close, arrows, settings) stay lucide line icons; anything with a meaning a
+  member would recognise is a doodle.
 - **Push:** the push's `icon` is the doodle on a paper tile (`public/icons/doodles`).
   Android and desktop show it; iOS shows the app icon.
 - **Subject lines and push titles** are plain text: the club name, then the hook. No
