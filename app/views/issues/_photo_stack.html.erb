@@ -1,0 +1,15 @@
+<%# locals: (photo:, stack:, more:, alt: "") %>
+<%# A cover's last photo when the issue has more: a little scattered pile of prints. The
+    photo sits on top, tilted, with the next ones (Scrapbook#cover_stacks) peeking out
+    behind at other angles, and "+5" tagged on the corner. Fills a relative square box;
+    everything stays inside it, so a clipped collage still shows the whole pile. The
+    prints behind are decoration. .photo-stack in the CSS. %>
+<span class="photo-stack" data-photo-stack>
+  <%# Whole class names, so Tailwind's build keeps them. %>
+  <% stack.first(2).zip(%w[photo-stack-behind-1 photo-stack-behind-2]).each do |behind, angle| %>
+    <%= image_tag Answer.display_image(behind, :thumb), alt: "", loading: "lazy", aria: { hidden: true },
+          class: "photo-stack-print #{angle}" %>
+  <% end %>
+  <%= image_tag Answer.display_image(photo, :thumb), alt: alt, loading: "lazy", class: "photo-stack-print photo-stack-top" %>
+  <span class="photo-stack-count" data-more-photos>+<%= more %><span class="sr-only"> more <%= "photo".pluralize(more) %></span></span>
+</span>

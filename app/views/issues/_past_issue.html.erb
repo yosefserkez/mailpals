@@ -22,7 +22,13 @@
     <% if collage.any? %>
       <span class="grid aspect-square grid-cols-2 grid-rows-2 gap-1 overflow-hidden rounded" aria-hidden="true">
         <% collage.each_with_index do |photo, index| %>
-          <%= image_tag Answer.display_image(photo, :thumb), alt: "", loading: "lazy", class: "h-full w-full object-cover #{tile.(index)}" %>
+          <% if photos > collage.size && index == collage.size - 1 %>
+            <span class="block bg-ink/5 <%= tile.(index) %>">
+              <%= render "issues/photo_stack", photo: photo, stack: scrapbook.cover_stacks.fetch(issue.id, []), more: photos - collage.size %>
+            </span>
+          <% else %>
+            <%= image_tag Answer.display_image(photo, :thumb), alt: "", loading: "lazy", class: "h-full w-full object-cover #{tile.(index)}" %>
+          <% end %>
         <% end %>
       </span>
     <% elsif glimpse %>

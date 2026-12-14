@@ -45,11 +45,18 @@ module.exports = {
       },
       // The type scale (DESIGN.md, "Type"). Sizes with their line heights.
       fontSize: {
+        // A step under the browser's defaults: MailPals is a letter, not a billboard.
+        // Form fields stay 16px (the forms plugin), or iOS zooms in on them.
         'meta': ['0.8125rem', { lineHeight: '1.4' }],        // 13px: datelines, counts, hints
-        'reading': ['1.125rem', { lineHeight: '1.65' }],     // 18px: answers and comments' parent
-        'question': ['1.375rem', { lineHeight: '1.3' }],     // 22px: a question
-        'title': ['1.75rem', { lineHeight: '1.2' }],         // 28px: a page title
-        'masthead': ['2.25rem', { lineHeight: '1.1' }],      // 36px: the club's name on its issue
+        'sm': ['0.84375rem', { lineHeight: '1.35rem' }],     // 13.5px: labels, bylines
+        'base': ['0.9375rem', { lineHeight: '1.45rem' }],    // 15px: interface text
+        'lg': ['1.0625rem', { lineHeight: '1.6rem' }],       // 17px
+        'xl': ['1.1875rem', { lineHeight: '1.65rem' }],      // 19px
+        '2xl': ['1.375rem', { lineHeight: '1.8rem' }],       // 22px
+        'reading': ['1.0625rem', { lineHeight: '1.65' }],    // 17px: answers and comments' parent
+        'question': ['1.25rem', { lineHeight: '1.3' }],      // 20px: a question
+        'title': ['1.5rem', { lineHeight: '1.2' }],          // 24px: a page title
+        'masthead': ['2rem', { lineHeight: '1.1' }],         // 32px: the club's name on its issue
       },
       // prose-mailpals: long markdown (update posts) in the design's colours, light and dark.
       typography: {

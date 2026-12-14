@@ -52,7 +52,7 @@
   }
 
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply bg-paper font-sans text-base text-ink antialiased;
   }
 
   /* Headings: pages and mastheads speak in the serif; small UI headings in the sans.
@@ -130,6 +130,15 @@
 /* ── Components ──────────────────────────────────────────────────────────────────────────
    A few named pieces, so the same thing looks the same everywhere. DESIGN.md, "Components". */
 @layer components {
+  /* Form fields stay 16px while interface text is 15px: under 16px, iOS zooms in on
+     a field when you tap it. In components, after the forms plugin's base rule, so this wins. */
+  [type='text'], [type='email'], [type='url'], [type='password'], [type='number'],
+  [type='date'], [type='datetime-local'], [type='month'], [type='search'], [type='tel'],
+  [type='time'], [type='week'], [multiple], textarea, select {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
   /* Buttons. One .button per screen is the main thing to do. .secondary is the second
      choice, .minimal a quiet text action, .danger a destructive one. At least 44px tall,
      so a thumb finds it. (Not "outline": that's a Tailwind utility.) */
@@ -192,23 +201,52 @@
     .doodle .doodle-tint { fill: rgb(var(--accent) / 0.28); }
   }
 
+  /* A cover's last photo when there are more (issues/_photo_stack): a little pile of
+     prints, each with a paper edge and a soft shadow, tilted at different angles,
+     all inside the tile. The edge is light in both modes, like a real print: it's part
+     of the photo, and photos keep their colours. The tag says how many more. */
+  .photo-stack {
+    @apply relative block h-full w-full;
+  }
+  .photo-stack-print {
+    @apply absolute left-[11%] top-[11%] h-[78%] w-[78%] rounded-sm border-2 object-cover
+           shadow-[0_1px_3px_rgb(0_0_0/0.3)];
+    border-color: #fffdf8;
+  }
+  .photo-stack-behind-1 { transform: translate(9%, -6%) rotate(9deg); }
+  .photo-stack-behind-2 { transform: translate(-8%, 5%) rotate(-11deg); }
+  .photo-stack-top { transform: rotate(-3deg); }
+  .photo-stack-count {
+    @apply absolute bottom-0 right-0 rounded-full bg-ink px-1.5 py-0.5 font-sans text-xs font-semibold leading-none text-sheet;
+  }
+
   /* A card: a sheet of paper on the desk. The one box we use. */
   .card {
     @apply rounded-lg border border-rule bg-sheet;
   }
 
-  /* A club page's name and tabs (layouts/club): they stick to the top as you scroll, on
-     the paper colour, and the name shrinks to one line once stuck (sticky_controller.js
-     sets data-stuck). Menus (z-40) and the modal (z-50) still open over it. */
+  /* A club page's tabs (layouts/club): they stick 2.5rem from the top as you scroll. The
+     big name scrolls away with the page; once the tabs stick (sticky_controller.js sets
+     data-stuck) a small copy flips in above them, in one quick fade and lift, like a
+     music app's header. Only opacity and transform change, never a size: a size change
+     mid-scroll moves the page and it jumps. Menus (z-40) and the modal (z-50) open over it. */
   .club-bar {
-    @apply sticky top-0 z-30 -mx-4 mb-8 bg-paper px-4 pt-2;
+    @apply sticky top-10 z-30 -mx-4 mb-8 bg-paper px-4;
   }
-  .club-bar-title {
-    @apply mb-4 transition-[font-size,margin] duration-150;
-  }
-  .club-bar[data-stuck] .club-bar-title {
-    @apply mb-1 truncate text-lg;
+  .club-bar-name {
+    @apply pointer-events-none absolute inset-x-0 bottom-full m-0 flex h-10 items-end truncate bg-paper
+           px-4 pb-1 font-serif text-lg font-semibold leading-tight text-ink opacity-0
+           transition duration-150 ease-out motion-reduce:transition-none;
     overflow-wrap: normal;
+  }
+  .club-bar-name > span {
+    @apply block translate-y-1.5 truncate transition-transform duration-150 ease-out motion-reduce:transition-none;
+  }
+  .club-bar[data-stuck] .club-bar-name {
+    @apply opacity-100;
+  }
+  .club-bar[data-stuck] .club-bar-name > span {
+    @apply translate-y-0;
   }
   .club-bar[data-stuck] {
     @apply shadow-[0_1px_0_rgb(var(--rule))];

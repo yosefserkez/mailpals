@@ -19,11 +19,12 @@
   <% end %>
 
   <% if items.any? %>
-    <%# The club's name and tabs stick to the top as you scroll, so you always know which
-        club you're in. Once stuck the name shrinks to one line (sticky_controller.js,
-        .club-bar in the CSS). %>
+    <h1 class="mb-4 break-words"><%= @club.title %></h1>
+    <%# The tabs stick to the top as you scroll, under a band with the club's name, so
+        you always know which club you're in. The band fades in once stuck; nothing
+        changes size, so the page never jumps (sticky_controller.js, .club-bar). %>
     <div class="club-bar" data-controller="sticky" data-club-bar>
-    <h1 class="club-bar-title break-words"><%= @club.title %></h1>
+    <p class="club-bar-name" aria-hidden="true"><span><%= @club.title %></span></p>
     <%# On phones the tabs share the row evenly, icon over label, so all of them fit
         without scrolling. From sm up they sit in one line. The page you're on is ink
         with a rule under it; the rest are muted. %>
@@ -46,11 +47,20 @@
   <%= yield %>
 
   <%# The club's admin tools, folded at the bottom of every club page: out of the way of
-      reading (DESIGN.md, "Admin tools"). Every member sees the same tabs. %>
+      reading (DESIGN.md, "Admin tools"). Every member sees the same tabs. A page can put
+      its own admin section at the top of them (content_for :club_admin_section): the
+      Members page puts inviting there, so it has no "Invite people" link to itself. It
+      opens when a link asks (?invite=1) or the club is still just you. %>
   <% if @club.present? && @club.persisted? && allowed_to?(:manage?, @club) %>
-    <%= component "admin_tools" do %>
+    <% open = content_for?(:club_admin_section) && (params[:invite].present? || @club.members.active.count <= 1) %>
+    <%= component "admin_tools", open: open do %>
+      <% if content_for?(:club_admin_section) %>
+        <div class="mb-1 border-b border-dashed border-faint"><%= yield :club_admin_section %></div>
+      <% end %>
       <%= link_to "Club settings", edit_club_path(@club), class: "menu-item" %>
-      <%= link_to "Invite people", club_members_path(@club, invite: 1, anchor: "invite"), class: "menu-item" %>
+      <% unless content_for?(:club_admin_section) %>
+        <%= link_to "Invite people", club_members_path(@club, invite: 1, anchor: "invite"), class: "menu-item" %>
+      <% end %>
       <% if (next_issue = @club.issues.unsent.order(:deliver_at).first) %>
         <%= link_to "Edit the next issue's questions", edit_club_issue_path(@club, next_issue), class: "menu-item" %>
       <% end %>

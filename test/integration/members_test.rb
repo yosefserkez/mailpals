@@ -15,13 +15,29 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_select "#members-table-body" do
       assert_select "##{ActionView::RecordIdentifier.dom_id(@bob_member)}", /bob@example.com/
     end
-    # Inviting lives in one admin panel at the end: folded, open when Admin tools asks.
-    assert_select "details[data-admin-panel]#invite:not([open])"
+    # Inviting lives in the Admin tools at the bottom, once: folded, open when a link asks.
+    assert_select "details[data-admin-tools]:not([open]) #invite"
+    assert_select "details[data-admin-tools] a.menu-item", text: "Invite people", count: 0
+    assert_select "[data-admin-panel]", count: 0
     get club_members_path(@club, invite: 1)
-    assert_select "details[data-admin-panel][open]#invite" do
+    assert_select "details[data-admin-tools][open] #invite" do
       assert_select "input[readonly][value=?]", @club.invite_code_url
       assert_select "#new-member-modal"
+      assert_select "button.whitespace-nowrap", "Copy"
     end
+  end
+
+  test "a club that's just you opens the invite section" do
+    @bob_member.destroy
+    sign_in_as @alice
+    get club_members_path(@club)
+    assert_select "details[data-admin-tools][open] #invite"
+  end
+
+  test "other club pages link to inviting from the Admin tools" do
+    sign_in_as @alice
+    get club_issues_path(@club)
+    assert_select "details[data-admin-tools] a.menu-item[href=?]", club_members_path(@club, invite: 1, anchor: "invite")
   end
 
   test "members index for plain member hides management" do
@@ -30,7 +46,7 @@ class MembersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#members-table-body"
     assert_select "input[readonly]", count: 0
-    assert_select "[data-admin-panel]", count: 0
+    assert_select "[data-admin-tools]", count: 0
   end
 
   test "owner invites a member who starts pending" do
