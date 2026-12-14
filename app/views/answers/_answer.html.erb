@@ -24,7 +24,7 @@
       <div style="font-family: <%= MailerHelper::SERIF %>; font-size: 17px; line-height: 1.6; color: <%= colors[:ink] %>;"><%= format_and_sanitize_text(answer.content) %></div>
     <% end %>
     <p style="margin: 6px 0 0; font-family: <%= MailerHelper::SANS %>; font-size: 13px;">
-      <%= link_to "Reply", club_issue_url(@issue.club, @issue, anchor: "answer-#{answer.id}", params: { answer: answer.id, comment_on: answer.id }), style: "color: #{colors[:muted]}; text-decoration: underline;" %>
+      <%= link_to "↩ Reply", club_issue_url(@issue.club, @issue, anchor: "answer-#{answer.id}", params: { answer: answer.id, comment_on: answer.id }), style: "color: #{colors[:faint]}; text-decoration: none;" %>
     </p>
   </div>
 <% else %>
@@ -51,7 +51,7 @@
           <% if caption %><figcaption class="mt-2 font-serif text-base leading-snug text-ink"><%= caption %></figcaption><% end %>
         </figure>
       <% else %>
-        <div class="-mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-3 overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:thin] sm:mx-0 sm:scroll-px-0 sm:px-0" data-photo-strip>
+        <div class="-mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-3 overflow-x-auto overscroll-x-contain px-5 pb-1 scroll-row sm:mx-0 sm:scroll-px-0 sm:px-0" data-photo-strip>
           <% answer.ordered_images.each do |image| %>
             <% width, height = photo_size(image) %>
             <% caption = answer.caption_for(image) %>
@@ -74,8 +74,10 @@
     <% if action_name.eql?("show") %>
       <%= render "comments/thread", answer: answer %>
     <% else %>
-      <p class="meta mb-0 mt-2">
-        <%= link_to "Reply", club_issue_url(@issue.club, @issue, anchor: "answer-#{answer.id}", params: { answer: answer.id, comment_on: answer.id }), class: "link hover:text-ink" %>
+      <p class="mb-0 mt-2 font-sans text-meta text-faint">
+        <%= link_to club_issue_url(@issue.club, @issue, anchor: "answer-#{answer.id}", params: { answer: answer.id, comment_on: answer.id }), class: "-my-2 inline-flex items-center gap-1 py-2 hover:text-ink" do %>
+          <%= icon "reply", class: "h-3.5 w-3.5" %> Reply
+        <% end %>
       </p>
     <% end %>
   </article>

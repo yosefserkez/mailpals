@@ -226,6 +226,21 @@
     @apply absolute right-1 top-1/2 -translate-y-1/2 font-sans text-xl text-faint;
   }
 
+  /* A row that scrolls sideways (photos, covers). On a touch screen it shows no
+     scrollbar: a swipe scrolls it and the next item peeking in says there's more. With a
+     mouse it keeps a thin one, the only way to scroll it there. */
+  .scroll-row {
+    scrollbar-width: thin;
+  }
+  @media (pointer: coarse) {
+    .scroll-row {
+      scrollbar-width: none;
+    }
+    .scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   /* A meta line: who, when, how many. */
   .meta {
     @apply font-sans text-meta text-muted;
