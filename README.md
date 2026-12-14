@@ -1,98 +1,209 @@
-<img src="public/icon.png" alt="Alt text" width="300" height="200">
+<p align="center">
+  <img src="app/assets/images/mailpals_logo_rect.png" alt="MailPals" width="220">
+</p>
 
-Private group newsletters for friends, families & teams
+<p align="center"><strong>A letter your people write together.</strong><br>
+Private group newsletters for friends, families and teams.</p>
 
-Stay in touch, grow closer together, and discover things you never knew with the people in your life.
+<p align="center"><a href="https://mailpals.net">mailpals.net</a></p>
 
-[mailpals.net](https://mailpals.net)
+![MailPals on a phone: the front page, home with the next question to answer, and an issue](docs/screenshots/overview-light.png)
 
-### How it works
+Every week or two, MailPals asks your people a few good questions. Everyone answers when they have a minute. On the day, one email lands in every inbox with all the answers.
 
-1. Pick inquisitive questions: Choose from dozens of thoughtful questions or add your own.
-2. Invite your inner circle: Inivte your members and we'll take care of the rest.
-3. Share an experience: Get everyone's stories in a fun and beautiful email.
+It's simple, low-tech and a little nostalgic on purpose. **Email is the product.** There's no feed, no followers, no likes and no dashboard to check. Members can also add MailPals to their phone's home screen for nudges and one-tap answers, but nobody has to.
 
-### Use Cases
-MailPals brings people closer, no matter the distance.
+## How it works
 
-**Families:** Stay connected with siblings and parents across the country, building stronger bonds.
+1. **Start a club.** Name it, invite your people by email or with a link, and pick how often it goes out (every week, every two weeks, every month, or less), on which day and at what time.
+2. **Pick a few questions.** MailPals suggests questions for each issue, from "what made you laugh this week?" to "what would you title your memoir?". Keep them, swap them or write your own. Turn on extra sections like Photo Wall, One Good Thing, Shout-outs, Phone a Friend and Check It Out.
+3. **Everyone writes back.** Each member gets an email with a link and writes a few lines, maybe with a photo. Drafts save as you type, on any device. Members who haven't answered get a gentle reminder, or one Sunday note that covers all their clubs.
+4. **One letter lands.** On the day, every member gets the same newsletter with everyone's answers. They can read it in the email, or tap "Read it on MailPals" to see it on the web, reply to an answer and flip through past issues.
 
-**Teams:** Busy teammates stay engaged by sharing thoughtful questions and responses.
+## A tour
 
-**Universities:** Reconnect with old college friends, exchange updates, share photos, and offer support.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/home.png" alt="Home: the next question to answer, the latest issues and your clubs">
+    </td>
+    <td width="50%" valign="top">
+      <h3>Home</h3>
+      <p>Home answers "what do I do now?" and "what just landed?".</p>
+      <ul>
+        <li><strong>Up next</strong> is one card with the next question you haven't answered, across all your clubs. Save and next brings up the following one.</li>
+        <li><strong>Just out</strong> is a shelf of the latest issues, each with a quoted answer, a few photos and a link to read it.</li>
+        <li><strong>Your clubs</strong> lists every club, the ones going out soonest first.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>The issue</h3>
+      <p>Each issue reads like a page from a magazine: the club's name, the issue number and date, and "Made by" with the people who wrote in shown in bold.</p>
+      <ul>
+        <li>Questions are headings and answers are the reading text, in a serif.</li>
+        <li>Photos sit in a sideways row and open in a viewer with swipe and zoom. Each photo can have a caption.</li>
+        <li>Replies fold under each answer ("2 replies"). They show who said what, never when.</li>
+        <li>Arrows turn to the older or newer issue.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/issue.png" alt="An issue: the masthead, questions and answers, and a Photo Wall">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/answer.png" alt="The answer form">
+    </td>
+    <td width="50%" valign="top">
+      <h3>Answering</h3>
+      <p>The answer form opens from the email link. The same field sits on home in Up next, which is where nudges land.</p>
+      <ul>
+        <li>Drafts save to the server as you type, so a draft started on a phone is there on a laptop.</li>
+        <li>Photos shrink in the browser and upload as soon as you pick them, up to five per issue. Press and hold to reorder them.</li>
+        <li>Only saved answers go out. Once an issue is sent, its answers are final.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>The club</h3>
+      <p>A club's page is its scrapbook.</p>
+      <ul>
+        <li>The current issue comes first, then the latest issues and the next one.</li>
+        <li><strong>Club records</strong> are small, friendly stats like most answers, most photos and who's on a roll. Owners can turn them off.</li>
+        <li>Past issues show as small covers, each a collage of that issue's photos.</li>
+        <li>The tabs (Issues, Photos, Answers, Members) stay pinned as you scroll.</li>
+        <li>Admin tools fold into one quiet line at the bottom, so admins read like everyone else.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/club.png" alt="A club page with its tabs, records and past issues, and the Photos tab">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/email.png" alt="The newsletter email">
+    </td>
+    <td width="50%" valign="top">
+      <h3>The newsletter</h3>
+      <p>Every newsletter is built to be easy to spot when several land at once.</p>
+      <ul>
+        <li><strong>Sender:</strong> the club, as "The Sunday Table via MailPals".</li>
+        <li><strong>Subject:</strong> the club, issue number and first question.</li>
+        <li><strong>Preview line:</strong> who wrote in.</li>
+        <li><strong>Read it on MailPals:</strong> a big button above the first answer.</li>
+      </ul>
+      <p>The newsletter keeps every answer, and its HTML stays well under Gmail's 102 KB clipping limit. Every member email uses the same masthead, button and footer, and has a one-tap unsubscribe link.</p>
+    </td>
+  </tr>
+</table>
 
-**Clubs & Masterminds:** Keep the conversation going by exchanging insights, opinions, and personal milestones with your meetup group.
+It looks the same in light and dark, and follows the device's setting:
 
-**Friends:** Share personal updates, challenges, and goals with your closest friends, no matter where life takes you.
+![MailPals in dark mode](docs/screenshots/overview-dark.png)
 
-**Communities:** Like-minded groups exchange stories, memes, and life updates, fostering meaningful connections.
+## The app
 
-### FAQ
-**What is MailPals and how does it work?**
-MailPals is a fun way to have a group newsletter without the work. You pick the questions for your group to answer, then MailPals creates a fun and beautiful newsletter with everyone's replies. All you need is to do is invite your people!
+MailPals is also a Progressive Web App: the website, installed on the home screen, with no app store. It adds convenience but never gates anything. A member who never installs it misses nothing.
 
-**What are the questions and who chooses them?**
-We automatically select from a set of questions designed to spark fun and thoughtful replies. The questions range from updates about your week to thoughts on identity, life stories, and personal philosophies.
-Each newsletter cycle, we'll suggest a few questions for you. You can always swap questions or add your own.
+- **Nudges:** Web Push, paced by a planner. A member gets at most one nudge at a time, for one question, at an hour when they usually answer. "Not this one" stops the nudges for that question.
+- **Badge:** the home screen icon counts the issues waiting for your answer.
+- **Share target:** on Android and desktop Chrome, you can share photos or text straight into an answer.
+- **Works everywhere:** every feature works in the email, in any browser and in the installed app, on iOS and Android.
 
-### The Email
-At the set interval, MailPals will send an email to your group with the newsletter. The email will include the questions and answers from your group. It will also include a link to reply to the email with your thoughts.
+To install, open mailpals.net, then:
+- **iPhone (Safari):** tap Share, then Add to Home Screen.
+- **Android (Chrome):** tap the ⋮ menu, then Add to Home screen or Install app.
 
-Every few days before the next newsletter is sent, members who have not replied will receive a follow-up email with a link to answer the next newsletters questions.
+## The design system
 
-<!-- The email will look like this:
+Everything members see, on the web and in email, follows [DESIGN.md](DESIGN.md):
 
-![MailPals Email](public/images/email.png)
+- **Colour:** paper-and-ink colour tokens for light and dark, with checked contrast.
+- **Type:** a serif for what people wrote and a sans for the interface.
+- **Doodles instead of emoji:** hand-drawn pictures in `app/assets/doodles`, with PNG copies for email and push.
+- **Shared parts:** partials in `app/views/shared/components`.
+- **Links you can see without hover:** phones have none.
+- **Email rules:** see DESIGN.md.
 
-The delivery will look like this:
+Copy follows [COPY.md](COPY.md): warm, plain and short.
 
-![MailPals Delivery](public/images/delivery.png) -->
+## Tech
 
+| | |
+|---|---|
+| Framework | Rails 8.1 on Ruby 4.0.10 |
+| Database | SQLite (plus Solid Queue, Solid Cache and Solid Cable) |
+| Front end | Hotwire (Turbo, Stimulus, importmap), Tailwind CSS v3 |
+| Email | Action Mailer through Resend, CSS inlined by premailer |
+| Push | Web Push (VAPID), Declarative Web Push payloads |
+| Authorization | action_policy |
+| Deploy | Kamal 2 on one Hetzner server |
 
-## Getting Started
+There are two Tailwind builds: one for the site (`config/tailwind.config.js`) and one for email (`config/tailwind.mailer.config.js`). Stay on Tailwind v3, because v4's output breaks email inlining.
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes. See deployment for notes on how to deploy the project on a live system.
+## Getting started
 
-### Prerequisites
+You need Ruby 4.0.10 (see `.ruby-version`). With [mise](https://mise.jdx.dev): `mise install`.
 
-I use [asdf](https://asdf-vm.com/guide/getting-started.html) to manage my Ruby versions. If you have asdf installed it will automatically install the correct version of Ruby from the `.tool-versions` file.
+```sh
+git clone https://github.com/yosefserkez/mailpals.git
+cd mailpals
+bin/setup   # installs gems, prepares the database, seeds sample questions and starts the server
+bin/dev     # later: the server, both Tailwind watchers and the job worker (Procfile.dev)
+```
 
+Then open http://localhost:3000. Email previews are at http://localhost:3000/rails/mailers.
 
-### Development
+If your shell's Ruby isn't 4.0.10, Bundler fails with `GemNotFound`. Prefix commands with `mise exec ruby@4.0.10 --`.
 
-1. Clone the repo
-2. Run `bin/setup` to install dependencies, prepare the database, and start the development server.
+### Tests and checks
 
-Subsequently, use `bin/dev` to start the development server. (see Procfile.dev)
+| Task | Command |
+|---|---|
+| Unit and integration tests | `bin/rails test` |
+| Everything CI runs | `bin/rails db:test:prepare test test:system` |
+| Lint | `bin/rubocop` |
+| Security | `bin/brakeman --no-pager`, `bin/bundler-audit`, `bin/importmap audit` |
+| All of the above | `bin/ci` |
 
+## Where things live
 
-<!-- ## Testing
+| Path | What |
+|---|---|
+| `app/models` | The domain. `Club`, `Member`, `Issue`, `IssueQuestion`, `Answer`, `Comment`. Also the helpers that read across them: `Scrapbook` (a club's past), `UpNext`, `JustOut`, `WeeklyNote` and `NudgePlanner`. |
+| `app/jobs` | `IssueDeliveryJob`, `IssueReminderJob`, `WeeklyNoteJob`, `NudgePlannerJob`, `PushDeliveryJob` |
+| `app/mailers`, `app/views/*_mailer` | Every email, with previews in `test/mailers/previews` |
+| `app/views/pwa`, `public/offline.html` | The app's manifest, service worker and offline page |
+| `docs/plans` | One plan per product change, written before the code |
+| `AGENTS.md` | The product rules and conventions, for people and coding agents alike |
 
-Testing is not yet implemented. Any existing tests are autogenerated by Rails and not used or accurate. -->
+## Deploy
 
+A push to `main` runs CI, then deploys to production with Kamal (`.github/workflows/deploy.yml`). The container runs `bin/rails db:prepare` on boot, so migrations run on deploy. Merge only what's ready to ship.
 
-## Deployment
+To run your own copy, fork the repo, point `config/deploy.yml` at your server, and set these secrets:
 
-We use [Kamal](https://kamal-deploy.org/) to deploy the app. For [mailpals.net](https://mailpals.net), we use a single Hetzner server that [Yosef Serkez](https://github.com/yosefserkez) maintains. To deploy your own copy, you can fork this repo and change the deploy.yml file to deploy to your own infrastructure.
+- `RAILS_MASTER_KEY`
+- `KAMAL_REGISTRY_PASSWORD`
+- `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET`
+- `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`
 
-
-## Built With
-
-* Ruby on Rails 8
-* TailwindCSS
-* Hotwire (Turbo, Stimulus, Importmaps)
-* Sqlite
-* Kamal 2 (for deployment on a single Hetzner server)
-* Resend (for email delivery)
+Without the VAPID keys, push is off. Never rotate them, because that voids every device's subscription.
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](/CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first.
 
-<!-- See also the list of [contributors](https://github.com/your/project/contributors) who participated in this project. -->
+- Product changes start with a plan in `docs/plans/`.
+- Write the failing test first for any change in behavior.
+- Every member feature has to work in email, in the browser and in the installed app.
+- Before adding a setting, ask whether a good default would remove the need for it.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+MIT. See [LICENSE.txt](LICENSE.txt).
 
-<!-- ## Acknowledgments -->
+<sub>The screenshots are of the app running locally with sample data. The people and clubs in them are made up.</sub>
