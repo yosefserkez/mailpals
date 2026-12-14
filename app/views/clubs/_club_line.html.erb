@@ -1,17 +1,23 @@
 <%# locals: (line:) %>
 <%# One club on home: the name and a grey line saying where it stands open the club, where
-    its tabs are. On the right, the count still to answer opens it in Up next. %>
+    its tabs are. On the right, the count still to answer opens it in Up next; once it's
+    all answered, a prize ribbon says so. The right slot is the same width on every line,
+    even an empty one, so the chevrons and the right edges line up down the list. %>
 <li id="<%= dom_id line.club %>" class="ml-0 flex items-center gap-3" data-club-line>
   <%= link_to club_issues_path(line.club), class: "go-row block min-w-0 flex-1 py-3", data: { turbo_frame: "_top" } do %>
     <strong class="block break-words font-serif text-lg font-semibold leading-snug"><%= line.club.title %></strong>
     <span class="meta mt-0.5 block"><%= club_line_status(line) %></span>
   <% end %>
-  <% if line.open %>
-    <% if line.left.zero? %>
-      <span class="meta shrink-0 font-semibold text-success">✓&nbsp;Answered</span>
-    <% elsif line.question %>
-      <%= link_to "#{line.left} to answer", clubs_path(question: line.question.id, anchor: "up-next"),
-                  class: "shrink-0 rounded-full border border-ink/30 px-3 py-1.5 text-sm font-semibold hover:border-ink", data: { turbo_frame: "_top" } %>
+  <div class="club-line-status">
+    <% if line.open %>
+      <% if line.left.zero? %>
+        <span class="inline-flex items-center gap-1 py-1.5 text-sm font-semibold text-success" data-answered>
+          <%= doodle "answered", class: "-my-2.5 h-9 w-9 text-ink" %> Answered
+        </span>
+      <% elsif line.question %>
+        <%= link_to "#{line.left}\u00A0to answer", clubs_path(question: line.question.id, anchor: "up-next"),
+                    class: "rounded-full border border-ink/30 px-3 py-1.5 text-sm font-semibold hover:border-ink", data: { turbo_frame: "_top" } %>
+      <% end %>
     <% end %>
-  <% end %>
+  </div>
 </li>

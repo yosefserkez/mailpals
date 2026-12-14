@@ -94,7 +94,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     UpNext.new(@bob).cards.each { |card| create_answer(@club.membership(@bob), card.question) }
     sign_in_as @bob
     get clubs_path
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}", text: /Goes out .+ · #{Regexp.escape(issue.title)}.*✓\u00A0Answered/m
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}", text: /Goes out .+ · #{Regexp.escape(issue.title)}.*Answered/m
   end
 
   test "clubs with an open issue come first, soonest first, then the rest, then paused ones folded away" do

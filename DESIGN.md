@@ -201,6 +201,8 @@ badge and doodles are one family: heavy ink, the logo's red, a little off regist
   Photos `photo_wall`, Answers `scrapbook`, Members `members`. Plain interface icons
   (menu, close, arrows, settings) stay lucide line icons; anything with a meaning a
   member would recognise is a doodle.
+- **Answered:** a club's line on home shows `answered`, a prize ribbon, once every
+  question is answered. It's the reward, so it sits beside the word, not in place of it.
 - **Push:** the push's `icon` is the doodle on a paper tile (`public/icons/doodles`).
   Android and desktop show it; iOS shows the app icon.
 - **Subject lines and push titles** are plain text: the club name, then the hook. No
