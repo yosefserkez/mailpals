@@ -166,7 +166,7 @@ Every member sees the same tabs. Settings is in Admin tools, not a tab.
 - Corners: `rounded` on photos and chips, `rounded-md` on buttons and fields, `rounded-lg`
   on cards and menus. Nothing rounder.
 - Shadows: none, except menus (`shadow-lg shadow-ink/10`), the Up next card's offset
-  shadow, and the issue sheet's paper stack from `sm` up (`.journal-page`).
+  shadow (`.deck-card`), and the issue sheet's paper stack from `sm` up (`.journal-page`).
 - Touch targets are at least 44px tall (`.button` is).
 - A sideways row (photos, covers) inside a grid needs `grid-cols-[minmax(0,1fr)]` on the grid
   or `min-w-0` on the item. A grid column otherwise grows to the row's full width and the
@@ -222,8 +222,10 @@ MailPals says "crickets", "taking a nap" or "Photo Wall".
 | `.meta` | A muted 13px line. |
 | `.label`, `.hint`, `.field-error`, `.input` | Form parts. |
 | `.chip` | A small rounded count or state ("Draft", "3 to answer"). |
+| `.deck-pill` | The Up next card's corner pill, "‹ 3 of 14 ›": a count with an arrow each side. 28px tall to look at, 44px to tap. |
 | `.menu`, `.menu-item`, `.menu-item.danger` | A pop-over menu (`<details>` + `menu_controller.js`). |
 | `.rows` | A list split by hairlines: settings, members, sessions. |
+| `.up-next-deck`, `.deck-card` | The Up next deck on home: the top card with the offset shadow, the next two fanned out to the right behind it as blank sheets (they step into the page's side padding), the rest out of sight (`data-deck-place`). Turned by `up_next_controller.js`. |
 
 `outline` is a Tailwind utility; never name a variant after one.
 

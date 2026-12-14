@@ -1,6 +1,7 @@
 # Saves one answer from the Up next card on home, then shows the next card. It saves
 # through AnswerSubmission, like the answer form, so drafts and photos work the same.
-# With Turbo the card swaps in place; without JavaScript the form reloads home.
+# With Turbo the deck comes back without that card, the one after it on top; without
+# JavaScript the form reloads home.
 class UpNextController < ApplicationController
   layout "club"
 
@@ -63,7 +64,7 @@ class UpNextController < ApplicationController
   end
 
   def render_next(skipped)
-    up_next = UpNext.new(current_user, skipped: skipped)
+    up_next = UpNext.new(current_user, skipped: skipped, after: @question.id)
     render turbo_stream: [
       turbo_stream.replace("up_next", partial: "clubs/up_next", locals: { up_next: up_next, saved: true, focus: true }),
       turbo_stream.replace("clubs-list", partial: "clubs/clubs_list", locals: { clubs_list: ClubsList.new(current_user, up_next) }),
@@ -72,7 +73,7 @@ class UpNextController < ApplicationController
   end
 
   def render_failure(skipped)
-    @up_next = UpNext.new(current_user, skipped: skipped)
+    @up_next = UpNext.new(current_user, skipped: skipped, first: @question.id)
     @failed = { question: @question, content: answer_params.dig(@question.id.to_s, :content), error: @error }
     respond_to do |format|
       format.turbo_stream do

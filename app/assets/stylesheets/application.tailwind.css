@@ -239,6 +239,65 @@
     @apply rounded-lg border border-rule bg-sheet;
   }
 
+  /* Up next as a deck of cards (clubs/_up_next, up_next_controller.js). The top card sits
+     in the page with the offset shadow. The next two step out to the right behind it, each a
+     little shorter, as blank sheets: the top card is the one to read. The
+     rest wait out of sight, still in the page, so their drafts keep saving. A card that
+     leaves flies off sideways and slides in behind. */
+  .up-next-deck {
+    @apply relative;
+  }
+  /* The top card keeps the full width; the sheets behind step 12px into the page's side
+     padding (16px), so they stay on screen whatever the card's height. */
+  .deck-card {
+    @apply relative z-30;
+    box-shadow: 3px 3px 0 0 rgb(var(--ink));
+    touch-action: pan-y pinch-zoom;
+    transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+  }
+  .deck-card[data-deck-place="behind-1"],
+  .deck-card[data-deck-place="behind-2"] {
+    @apply absolute inset-0 overflow-hidden border-faint/70;
+    box-shadow: none;
+  }
+  .deck-card[data-deck-place="behind-1"] > *,
+  .deck-card[data-deck-place="behind-2"] > * {
+    visibility: hidden;
+  }
+  .deck-card[data-deck-place="behind-1"],
+  .deck-card[data-deck-place="behind-2"] { transform-origin: left center; }
+  .deck-card[data-deck-place="behind-1"] { @apply z-20; transform: translateX(6px) scaleY(0.96); }
+  .deck-card[data-deck-place="behind-2"] { @apply z-10; transform: translateX(12px) scaleY(0.92); }
+  .deck-card[data-deck-place="away"] { display: none; }
+  /* Photos on a card: Add photo is a square, and each photo is at most that tall. */
+  .deck-card .photo-add { @apply h-28 w-28; }
+  .deck-card .photo-tile { @apply h-28 min-w-[7rem]; }
+  /* While the top card is dragged, the next one shows underneath, ready. */
+  .up-next-deck[data-revealing] .deck-card[data-deck-place="behind-1"] { transform: none; }
+  .up-next-deck[data-revealing] .deck-card[data-deck-place="behind-1"] > * { visibility: visible; }
+  /* The pill in a card's corner: "‹ 3 of 14 ›". Narrow to look at; each arrow's tap area
+     reaches 44px past its edges. */
+  .deck-pill {
+    @apply m-0 inline-flex h-7 items-center rounded-full border border-rule bg-sheet px-0.5 text-xs font-semibold tabular-nums text-muted;
+  }
+  .deck-pill button {
+    @apply relative h-6 w-6 rounded-full text-sm leading-none text-ink hover:bg-paper;
+  }
+  .deck-pill button::after { content: ""; position: absolute; inset: -10px; }
+  /* On its way off (or, turning back, on its way in): over the deck, whatever its place. */
+  .deck-card[data-leaving] { @apply absolute inset-x-0 top-0 z-40 grid; }
+  .deck-card[data-leaving] > * { visibility: visible; }
+  /* Thrown off the screen, tilting from its bottom edge like a card flicked off a pile.
+     #up-next reaches the screen's edges and clips it there (overflow-x: clip), so the
+     page never scrolls sideways. */
+  .deck-card[data-leaving="left"] { transform: translateX(-150%) rotate(-20deg); }
+  .deck-card[data-leaving="right"] { transform: translateX(150%) rotate(20deg); }
+  .deck-card[data-dragging] { @apply select-none; transition: none; cursor: grabbing; transform-origin: 50% 120%; }
+  .deck-card[data-leaving] { transform-origin: 50% 120%; transition-duration: 0.3s; }
+  @media (prefers-reduced-motion: reduce) {
+    .deck-card { transition: none; }
+  }
+
   /* A club page's tabs (layouts/club): they stick 2.5rem from the top as you scroll. The
      big name scrolls away with the page; once the tabs stick (sticky_controller.js sets
      data-stuck) a small copy flips in above them, in one quick fade and lift, like a

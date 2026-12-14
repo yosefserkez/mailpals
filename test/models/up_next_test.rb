@@ -83,14 +83,15 @@ class UpNextTest < ActiveSupport::TestCase
     assert_equal @issue, up_next.next_issue
   end
 
-  test "a card's place in its issue climbs as questions get answered" do
+  test "a card's place counts across everything to answer, in every club" do
     up_next = UpNext.new(@bob)
-    total = up_next.cards.count { |card| card.issue == @issue }
-    assert_equal [ 1, total ], up_next.position_in(up_next.current)
+    total = up_next.cards.size
+    assert_equal [ 1, total ], up_next.place_of(up_next.current)
+    assert_equal [ total, total ], up_next.place_of(up_next.cards.last)
 
     create_answer(@issue.club.membership(@bob), up_next.current.question)
     up_next = UpNext.new(@bob)
-    assert_equal [ 2, total ], up_next.position_in(up_next.current)
+    assert_equal [ 1, total - 1 ], up_next.place_of(up_next.current)
     assert_equal up_next.current.question, up_next.first_in(@issue)
   end
 
@@ -99,6 +100,48 @@ class UpNextTest < ActiveSupport::TestCase
     total = up_next.cards.size
     create_answer(@member, up_next.current.question)
     assert_equal total - 1, UpNext.new(@bob).left_in(@issue)
+  end
+
+
+  test "the deck is every waiting card, the current one on top, round in a circle" do
+    ids = UpNext.new(@bob).cards.map { |card| card.question.id }
+    assert_operator ids.size, :>, 2
+    assert_equal ids, UpNext.new(@bob).deck.map { |card| card.question.id }
+
+    deck = UpNext.new(@bob, first: ids.third).deck.map { |card| card.question.id }
+    assert_equal ids.drop(2) + ids.take(2), deck
+  end
+
+  test "the deck holds at most DECK_SIZE cards" do
+    2.times do |n|
+      club = create_club(owner: create_user, title: "More #{n}")
+      add_member(club, @bob)
+    end
+    up_next = UpNext.new(@bob)
+    assert_operator up_next.cards.size, :>, UpNext::DECK_SIZE
+    assert_equal UpNext::DECK_SIZE, up_next.deck.size
+  end
+
+  test "after a saved question, the card after it in the circle is on top" do
+    cards = UpNext.new(@bob).cards
+    create_answer(@member, cards.second.question)
+    assert_equal cards.third.question, UpNext.new(@bob, after: cards.second.question.id).current.question
+
+    assert_equal cards.first.question, UpNext.new(@bob, after: cards.last.question.id).current.question
+    assert_equal cards.first.question, UpNext.new(@bob, after: "nope").current.question
+  end
+
+  test "the deck finds each card's saved answer and draft" do
+    first, second = UpNext.new(@bob).cards.first(2).map(&:question)
+    create_answer(@member, first, content: "")
+    AnswerDraft.create!(member: @member, issue_question: second, content: "Half")
+    up_next = UpNext.new(@bob)
+    card = up_next.deck.find { |each| each.question == first }
+    assert_predicate up_next.saved_answer_for(card), :persisted?
+    assert_nil up_next.draft_for(card)
+    other = up_next.deck.find { |each| each.question == second }
+    assert_equal "Half", up_next.draft_for(other).content
+    assert_predicate up_next.saved_answer_for(other), :new_record?
   end
 
   test "drops skip ids that are not numbers" do
