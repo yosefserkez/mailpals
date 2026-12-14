@@ -54,7 +54,7 @@
         <span><span class="block text-2xl" aria-hidden="true">📷</span>Add photo</span>
       </label>
     </div>
-    <ul class="flex min-w-0 flex-1 snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-2"
+    <ul class="scroll-row flex min-w-0 flex-1 snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-2"
         data-photo-upload-target="list" data-photo-gallery data-photo-strip
         <% if drafting %>data-controller="photo-sort"<% end %>>
       <% photos.each do |photo_attachment| %>

@@ -157,6 +157,8 @@ Every member sees the same tabs. Settings is in Admin tools, not a tab.
 - A sideways row (photos, covers) inside a grid needs `grid-cols-[minmax(0,1fr)]` on the grid
   or `min-w-0` on the item. A grid column otherwise grows to the row's full width and the
   whole page scrolls sideways on a phone.
+- Every sideways row gets `.scroll-row`: no scrollbar on touch screens, a thin one with a
+  mouse. The next item peeking in shows there's more.
 
 ## Components
 
