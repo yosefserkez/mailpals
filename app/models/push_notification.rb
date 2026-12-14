@@ -9,6 +9,9 @@ class PushNotification
 
   DECLARATIVE_PUSH = 8030
 
+  NETWORK_ERRORS = [ WebPush::Error, Net::OpenTimeout, Net::ReadTimeout, SocketError,
+                     SystemCallError, OpenSSL::SSL::SSLError ].freeze
+
   attr_reader :user, :payload
 
   # One question, as the question itself (NudgePlanner picks it). The tap opens home on
@@ -59,6 +62,35 @@ class PushNotification
     )
   end
 
+  # Nobody answered an issue, so it didn't go out (Club#handle_quiet_issue). The last
+  # call warns that one more quiet issue pauses the club. The tap opens home, where the
+  # next questions wait.
+  def self.quiet_issue(member, issue, issues_left)
+    club = issue.club
+    body = if issues_left == 1
+      "Last call. Nobody answered #{issue.title} either. One more quiet issue and the club takes a nap."
+    else
+      "Nobody answered #{issue.title}, so no newsletter this time. One answer from anyone keeps it going."
+    end
+    new(user: member.user, title: club.title, doodle: issues_left == 1 ? "shout_outs" : "crickets", body: body,
+        kind: :quiet, tag: "quiet-#{club.id}", url: :home, action: "Answer")
+  end
+
+  # The club paused for inactivity. The tap opens the wake-up page, which asks first.
+  def self.napping(member)
+    club = member.club
+    new(user: member.user, title: club.title, doodle: "napping",
+        body: "Nobody has answered in a while, so the club is taking a nap. Anyone can wake it up.",
+        kind: :napping, tag: "napping-#{club.id}", url: [ :wake, member.generate_token_for(:club_wake) ], action: "Wake it up")
+  end
+
+  # Someone woke the club; sent to the people who run it.
+  def self.woken(member, waker)
+    club = member.club
+    new(user: member.user, title: club.title, doodle: "awake", body: "#{waker.display_name} woke the club up. Issues go out again.",
+        kind: :woken, tag: "woken-#{club.id}", url: [ :club, club ], action: "Open")
+  end
+
   # A note to a platform admin (AdminAlert), such as every mail provider refusing to send.
   def self.admin_alert(user, title:, body:, url:)
     new(user: user, title: title, doodle: "bell", body: body.squish.truncate(180), kind: :alert,
@@ -68,7 +100,12 @@ class PushNotification
   # url and action override the kind's own link and button title.
   def initialize(user:, title:, body:, kind:, tag:, doodle:, issue: nil, comment: nil, nudge: nil, url: nil, action: nil)
     @user = user
-    url ||= url_for_kind(kind, issue, comment, nudge)
+    url = case url
+    when nil then url_for_kind(kind, issue, comment, nudge)
+    when :home then clubs_url
+    when Array then url.first == :wake ? club_wakeup_url(url.last) : club_url(url.last)
+    else url
+    end
     @payload = {
       web_push: DECLARATIVE_PUSH,
       notification: {
@@ -88,9 +125,40 @@ class PushNotification
   end
 
   def deliver_later
-    return unless PushSubscription.enabled? && user.push_subscriptions.exists?
+    return unless deliverable?
 
     PushDeliveryJob.perform_later(user, payload)
+  end
+
+  # Sends now and returns how many of the user's devices the push service took. 0 means
+  # it reached nobody (Notifier then sends the email instead).
+  def deliver_now
+    return 0 unless deliverable?
+
+    self.class.deliver_payload(user, payload)
+  end
+
+  def deliverable?
+    PushSubscription.enabled? && user.push_subscriptions.exists?
+  end
+
+  # Sends one payload to each of the user's devices, with the home screen badge, and
+  # drops devices the push service says are gone. Returns how many took it.
+  def self.deliver_payload(user, payload)
+    # Declarative Web Push wants the badge as a string inside the notification.
+    notification = payload.fetch(:notification).merge(app_badge: user.issues_awaiting_answer.count.to_s)
+    payload = payload.merge(notification: notification)
+
+    user.push_subscriptions.to_a.count do |subscription|
+      subscription.deliver(payload)
+      true
+    rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription
+      subscription.destroy
+      false
+    rescue *NETWORK_ERRORS => error
+      Rails.logger.warn("[push] #{error.class} for subscription #{subscription.id}: #{error.message}")
+      false
+    end
   end
 
   # Declarative pushes need absolute URLs. Use the same host as email links.

@@ -22,6 +22,17 @@ class WeeklyNoteJobTest < ActiveJob::TestCase
     assert_no_enqueued_emails { WeeklyNoteJob.perform_now }
   end
 
+  test "a member we reach by push gets the nudges instead, and the note isn't marked sent" do
+    subscribe_device(@pat)
+    @pat.update!(app_last_opened_at: 1.day.ago)
+
+    with_web_push do
+      assert_enqueued_emails(1) { WeeklyNoteJob.perform_now } # the club's owner only
+    end
+    assert_nil @pat.reload.weekly_note_sent_at
+    assert @club.owner.user.reload.weekly_note_sent_at
+  end
+
   test "sends nothing outside Sunday evening" do
     travel_to SUNDAY_EVENING + 2.hours
     assert_no_enqueued_emails { WeeklyNoteJob.perform_now }

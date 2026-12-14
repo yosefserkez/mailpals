@@ -38,6 +38,21 @@ module ActiveSupport
     setup do
       Rails.cache.clear
       ActionMailer::Base.deliveries.clear
+      notify_inline
+    end
+
+    # A NotificationJob queued without a wait runs at once (Notifier.deliver_later), so
+    # a test sees the email or push it chose, not the job. Call queue_notifications to
+    # see the job itself.
+    def notify_inline
+      queue_adapter.perform_enqueued_jobs = true
+      queue_adapter.perform_enqueued_at_jobs = false
+      queue_adapter.filter = [ NotificationJob ]
+    end
+
+    def queue_notifications
+      queue_adapter.perform_enqueued_jobs = false
+      queue_adapter.filter = nil
     end
   end
 end

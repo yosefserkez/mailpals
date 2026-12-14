@@ -10,10 +10,7 @@ class CommentsController < ApplicationController
 
     respond_to do |format|
       if @comment.save
-        unless @comment.member == @answer.member
-          CommentMailer.new_comment_notification(@comment).deliver_later
-          PushNotification.new_comment(@comment).deliver_later
-        end
+        Notifier.deliver_later(CommentNotification, @comment) unless @comment.member == @answer.member
         format.turbo_stream do
           # The thread again, open, so the new reply shows at the end even when it's the first.
           render turbo_stream: turbo_stream.replace("comment-thread-#{@answer.id}", partial: "comments/thread", locals: { answer: @answer, open: true })

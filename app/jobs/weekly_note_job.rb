@@ -9,8 +9,10 @@ class WeeklyNoteJob < ApplicationJob
         .find_each do |user|
       next unless WeeklyNote.new(user).due?
 
-      user.update_column(:weekly_note_sent_at, Time.current)
-      WeeklyNoteMailer.weekly_note(user).deliver_later
+      # Members we reach by push get NudgePlanner's paced nudges instead. The note
+      # counts as sent only when it was emailed (Issue#covered_by_weekly_note?).
+      channels = Notifier.deliver(WeeklyNoteNotification.new(user))
+      user.update_column(:weekly_note_sent_at, Time.current) if channels.include?("email")
     rescue StandardError => error
       Rails.error.report(error, context: { user_id: user.id })
     end

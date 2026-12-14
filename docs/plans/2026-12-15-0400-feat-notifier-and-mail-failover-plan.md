@@ -266,7 +266,12 @@ Tests: `test/notifications/notifier_test.rb`, one test file per notification cla
 - Quota codes: Mailjet documents none. Brevo documents `not_enough_credits` (and 402).
   Until a real cap shows up in the logs, an unknown refusal fails over for that one email
   and doesn't mark the provider spent.
-- Step 3 (the notifier) is next.
+- Shipped in #182 (failover and webhooks), then monitoring in #183: Solid Errors at
+  `/admin/errors`, `MailProviders::Monitor`, and `AdminAlert` (email and push to admins).
+- Step 3 is built: `Notifier` and the `Notification` classes in `app/notifications`.
+  Comments, the newsletter, reminders, the Sunday note, quiet issues, naps and wake-ups
+  all go through it. Reminders and the Sunday note send nothing to members we reach by
+  push, because the paced nudges cover them.
 
 ## Order
 
