@@ -41,7 +41,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_select "#just-out [data-just-out-latest]" do
       assert_select "a[href=?]", club_issues_path(@club), text: "Alice's Club"
       assert_select "a[href=?]", club_issue_path(@club, issue), text: issue.title
-      assert_select "p", text: /Went out yesterday/
+      assert_select "p", text: issue.deliver_at.in_time_zone(@club.timezone).strftime("%B %-d, %Y")
       assert_select "p", text: "1 answer from #{@club.membership(@alice).first_name}."
       assert_select "a.button[href=?]", club_issue_path(@club, issue), text: "Read it"
     end

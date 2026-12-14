@@ -10,6 +10,7 @@ class Scrapbook
     end
   end
 
+  COLLAGE_SIZE = 4
   RECORD_NOUNS = { answers: "answer", issues: "issue", photos: "photo" }.freeze
   RECORDS = [
     [ :answers, "✍️", "Most answers" ],
@@ -56,14 +57,16 @@ class Scrapbook
     @photo_counts ||= photo_scope.group("issues.id").count
   end
 
-  # { issue_id => attachment }: the first photo of each issue, for the past issue list.
-  def cover_photos
-    @cover_photos ||= begin
-      ids = photo_scope.group("issues.id").minimum("active_storage_attachments.id")
-      attachments = ActiveStorage::Attachment.where(id: ids.values)
+  # { issue_id => [attachment, ...] }: up to COLLAGE_SIZE of each issue's photos, picked at
+  # random on each visit, for the past issue covers. One query for the whole club.
+  def cover_collages
+    @cover_collages ||= begin
+      ids = photo_scope.pluck("issues.id", "active_storage_attachments.id")
+                       .group_by(&:first).transform_values { |pairs| pairs.map(&:last).sample(COLLAGE_SIZE) }
+      attachments = ActiveStorage::Attachment.where(id: ids.values.flatten)
                                              .includes(blob: { variant_records: { image_attachment: :blob } })
                                              .index_by(&:id)
-      ids.transform_values { |id| attachments[id] }.compact
+      ids.transform_values { |list| list.filter_map { |id| attachments[id] } }
     end
   end
 

@@ -1,14 +1,15 @@
-# The newest newsletters across a member's clubs, for "Just out" on home, under Up next.
-# Up next is what to do now; this is what just landed. It reads each club's past through
-# Scrapbook, so only sent issues with real answers count (an empty one never went out as a
-# newsletter), and only members and answers the viewer may see.
+# The newest newsletters across a member's clubs, for "Just out": a shelf of covers on home,
+# under Up next, and on the club page. Up next is what to do now; this is what just landed.
+# It reads each club's past through Scrapbook, so only sent issues with real answers count
+# (an empty one never went out as a newsletter), and only members and answers the viewer
+# may see.
 #
-# The newest one is always featured, however old. Other clubs' latest issues join it as
-# short lines when they went out in the last week. With club, it's that club's latest
-# only, for the top of the club page.
+# On home, the newest is always first, however old; other clubs' latest issues join it when
+# they went out in the last week, one per club. With club, it's that club's latest few.
 class JustOut
   RECENT = 7.days
-  MAX_OTHERS = 3
+  MAX_COVERS = 4
+  CLUB_COVERS = 3
   MAX_PHOTOS = 4
 
   Summary = Data.define(:answers, :names, :photos)
@@ -20,33 +21,41 @@ class JustOut
     @club = club
   end
 
-  def latest
-    issues.first
+  # The issues on the shelf, newest first.
+  def covers
+    @covers ||= if club
+      scrapbook = scrapbooks[club.id]
+      scrapbook ? scrapbook.answered_issues.includes(:club).first(CLUB_COVERS) : []
+    else
+      latest, *others = latest_per_club
+      [ latest, *others.select { |issue| issue.sent_at > RECENT.ago } ].compact.first(MAX_COVERS)
+    end
   end
 
-  def others
-    issues.drop(1).select { |issue| issue.sent_at > RECENT.ago }.first(MAX_OTHERS)
+  def latest
+    covers.first
   end
 
   def any?
-    latest.present?
+    covers.any?
   end
 
-  # How many real answers the issue had, the first names of who wrote them, and a few photos.
+  # How many real answers the issue had, the first names of who wrote them, and a few of its
+  # photos, picked at random on each visit.
   def summary(issue)
     scrapbook = scrapbooks.fetch(issue.club_id)
     answers = scrapbook.answers.where(issue_questions: { issue_id: issue.id })
     names = Member.where(id: answers.select(:member_id)).order(:id).map(&:first_name)
-    photos = scrapbook.photos.where("issues.id = ?", issue.id).limit(MAX_PHOTOS).to_a
+    photos = scrapbook.photos.where("issues.id = ?", issue.id).reorder(Arel.sql("RANDOM()")).limit(MAX_PHOTOS).to_a
     Summary.new(answers: answers.count, names: names, photos: photos)
   end
 
   private
 
-  def issues
-    @issues ||= scrapbooks.values
-                          .filter_map { |scrapbook| scrapbook.answered_issues.includes(:club).first }
-                          .sort_by { |issue| [ issue.sent_at, issue.id ] }.reverse
+  def latest_per_club
+    scrapbooks.values
+              .filter_map { |scrapbook| scrapbook.answered_issues.includes(:club).first }
+              .sort_by { |issue| [ issue.sent_at, issue.id ] }.reverse
   end
 
   def scrapbooks

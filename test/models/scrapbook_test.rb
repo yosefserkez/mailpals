@@ -86,6 +86,19 @@ class ScrapbookTest < ActiveSupport::TestCase
     assert_nil Scrapbook.new(@club, @bob).mine
   end
 
+
+  test "each issue's cover collage is a random few of its photos, at most four" do
+    answers = [ @bob, @carol ].map { |member| photo(member, @first) }
+    answers.each { |answer| 2.times { answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "more.png", content_type: "image/png") } }
+    send_issue(@first, 2.days.ago)
+    all = answers.flat_map { |answer| answer.images.ids }
+
+    collages = 10.times.map { Scrapbook.new(@club, @alice).cover_collages.fetch(@first.id).map(&:id) }
+    assert collages.all? { |ids| ids.size == Scrapbook::COLLAGE_SIZE && (ids - all).empty? }
+    assert collages.uniq.size > 1, "a different few each visit"
+    assert_nil Scrapbook.new(@club, @alice).cover_collages[@second.id]
+  end
+
   private
 
   def answer(member, issue, content)
