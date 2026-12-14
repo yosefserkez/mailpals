@@ -31,7 +31,7 @@
     <% else %>
       <div class="<%= card_class %>">
         <% if saved %>
-          <p class="text-sm font-bold text-action" role="status">✓ Saved</p>
+          <p class="text-sm font-bold text-success" role="status">✓ Saved</p>
         <% end %>
         <p class="m-0 font-serif text-xl font-semibold">You're all caught up <%= doodle "sparkles" %></p>
         <% if (next_issue = up_next.next_issue) %>

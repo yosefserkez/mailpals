@@ -8,7 +8,7 @@
   <% end %>
   <% if line.open %>
     <% if line.left.zero? %>
-      <span class="meta shrink-0 font-semibold text-action">✓&nbsp;Answered</span>
+      <span class="meta shrink-0 font-semibold text-success">✓&nbsp;Answered</span>
     <% elsif line.question %>
       <%= link_to "#{line.left} to answer", clubs_path(question: line.question.id, anchor: "up-next"),
                   class: "shrink-0 rounded-full border border-ink/30 px-3 py-1.5 text-sm font-semibold hover:border-ink", data: { turbo_frame: "_top" } %>

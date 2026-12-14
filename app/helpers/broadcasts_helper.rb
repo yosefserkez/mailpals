@@ -16,7 +16,7 @@ module BroadcastsHelper
     "ul" => "list-style-type: disc; padding-left: 24px; margin: 0 0 16px;",
     "ol" => "list-style-type: decimal; padding-left: 24px; margin: 0 0 16px;",
     "li" => "margin: 0 0 6px;",
-    "a" => "color: #0b7a3b; text-decoration: underline;",
+    "a" => "color: #1f1c18; text-decoration: underline;",
     "strong" => "font-weight: 700;",
     "b" => "font-weight: 700;",
     "em" => "font-style: italic;",

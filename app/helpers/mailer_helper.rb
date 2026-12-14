@@ -12,8 +12,9 @@ module MailerHelper
     faint: "#8c8579",
     rule: "#e3ddd1",
     accent: "#b8262f",
-    action: "#0b7a3b",
-    action_ink: "#ffffff",
+    action: "#1f1c18",
+    action_ink: "#fffdf8",
+    success: "#1b7040",
     highlight: "#fbefc4"
   }.freeze
 
