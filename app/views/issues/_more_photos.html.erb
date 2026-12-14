@@ -1,6 +1,0 @@
-<%# locals: (count:) %>
-<%# "+5" over the last photo of a cover's row or collage: there are more in the issue.
-    Laid over a relative box. Photos keep their colours: the dim is black in both modes. %>
-<span class="absolute inset-0 flex items-center justify-center rounded bg-black/45 font-sans text-lg font-semibold text-white" data-more-photos>
-  +<%= count %><span class="sr-only"> more <%= "photo".pluralize(count) %></span>
-</span>

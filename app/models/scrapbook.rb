@@ -14,6 +14,7 @@ class Scrapbook
   Glimpse = Data.define(:prompt, :excerpt, :name)
 
   COLLAGE_SIZE = 4
+  STACK_SIZE = 2 # photos peeking out behind a cover's last one when there are more
   GLIMPSE_LENGTH = 180
   RECORD_NOUNS = { answers: "answer", issues: "issue", photos: "photo" }.freeze
   RECORDS = [
@@ -66,7 +67,18 @@ class Scrapbook
   # random order, then each one's second, and so on. A person's photos go question by
   # question, each answer's in the order they put them (Answer.order_photos).
   def cover_collages
-    @cover_collages ||= begin
+    @cover_collages ||= cover_picks.transform_values { |list| list.first(COLLAGE_SIZE) }
+  end
+
+  # { issue_id => [attachment, ...] }: the next STACK_SIZE photos after the collage, picked
+  # the same way, to peek out behind its last photo as a little pile (issues/_photo_stack).
+  # Only issues with more photos than their cover shows.
+  def cover_stacks
+    @cover_stacks ||= cover_picks.transform_values { |list| list.drop(COLLAGE_SIZE) }.reject { |_id, list| list.empty? }
+  end
+
+  def cover_picks
+    @cover_picks ||= begin
       rows = photo_scope.order("issue_questions.id", "answers.id")
                         .pluck("issues.id", "answers.member_id", "answers.id", "answers.photo_order",
                                "active_storage_attachments.id", "active_storage_attachments.blob_id")
@@ -153,8 +165,9 @@ class Scrapbook
     end
 
     picks = []
-    while picks.size < COLLAGE_SIZE && queues.any?(&:any?)
-      queues.select(&:any?).shuffle.each { |queue| picks << queue.shift if picks.size < COLLAGE_SIZE }
+    limit = COLLAGE_SIZE + STACK_SIZE
+    while picks.size < limit && queues.any?(&:any?)
+      queues.select(&:any?).shuffle.each { |queue| picks << queue.shift if picks.size < limit }
     end
     picks
   end

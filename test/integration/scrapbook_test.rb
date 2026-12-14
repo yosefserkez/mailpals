@@ -89,18 +89,22 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a cover with more photos than it shows says how many more on the last one" do
+  test "a cover with more photos than it shows ends in a little pile that says how many more" do
     sign_in_as @bob
     get club_issues_path(@club)
     assert_select "[data-more-photos]", count: 0, message: "one photo: nothing more to say"
 
     @first.update_column(:sent_at, nil) # a sent issue's answers are final; add these as if before
-    5.times { |i| @photo_answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "more#{i}.png", content_type: "image/png") }
+    4.times { |i| @photo_answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "more#{i}.png", content_type: "image/png") }
     @first.update_column(:sent_at, 3.days.ago)
     get club_issues_path(@club)
-    # Six photos, four on each cover: "+2" over the last one, once per cover.
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@first)} [data-more-photos]", count: 1, text: /\+2/
-    assert_select "[data-just-out-cover] [data-more-photos]", text: /\+2/
+    # Five photos (an answer's most), four on each cover: the last is a pile tagged "+1",
+    # with the fifth peeking out behind it.
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@first)} [data-photo-stack]", count: 1 do
+      assert_select "img", count: 2
+      assert_select "[data-more-photos]", text: /\+1/
+    end
+    assert_select "[data-just-out-cover] [data-photo-stack] [data-more-photos]", text: /\+1/
   end
 
   test "an issue ends with the next issue's date, the club's name in italics" do

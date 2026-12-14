@@ -201,6 +201,25 @@
     .doodle .doodle-tint { fill: rgb(var(--accent) / 0.28); }
   }
 
+  /* A cover's last photo when there are more (issues/_photo_stack): a little pile of
+     prints, each with a paper edge and a soft shadow, tilted at different angles,
+     all inside the tile. The edge is light in both modes, like a real print: it's part
+     of the photo, and photos keep their colours. The tag says how many more. */
+  .photo-stack {
+    @apply relative block h-full w-full;
+  }
+  .photo-stack-print {
+    @apply absolute left-[11%] top-[11%] h-[78%] w-[78%] rounded-sm border-2 object-cover
+           shadow-[0_1px_3px_rgb(0_0_0/0.3)];
+    border-color: #fffdf8;
+  }
+  .photo-stack-behind-1 { transform: translate(9%, -6%) rotate(9deg); }
+  .photo-stack-behind-2 { transform: translate(-8%, 5%) rotate(-11deg); }
+  .photo-stack-top { transform: rotate(-3deg); }
+  .photo-stack-count {
+    @apply absolute bottom-0 right-0 rounded-full bg-ink px-1.5 py-0.5 font-sans text-xs font-semibold leading-none text-sheet;
+  }
+
   /* A card: a sheet of paper on the desk. The one box we use. */
   .card {
     @apply rounded-lg border border-rule bg-sheet;

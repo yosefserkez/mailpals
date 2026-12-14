@@ -102,6 +102,14 @@ class ScrapbookTest < ActiveSupport::TestCase
     assert collages.all? { |ids| ids.last == bob_order.second }, "seconds come after every first"
     assert collages.map { |ids| ids.first(3) }.uniq.size > 1, "people in a random order"
     assert_nil Scrapbook.new(@club, @alice).cover_collages[@second.id]
+
+    # Six photos, four on the cover: the other two peek out behind its last one.
+    scrapbook = Scrapbook.new(@club, @alice)
+    stack = scrapbook.cover_stacks.fetch(@first.id)
+    assert_equal 2, stack.size
+    assert_empty stack.map(&:id) & scrapbook.cover_collages.fetch(@first.id).map(&:id)
+    assert_equal bob.images.ids.sort, (scrapbook.cover_collages.fetch(@first.id) + stack).map(&:id).select { |id| bob.images.ids.include?(id) }.sort
+    assert_nil scrapbook.cover_stacks[@second.id]
   end
 
   test "a glimpse quotes one written answer of each issue, cut short" do
