@@ -12,6 +12,10 @@ class Answer < ApplicationRecord
   belongs_to :issue_question
 
   has_many :comments, dependent: :destroy
+
+  # Links in the words get their title and picture fetched in the background, ready for
+  # the issue page and the email (LinkPreview).
+  after_commit :request_link_previews, on: %i[create update], if: :saved_change_to_content?
   # Removing a photo purges its file once the save commits. The form and the issue page
   # show resized copies, so nobody downloads a full-size photo to see a thumbnail.
   has_many_attached :images, dependent: :purge_later do |attachable|
@@ -101,5 +105,9 @@ class Answer < ApplicationRecord
     if issue_question&.issue&.sent?
       errors.add(:base, "This issue already went out, so you can't change your answer.")
     end
+  end
+
+  def request_link_previews
+    LinkPreview.request(LinkPreview.urls_in(content))
   end
 end

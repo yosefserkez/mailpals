@@ -88,6 +88,8 @@ gem "premailer-rails"
 gem "rails_icons"
 gem "aws-sdk-s3", require: false
 gem "rails_autolink"
+# Link previews fetch member-shared URLs: blocks private addresses on every redirect.
+gem "ssrf_filter", "~> 1.6"
 
 gem "redcarpet"
 
