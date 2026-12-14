@@ -4,8 +4,9 @@
     this one, each a link. The page's own title is on the page, not here. DESIGN.md, "Components". %>
 <div class="mb-6 grid gap-3" data-site-header>
   <div class="flex items-center justify-between gap-4">
-    <%= link_to root_path, class: "shrink-0" do %>
-      <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "w-20" %>
+    <%# The logo goes home: your clubs when signed in, the front page when not. %>
+    <%= link_to (current_user ? clubs_path : root_path), class: "shrink-0" do %>
+      <%= image_tag "mailpals_logo_rect.png", alt: "MailPals home", class: "w-20" %>
     <% end %>
     <% if current_user %>
       <%= render "shared/account_menu" %>

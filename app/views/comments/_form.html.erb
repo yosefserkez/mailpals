@@ -1,6 +1,6 @@
 <%# locals: (comment:, answer:) %>
 <%= form_with(model: [answer.club, answer.issue, answer, comment], local: true, id: "new_comment_form_#{answer.id}", class: "grid gap-3",
-      data: { controller: "reset-form", action: "turbo:submit-end->modal#close turbo:submit-end->reset-form#reset" }) do |form| %>
+      data: { controller: "reset-form", action: "turbo:submit-end->modal#closeOnSuccess turbo:submit-end->reset-form#reset" }) do |form| %>
   <%= form.label :content, "Your reply", class: "sr-only" %>
   <%= form.text_area :content, rows: 3, class: "input font-serif", placeholder: "Write a reply…" %>
   <% comment.errors.full_messages.each do |message| %>

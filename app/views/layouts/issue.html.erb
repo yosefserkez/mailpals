@@ -1,7 +1,7 @@
 <%# An issue, its answer form, and sharing into an answer. The page itself says which
     issue it is (the masthead, or the form's title), so the header is just the way back. %>
 <% content_for :content do %>
-  <% crumbs = [ [ "Clubs", clubs_path ] ] %>
+  <% crumbs = [ [ "Home", clubs_path ] ] %>
   <% if @issue.present? %>
     <% crumbs << [ @issue.club.title, club_issues_path(@issue.club) ] %>
   <% end %>

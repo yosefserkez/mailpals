@@ -20,9 +20,10 @@
            data-photo-gallery data-photo-layout="<%= photo_layout %>"
            data-controller="photo-layout" data-photo-layout-url-value="<%= preferences_path if current_user %>"
            data-photo-layout-saved-at-value="<%= current_user&.preferences&.dig("photo_layout_set_at") %>">
-    <%= render "issues/masthead", issue: @issue %>
+    <% visible = @issue.club.visible_members(@member || @issue.club.membership(current_user)) %>
+    <%= render "issues/masthead", issue: @issue, visible: visible %>
 
-    <% sections = @issue.sections_questions_answers(nil, @issue.club.visible_members(@member || @issue.club.membership(current_user))) %>
+    <% sections = @issue.sections_questions_answers(nil, visible) %>
     <%# A past page shows only what people wrote: no bare headings for sections nobody filled in. %>
     <% sections = sections.select { |section| section[:questions].any? { |qa| qa[:answers].any? { |answer| !answer.unanswered? } } } if @issue.sent? %>
     <% if @issue.sent? && sections.empty? %>
@@ -52,10 +53,6 @@
           </div>
         </section>
       <% end %>
-    <% end %>
-
-    <% if @issue.sent? %>
-      <p class="meta mb-0 mt-14 text-center" aria-hidden="true">— <%= @issue.page_number %> —</p>
     <% end %>
   </article>
 

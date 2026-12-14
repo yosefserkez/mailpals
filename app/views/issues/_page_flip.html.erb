@@ -1,25 +1,23 @@
 <%# locals: (issue:, older:, newer:, position:) %>
-<%# Turns the scrapbook's pages: older issue on the left, newer on the right. Plain links;
+<%# Turns the scrapbook's pages: the older issue on the left, the newer on the right, each
+    by its title. No page count: the issue number already says where you are. Plain links;
     page_flip_controller adds arrow keys and a sideways swipe. Small and quiet, so the
     masthead stays the loudest thing at the top. %>
+<% link_class = "inline-flex min-h-[2.75rem] min-w-0 items-center gap-1 text-ink hover:underline underline-offset-4" %>
 <nav class="meta my-4 flex items-center justify-between gap-2" aria-label="<%= position == :top ? 'Turn the page' : 'Turn the page again' %>">
   <% if older %>
-    <%= link_to club_issue_path(issue.club, older), rel: "prev", class: "inline-flex min-h-[2.75rem] min-w-0 items-center gap-1 text-ink hover:underline underline-offset-4", data: (position == :top ? { page_flip_target: "older" } : {}) do %>
-      <span aria-hidden="true">←</span> <span class="truncate"><%= position == :top ? older.title : "Older" %></span>
+    <%= link_to club_issue_path(issue.club, older), rel: "prev", class: link_class, data: (position == :top ? { page_flip_target: "older" } : {}) do %>
+      <span aria-hidden="true">←</span> <span class="truncate"><%= older.title %></span>
     <% end %>
   <% else %>
-    <span>The first page</span>
-  <% end %>
-
-  <% if position == :top %>
-    <span class="whitespace-nowrap">Page <%= issue.page_number %> of <%= issue.club.issues.where.not(sent_at: nil).count %></span>
+    <span>The first issue</span>
   <% end %>
 
   <% if newer %>
-    <%= link_to club_issue_path(issue.club, newer), rel: "next", class: "inline-flex min-h-[2.75rem] min-w-0 items-center gap-1 text-ink hover:underline underline-offset-4", data: (position == :top ? { page_flip_target: "newer" } : {}) do %>
-      <span class="truncate"><%= position == :top ? newer.title : "Newer" %></span> <span aria-hidden="true">→</span>
+    <%= link_to club_issue_path(issue.club, newer), rel: "next", class: link_class, data: (position == :top ? { page_flip_target: "newer" } : {}) do %>
+      <span class="truncate"><%= newer.title %></span> <span aria-hidden="true">→</span>
     <% end %>
   <% else %>
-    <span>The latest page</span>
+    <span>The latest issue</span>
   <% end %>
 </nav>

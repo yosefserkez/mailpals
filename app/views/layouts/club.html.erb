@@ -14,7 +14,7 @@
 %>
 <% content_for :content do %>
   <% if @club.present? %>
-    <%= render "shared/site_header", crumbs: [ [ "Clubs", clubs_path ] ] %>
+    <%= render "shared/site_header", crumbs: [ [ "Home", clubs_path ] ] %>
   <% else %>
     <%= render "shared/site_header" %>
     <%# Home: the logo says where you are, so the title is for screen readers only. %>

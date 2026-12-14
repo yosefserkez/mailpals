@@ -15,8 +15,8 @@ class CommentsController < ApplicationController
           PushNotification.new_comment(@comment).deliver_later
         end
         format.turbo_stream do
-          # Oldest first under the answer, so a new one goes at the end.
-          render turbo_stream: turbo_stream.append("comments-#{@answer.id}", partial: "comments/comment", locals: { comment: @comment })
+          # The thread again, open, so the new reply shows at the end even when it's the first.
+          render turbo_stream: turbo_stream.replace("comment-thread-#{@answer.id}", partial: "comments/thread", locals: { answer: @answer, open: true })
         end
         format.html { redirect_to [ @answer.club, @answer.issue, @answer ], notice: "Comment posted." }
       else

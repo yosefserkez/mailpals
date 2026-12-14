@@ -145,7 +145,7 @@ rule is tested (`issue_mailer_test.rb`). Only its look changes.
 ```
 Clubs / Book Club                               (Y)
 
-← Issue #31       Page 32 of 58       Issue #33 →
+← Issue #31                            Issue #33 →
 
 ┌───────────────────────────────────────────────┐
 │ Book Club                            (serif)  │
@@ -169,7 +169,6 @@ Clubs / Book Club                               (Y)
 │ What is the smallest thing for which you      │
 │ are grateful?                                 │
 │ …                                             │
-│                    — 32 —                     │
 └───────────────────────────────────────────────┘
 ```
 

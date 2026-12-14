@@ -170,7 +170,9 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @alice
     post club_issue_answer_comments_path(@club, @issue, answer), params: { comment: { content: "Streamed" } }, as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[action=append][target=?]", "comments-#{answer.id}"
+    assert_select "turbo-stream[action=replace][target=?]", "comment-thread-#{answer.id}"
+    assert_includes response.body, "Streamed"
+    assert_match(/<details[^>]*open/, response.body, "the thread opens to show the new reply")
   end
 
   test "own comment does not send a notification" do

@@ -27,11 +27,12 @@ class ScrapbookPagesTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=page-flip]"
     assert_select "a[rel=prev][href=?][data-page-flip-target=older]", club_issue_path(@club, @first)
     assert_select "a[rel=next]", count: 0
-    assert_select "span", "Page 2 of 2"
+    assert_select "span", "The latest issue"
+    assert_select "span", text: /Page \d+ of/, count: 0
 
     get club_issue_path(@club, @first)
     assert_select "a[rel=next][href=?]", club_issue_path(@club, @second)
-    assert_select "span", "Page 1 of 2"
+    assert_select "span", "The first issue"
   end
 
   test "an open issue's preview has no pages to turn" do

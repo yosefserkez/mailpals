@@ -87,6 +87,15 @@ Reading text sits in a measure of about 65 characters (`max-w-measure`). Weights
 reading, 600 for headings and bylines, 700 only for buttons. Italic is for captions and
 asides, never for emphasis in the interface.
 
+## Getting around
+
+- The logo goes home (`/clubs`) when signed in, the front page when not.
+- Club and issue pages have a breadcrumb under the logo, starting at "Home".
+- The menu in the top corner (a menu mark and your initial) has Home, each of your clubs,
+  then your account. The installed app has no back button on iOS, so every page relies on
+  these three, plus its own back link where it has a parent.
+- Inside a club, its tabs (Issues, Photos, Answers, Members, Settings).
+
 ## Space and layout
 
 - The page is one column, `max-w-2xl`, `px-4` on phones. Wider screens get more paper
@@ -152,12 +161,16 @@ partial: Rails always passes one.
 The issue page and the email are one publication.
 
 - **Masthead, once.** Club name (serif), then a kicker: the issue title in `accent` and the
-  date. "Made by …" under a hairline. The site header shows only the breadcrumb.
+  date. "Made by …" under a hairline: everyone in the club, with the people who wrote in
+  this issue first and in bold. The site header shows only the breadcrumb.
+- **Turning pages:** "← Issue #31" and "Issue #33 →", no page count.
 - **Questions** are serif headings (`text-question`), with a short rule between them.
 - **Answers** have no box: the name as a small sans byline, then the words as `.reading`
   text. A photo carries the name and its caption under it.
-- **Comments are quiet.** A "Reply" link under each answer; comments read like small
-  answers, indented under a `rule` line, oldest first.
+- **Replies are a side conversation.** Under each answer: "Reply" and, when there are
+  any, "· 2 replies", folded. Open, each reply is the name, then the words, a size down,
+  under a `rule` line, oldest first. No times, no "2 days ago": who said what is all that
+  matters. They open by themselves when a link points into them or after you post one.
 - On phones the sheet runs edge to edge; from `sm` up it sits on the paper with a small
   paper stack behind it.
 

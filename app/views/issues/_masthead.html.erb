@@ -1,10 +1,11 @@
-<%# locals: (issue:) %>
+<%# locals: (issue:, visible:) %>
 <%# The top of a newsletter, said once, like a magazine: the club's name, the issue and its
     date, then who makes it. The email has the same masthead (issue_mailer/deliver_issue).
-    "Made by" is every active member: the club makes each issue together. %>
+    "Made by" is every active member: the club makes each issue together. The ones who
+    wrote in it are in bold (IssuesHelper#made_by). %>
 <header class="mb-10" data-masthead>
   <h1 class="m-0 break-words font-serif text-[2rem] font-semibold leading-tight tracking-tight sm:text-masthead"><%= issue.club.title %></h1>
   <p class="kicker mb-0 mt-3"><span class="text-accent"><%= issue.title %></span> · <%= issue_date(issue) %></p>
   <hr class="my-4">
-  <p class="meta m-0">Made by <%= issue.club.members.active.pluck(:display_name).to_sentence %></p>
+  <p class="meta m-0" data-made-by>Made by <%= made_by(issue, visible: visible) %></p>
 </header>

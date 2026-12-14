@@ -207,8 +207,12 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "deliver_issue keeps every active member in Made by" do
     create_answer(@alice_member, @question, content: "Only Alice answered")
-    body = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s
-    assert_match(/Made by[^<]*#{@bob_member.display_name}/, body)
+    html = Nokogiri::HTML(deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s)
+    made_by = html.at_css("[data-made-by]")
+    assert_includes made_by.text, @bob_member.display_name
+    # Who wrote is in bold, first; who didn't is still there, plain.
+    assert_equal [ @alice_member.display_name ], made_by.css("strong[data-wrote]").map { it.text.strip }
+    assert_match(/\AMade by #{@alice_member.display_name}/, made_by.text.strip)
   end
 
   test "reply_reminder sends nothing once the member has answered" do

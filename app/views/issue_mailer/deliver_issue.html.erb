@@ -8,7 +8,7 @@
 
 <%= render "mailer/masthead", title: @club.title, kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @member.time_zone)}" %>
 
-<p style="margin: 0; font-size: 14px; color: <%= colors[:muted] %>;">Made by <%= @club.members.active.pluck(:display_name).to_sentence %></p>
+<p style="margin: 0; font-size: 14px; color: <%= colors[:muted] %>;" data-made-by>Made by <%= made_by(@issue, visible: @club.visible_members(@member), strong_style: "font-weight: 700; color: #{colors[:ink]};") %></p>
 
 <% if @contributors.any? %>
   <p style="margin: 16px 0 0; font-family: <%= MailerHelper::SERIF %>; font-size: 17px; line-height: 1.5; color: <%= colors[:ink] %>;" data-summary><%= issue_summary_line(@contributors, @photo_count) %></p>

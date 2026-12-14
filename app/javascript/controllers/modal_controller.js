@@ -27,6 +27,16 @@ export default class extends Controller {
     document.body.classList.remove("modal-open")
   }
 
+  // After a form inside sends: close when it saved, stay open to show its errors.
+  closeOnSuccess(event) {
+    if (event.detail.success) this.close()
+  }
+
+  // A Turbo Stream can replace the modal while it's open: don't leave the page locked.
+  disconnect() {
+    document.body.classList.remove("modal-open")
+  }
+
   checkInput() {
     if (this.hasRequiredInputValue && this.requiredInputValue) {
       const isDisabled = this.inputTarget.value !== this.requiredInputValue
