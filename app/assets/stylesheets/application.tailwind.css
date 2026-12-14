@@ -269,6 +269,9 @@
   .deck-card[data-deck-place="behind-1"] { @apply z-20; transform: translateX(6px) scaleY(0.96); }
   .deck-card[data-deck-place="behind-2"] { @apply z-10; transform: translateX(12px) scaleY(0.92); }
   .deck-card[data-deck-place="away"] { display: none; }
+  /* Photos on a card: Add photo is a square, and each photo is at most that tall. */
+  .deck-card .photo-add { @apply h-28 w-28; }
+  .deck-card .photo-tile { @apply h-28 min-w-[7rem]; }
   /* While the top card is dragged, the next one shows underneath, ready. */
   .up-next-deck[data-revealing] .deck-card[data-deck-place="behind-1"] { transform: none; }
   .up-next-deck[data-revealing] .deck-card[data-deck-place="behind-1"] > * { visibility: visible; }
