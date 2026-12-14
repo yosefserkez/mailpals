@@ -25,6 +25,12 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to clubs_path
   end
 
+  test "the dev-only masquerade route does not exist outside development" do
+    post "/users/#{users(:alice).id}/masquerade"
+    assert_response :not_found
+    assert_nil cookies[:session_token].presence
+  end
+
   test "sign up creates a user and session" do
     assert_difference [ "User.count", "Session.count" ], 1 do
       assert_enqueued_emails 1 do

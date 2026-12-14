@@ -21,11 +21,13 @@ jobs:
       RESEND_WEBHOOK_SECRET: ${{ secrets.RESEND_WEBHOOK_SECRET }}
       VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-      ADMIN_EMAILS: ${{ vars.ADMIN_EMAILS }}
+      # A secret, so GitHub masks it in the public logs. The variable is a fallback
+      # until the secret exists; delete the variable once the secret is set.
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS || vars.ADMIN_EMAILS }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -34,7 +36,7 @@ jobs:
           bundler-cache: true
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Configure SSH access to the server
         run: |
@@ -55,6 +57,7 @@ jobs:
             printf 'RESEND_WEBHOOK_SECRET=%s\n'   "$RESEND_WEBHOOK_SECRET"
             printf 'VAPID_PUBLIC_KEY=%s\n'        "$VAPID_PUBLIC_KEY"
             printf 'VAPID_PRIVATE_KEY=%s\n'       "$VAPID_PRIVATE_KEY"
+            printf 'ADMIN_EMAILS=%s\n'            "$ADMIN_EMAILS"
           } > .env
 
       # A Kamal upgrade can require a newer kamal-proxy than the server runs, and

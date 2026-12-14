@@ -202,6 +202,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first.
 - Every member feature has to work in email, in the browser and in the installed app.
 - Before adding a setting, ask whether a good default would remove the need for it.
 
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Do not open a public issue.
+
 ## License
 
 MIT. See [LICENSE.txt](LICENSE.txt).
