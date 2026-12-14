@@ -21,7 +21,7 @@
       <% end %>
     <% else %>
       <p style="margin: 0 0 4px; font-family: <%= MailerHelper::SANS %>; font-size: 14px; font-weight: 600; color: <%= colors[:ink] %>;"><%= name %></p>
-      <div style="font-family: <%= MailerHelper::SERIF %>; font-size: 17px; line-height: 1.6; color: <%= colors[:ink] %>;"><%= format_and_sanitize_text(answer.content) %></div>
+      <div style="font-family: <%= MailerHelper::SERIF %>; font-size: 17px; line-height: 1.6; color: <%= colors[:ink] %>;"><%= format_and_sanitize_text(answer.content, media: :email) %></div>
     <% end %>
     <p style="margin: 6px 0 0; font-family: <%= MailerHelper::SANS %>; font-size: 13px;">
       <%= link_to "↩ Reply", club_issue_url(@issue.club, @issue, anchor: "answer-#{answer.id}", params: { answer: answer.id, comment_on: answer.id }), style: "color: #{colors[:faint]}; text-decoration: none;" %>
@@ -68,7 +68,7 @@
       <% end %>
     <% else %>
       <p class="m-0 font-sans text-sm font-semibold text-ink" data-byline><%= name %></p>
-      <div class="reading mt-1 max-w-measure [&_p+p]:mt-4 [&_p]:m-0" data-answer-words><%= format_and_sanitize_text(answer.content) %></div>
+      <div class="reading mt-1 max-w-measure [&_p+p]:mt-4 [&_p]:m-0" data-answer-words><%= format_and_sanitize_text(answer.content, media: :web) %></div>
     <% end %>
 
     <% if action_name.eql?("show") %>
