@@ -3,7 +3,7 @@ require "test_helper"
 class MailDeliveryJobTest < ActiveJob::TestCase
   include ActionMailer::TestHelper
 
-  # Delivery method that raises the configured error, standing in for Resend.
+  # Delivery method that raises the configured error, standing in for the providers.
   class FailingDelivery
     cattr_accessor :error
 
@@ -17,8 +17,8 @@ class MailDeliveryJobTest < ActiveJob::TestCase
 
   setup { @user = create_user }
 
-  def limit_error(name, headers = {})
-    Resend::Error::RateLimitExceededError.new("Limit hit", 429, headers, name: name)
+  def all_refused(kind, retry_at: nil)
+    MailProviders::AllRefused.new([ MailProviders::Refused.new("Limit hit", provider: "resend", kind: kind, retry_at: retry_at) ])
   end
 
   def password_reset_job
@@ -50,7 +50,7 @@ class MailDeliveryJobTest < ActiveJob::TestCase
 
   test "a daily quota error retries after midnight UTC" do
     travel_to Time.utc(2026, 12, 9, 15, 0) do
-      with_failing_delivery(limit_error("daily_quota_exceeded")) do
+      with_failing_delivery(all_refused(:quota, retry_at: MailProviders.next_midnight_utc)) do
         password_reset_job.perform_now
         job = enqueued_jobs.find { |j| j[:job] == MailDeliveryJob }
 
@@ -64,41 +64,62 @@ class MailDeliveryJobTest < ActiveJob::TestCase
 
   test "a quota error on the last attempt raises, so the job lands in failed executions" do
     job = password_reset_job
-    job.executions = ResendLimitRetry::MAX_ATTEMPTS - 1
+    job.executions = MailLimitRetry::MAX_ATTEMPTS - 1
 
-    with_failing_delivery(limit_error("monthly_quota_exceeded")) do
+    with_failing_delivery(all_refused(:quota, retry_at: 1.day.from_now)) do
       assert_no_enqueued_jobs(only: MailDeliveryJob) do
-        assert_raises(Resend::Error::RateLimitExceededError) { job.perform_now }
+        assert_raises(MailProviders::AllRefused) { job.perform_now }
+      end
+    end
+  end
+
+  test "an email every provider rejected raises at once, with no retry" do
+    with_failing_delivery(all_refused(:rejected)) do
+      assert_no_enqueued_jobs(only: MailDeliveryJob) do
+        assert_raises(MailProviders::AllRefused) { password_reset_job.perform_now }
       end
     end
   end
 end
 
-class ResendLimitRetryTest < ActiveSupport::TestCase
+class MailLimitRetryTest < ActiveSupport::TestCase
   NOW = Time.utc(2026, 12, 9, 23, 0)
 
-  def limit_error(name, headers = {})
-    Resend::Error::RateLimitExceededError.new("Limit hit", 429, headers, name: name)
+  def all_refused(*refusals)
+    MailProviders::AllRefused.new(refusals)
   end
 
-  test "rate limit waits for retry-after" do
-    wait = ResendLimitRetry.wait_for(limit_error("rate_limit_exceeded", "retry-after" => "3"), 1, now: NOW)
+  def refused(kind, retry_at: nil, provider: "resend")
+    MailProviders::Refused.new("Limit hit", provider: provider, kind: kind, retry_at: retry_at)
+  end
+
+  test "a rate limit waits until the time the provider gave" do
+    wait = MailLimitRetry.wait_for(all_refused(refused(:rate, retry_at: NOW + 3)), 1, now: NOW)
 
     assert_in_delta 3.5, wait.to_f, 0.5
   end
 
-  test "rate limit with no headers backs off on the attempt count" do
-    wait = ResendLimitRetry.wait_for(limit_error("rate_limit_exceeded"), 3, now: NOW)
+  test "a rate limit with no time backs off on the attempt count" do
+    wait = MailLimitRetry.wait_for(all_refused(refused(:rate)), 3, now: NOW)
 
     assert_in_delta 9.5, wait.to_f, 0.5
   end
 
-  test "daily and monthly quotas wait until midnight UTC plus jitter" do
-    %w[daily_quota_exceeded monthly_quota_exceeded].each do |name|
-      wait = ResendLimitRetry.wait_for(limit_error(name, "retry-after" => "1"), 1, now: NOW)
+  test "a spent quota waits until the reset plus jitter" do
+    wait = MailLimitRetry.wait_for(all_refused(refused(:quota, retry_at: NOW + 1.hour)), 1, now: NOW)
 
-      assert_operator wait, :>=, 1.hour
-      assert_operator wait, :<, 1.hour + ResendLimitRetry::QUOTA_JITTER
-    end
+    assert_operator wait, :>=, 1.hour
+    assert_operator wait, :<, 1.hour + MailLimitRetry::QUOTA_JITTER
+  end
+
+  test "the earliest provider time wins" do
+    error = all_refused(refused(:quota, retry_at: NOW + 1.hour), refused(:rate, retry_at: NOW + 2, provider: "brevo"))
+
+    assert_in_delta 2.5, MailLimitRetry.wait_for(error, 1, now: NOW).to_f, 0.5
+  end
+
+  test "a rejection by every provider has no wait" do
+    assert_nil MailLimitRetry.wait_for(all_refused(refused(:rejected)), 1, now: NOW)
+    assert_nil MailLimitRetry.wait_for(all_refused, 1, now: NOW)
   end
 end

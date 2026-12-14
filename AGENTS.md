@@ -13,7 +13,7 @@ MailPals sends private group newsletters. A club picks questions, members answer
 
 ## Stack
 
-Rails 8.1, Ruby 4.0.10 (`.ruby-version`), SQLite, Solid Queue, Hotwire (Turbo, Stimulus, importmap), Tailwind v3, Resend for mail, Kamal 2 on one Hetzner server.
+Rails 8.1, Ruby 4.0.10 (`.ruby-version`), SQLite, Solid Queue, Hotwire (Turbo, Stimulus, importmap), Tailwind v3, Resend for mail with Mailjet and Brevo as fallbacks (`MailProviders`), Kamal 2 on one Hetzner server.
 
 Stay on Tailwind v3. v4 output breaks the premailer email inlining.
 
@@ -128,6 +128,7 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 - Authorization uses `action_policy` (`app/policies`). Check every new controller action against a policy.
 - Mailers have HTML views. Premailer inlines the CSS and builds the text part. Every email to a member carries an unsubscribe link.
 - Put mail previews in `test/mailers/previews`.
+- Mail goes out through `MailProviders::FailoverDelivery` (`:failover` in production): Resend, then Mailjet (click tracking off for each message), then Brevo (`MAIL_PROVIDERS`). A provider raises `MailProviders::Refused` only when it sent nothing (4xx, limits, no connection), and the next one tries. A 5xx or a read timeout is raised as is: the mail may have gone out, so no second provider sends it. Jobs that send mail include `MailLimitRetry`, which waits when every provider refused. Brevo goes last: its free plan rewrites every link through its tracker (Android then opens links in the browser), so it never takes `UserMailer` mail (`BrevoProvider#accepts?`). The plan is in `docs/plans/2026-12-15-0400-feat-notifier-and-mail-failover-plan.md`.
 - Views use the design tokens (`text-ink`, `bg-sheet`, `border-rule`, `text-muted`…) and component classes (`.button`, `.card`, `.kicker`…) from DESIGN.md, never raw greys, hex or `var(--…)` classes. Repeated page parts are partials in `app/views/shared/components/`, rendered with `component "name", …`.
 - Admin-only actions go in Admin tools (`component "admin_tools"`, a folded line at the bottom of a club or issue page) with room at its top for a page's own admin section (`content_for :club_admin_section`, inviting on Members), one box per page, never by a title or in the reading. Admins mostly read. Settings is in Admin tools, not a tab.
 - Every link must look like a link without hover (`.link`, `.go`, `.go-row`, a button). See DESIGN.md, "Links".

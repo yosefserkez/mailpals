@@ -137,7 +137,7 @@ Copy follows [COPY.md](COPY.md): warm, plain and short.
 | Framework | Rails 8.1 on Ruby 4.0.10 |
 | Database | SQLite (plus Solid Queue, Solid Cache and Solid Cable) |
 | Front end | Hotwire (Turbo, Stimulus, importmap), Tailwind CSS v3 |
-| Email | Action Mailer through Resend, CSS inlined by premailer |
+| Email | Action Mailer through Resend, then Mailjet, then Brevo when the one before refuses (`MailProviders`), CSS inlined by premailer |
 | Push | Web Push (VAPID), Declarative Web Push payloads |
 | Authorization | action_policy |
 | Deploy | Kamal 2 on one Hetzner server |
@@ -189,6 +189,7 @@ To run your own copy, fork the repo, point `config/deploy.yml` at your server, a
 - `RAILS_MASTER_KEY`
 - `KAMAL_REGISTRY_PASSWORD`
 - `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET`
+- `MAILJET_API_KEY`, `MAILJET_SECRET_KEY` and `BREVO_API_KEY` (the fallback mail providers) and `MAIL_PROVIDERS` (the order to try them, default `resend`)
 - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`
 
 Without the VAPID keys, push is off. Never rotate them, because that voids every device's subscription.

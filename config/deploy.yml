@@ -33,6 +33,9 @@ env:
     - RAILS_MASTER_KEY
     - RESEND_API_KEY
     - RESEND_WEBHOOK_SECRET
+    - MAILJET_API_KEY
+    - MAILJET_SECRET_KEY
+    - BREVO_API_KEY
     - VAPID_PUBLIC_KEY
     - VAPID_PRIVATE_KEY
     # Platform admins (comma-separated emails). A secret, not a clear var, so
@@ -41,6 +44,10 @@ env:
   clear:
     # Run Solid Queue inside Puma, as threads (solid_queue_mode :async in config/puma.rb).
     SOLID_QUEUE_IN_PUMA: true
+
+    # Mail providers in the order to try them (MailProviders). Each needs its keys.
+    # Brevo is last: its free plan rewrites links.
+    MAIL_PROVIDERS: resend,mailjet,brevo
 
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3

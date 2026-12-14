@@ -90,6 +90,6 @@ Rails.application.configure do
   # kamal-proxy health checks hit /up by container IP, so skip host authorization there.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
-  config.action_mailer.delivery_method = :resend
+  config.action_mailer.delivery_method = :failover
   config.action_mailer.asset_host = "https://mailpals.net"
 end
