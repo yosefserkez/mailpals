@@ -1,3 +1,6 @@
+<%# The inbox preview names the clubs waiting on you, soonest first. %>
+<% waiting = (@note.this_week + @note.still_open).reject { |entry| entry.answered || entry.opens_later }.map { |entry| entry.issue.club.title }.uniq %>
+<% content_for :preheader, waiting.any? ? "#{waiting.first(3).to_sentence} #{waiting.size == 1 ? "is" : "are"} waiting on your answers." : "What went out and what's coming up in your clubs." %>
 <%= render "mailer/masthead", title: "Your week", doodle: "calendar" %>
 
 <p>Hello <%= @user.name.presence || "there" %>,</p>

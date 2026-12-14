@@ -94,12 +94,25 @@ class IssueMailerTest < ActionMailer::TestCase
     assert_match "last reminder", message.html_part.body.to_s
   end
 
+  test "a newsletter with a custom title keeps it in the subject" do
+    @issue.update_column(:title, "Summer Special")
+    create_answer(@bob_member, @question, content: "Bob answered this")
+    subject = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).subject
+    assert subject.start_with?("Mail Club: Summer Special"), subject
+  end
+
   test "deliver_issue includes answers from visible members" do
     create_answer(@bob_member, @question, content: "Bob answered this")
     create_answer(@alice_member, @question, content: "Alice answered too")
 
+    @issue.issue_questions.where(section: "questions").order(:id).first.update_column(:prompt, "What made you laugh this week?")
     message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
-    assert_equal "Mail Club: Issue #1", message.subject
+    # Several newsletters land at once: the sender is the club, the subject its number and
+    # first question, the preview who wrote in.
+    assert_equal "Mail Club #1: What made you laugh this week?", message.subject
+    assert_equal "Mail Club via MailPals", message[:from].display_names.first
+    assert_equal [ "mail@mail.mailpals.net" ], message.from
+    assert_match(/\AAnswers from (Bob Member and Alice Owner|Alice Owner and Bob Member)\./, assert_preheader(message))
     assert_equal [ "alice@example.com" ], message.to
 
     html = assert_premailer_rendered(message)

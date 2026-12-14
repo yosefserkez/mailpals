@@ -14,7 +14,7 @@ class IssueMailer < ApplicationMailer
     @answer_url = answer_link_url(token: AnswerLink.token_for(@member, @issue))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     hook = final ? "#{@club.title}: last day to answer" : "#{@club.title}: new questions are open"
-    mail to: @member.email, subject: hook
+    mail to: @member.email, from: club_from(@club), subject: hook
   end
 
   def deliver_issue(member, issue)
@@ -29,7 +29,7 @@ class IssueMailer < ApplicationMailer
     @records = @club.show_stats? ? Scrapbook.new(@club, @member).records : []
     set_summary
     set_next_issue
-    mail to: @member.email, subject: "#{@club.title}: #{@issue.title}"
+    mail to: @member.email, from: club_from(@club), subject: newsletter_subject
   end
 
   private
@@ -45,6 +45,16 @@ class IssueMailer < ApplicationMailer
     return if @next_issue.upcoming?
 
     @next_answer_url = answer_link_url(token: AnswerLink.token_for(@member, @next_issue))
+  end
+
+  # "Book Club #12: What made you laugh this week?": the club, the issue's number, then
+  # its first question, so each newsletter reads as its own in a pile of them. The inbox
+  # preview is who wrote in (set_summary). A custom title stands in for the number.
+  def newsletter_subject
+    number = @issue.title[/\A\s*Issue\s+(#\d+)\s*\z/i, 1]
+    name = number ? "#{@club.title} #{number}" : "#{@club.title}: #{@issue.title}"
+    prompt = @issue.issue_questions.where(section: "questions").order(:id).first&.prompt.to_s.squish
+    prompt.present? ? "#{name}: #{prompt.truncate(80, separator: " ")}" : name
   end
 
   # The newsletter's first line and the inbox preview: who's in it, and how many photos.

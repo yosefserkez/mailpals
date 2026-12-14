@@ -286,6 +286,11 @@ or grid, so email is built differently but looks the same.
   mail. `tailwind_build_test.rb` checks the mail build stays small.
 - **Size:** Gmail clips a message past 102 KB. A newsletter with 24 answers is about 22 KB.
   Keep per-answer markup short; photos are links to resized copies, not attachments.
+- **Inbox line:** the sender is the club ("Book Club via MailPals"), the subject says
+  which email it is, and every email sets `content_for :preheader` with something the
+  subject doesn't say. The layout pads it with invisible spaces so the masthead never
+  runs on into the preview. `assert_premailer_rendered` checks the preheader is there and
+  doesn't repeat the subject.
 - **Drive to the page.** The newsletter carries every answer, but its first screen is the
   masthead, one line on who's in it, and a full-width "Read it on MailPals" button, above
   any clip point. The button comes again after the last answer.

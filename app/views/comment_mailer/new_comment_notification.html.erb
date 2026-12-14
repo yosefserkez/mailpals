@@ -1,3 +1,4 @@
+<% content_for :preheader, "#{@commenter.display_name}: “#{@comment.content.to_s.squish.truncate(100)}”" %>
 <% colors = MailerHelper::COLORS %>
 <%= render "mailer/masthead", title: @answer.issue.club.title, kicker: "New comment · #{@answer.issue.title}" %>
 

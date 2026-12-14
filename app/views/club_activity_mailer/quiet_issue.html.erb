@@ -1,3 +1,4 @@
+<% content_for :preheader, @last_call ? "One more empty issue and #{@club.title} takes a nap. One answer from anyone keeps it going." : "Nobody answered #{@issue.title}, so no newsletter this time. One answer from anyone keeps the club going." %>
 <%= render "mailer/masthead", title: @club.title, kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @member.time_zone)}" %>
 
 <p>Hello <%= @member.display_name %>,</p>
