@@ -91,6 +91,8 @@ Rails.application.routes.draw do
   end
 
   post "webhooks/resend", to: "webhooks/resend#create", as: :resend_webhook
+  post "webhooks/mailjet/:token", to: "webhooks/mailjet#create", as: :mailjet_webhook
+  post "webhooks/brevo/:token", to: "webhooks/brevo#create", as: :brevo_webhook
 
   namespace :admin do
     root "dashboard#show"

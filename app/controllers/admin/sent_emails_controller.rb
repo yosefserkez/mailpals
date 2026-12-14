@@ -15,7 +15,7 @@ class Admin::SentEmailsController < AdminController
 
   def refresh_status
     sent_email = SentEmail.find(params[:id])
-    if sent_email.message_id.blank?
+    if sent_email.message_id.blank? || sent_email.provider.present? && sent_email.provider != "resend"
       return redirect_to admin_sent_email_path(sent_email), alert: "This email has no Resend message ID."
     end
 

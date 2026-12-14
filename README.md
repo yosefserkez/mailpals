@@ -189,7 +189,7 @@ To run your own copy, fork the repo, point `config/deploy.yml` at your server, a
 - `RAILS_MASTER_KEY`
 - `KAMAL_REGISTRY_PASSWORD`
 - `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET`
-- `MAILJET_API_KEY`, `MAILJET_SECRET_KEY` and `BREVO_API_KEY` (the fallback mail providers) and `MAIL_PROVIDERS` (the order to try them, default `resend`)
+- `MAILJET_API_KEY`, `MAILJET_SECRET_KEY` and `BREVO_API_KEY` (the fallback mail providers) `MAIL_PROVIDERS` (the order to try them, default `resend`), and `MAIL_WEBHOOK_TOKEN` (the secret in their webhook URLs; register them with `bin/rails mail:webhooks`)
 - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`
 
 Without the VAPID keys, push is off. Never rotate them, because that voids every device's subscription.

@@ -257,6 +257,17 @@ Tests: `test/notifications/notifier_test.rb`, one test file per notification cla
   Resend ones.
 - `.kamal/secrets` and the deploy workflow: add the Brevo secrets.
 
+## Status (2026-12-14)
+
+- Steps 1 and 2 are built: Resend, then Mailjet, then Brevo, with Mailjet and Brevo
+  webhooks. Both webhooks use a secret token in the URL (`MAIL_WEBHOOK_TOKEN`). Brevo's
+  `auth` option isn't documented well enough to rely on, and Mailjet has no signing.
+  `bin/rails mail:webhooks` registers them.
+- Quota codes: Mailjet documents none. Brevo documents `not_enough_credits` (and 402).
+  Until a real cap shows up in the logs, an unknown refusal fails over for that one email
+  and doesn't mark the provider spent.
+- Step 3 (the notifier) is next.
+
 ## Order
 
 Step 0, then 1, then 2 and 3 in either order, then 4. Step 1 alone fixes late mail. Step
