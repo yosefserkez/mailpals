@@ -46,8 +46,8 @@ class LinkEmbedTest < ActiveSupport::TestCase
     end
   end
 
-  test "labels show the site and the start of the path, never the query" do
-    assert_equal "nytimes.com/2026/12/13/us/ufo-pentagon-repo…",
+  test "labels for links with no player come from LinkLabel, never the query" do
+    assert_equal "Ufo pentagon report blumenthal · nytimes.com",
                  LinkEmbed.label("https://www.nytimes.com/2026/12/13/us/ufo-pentagon-report-blumenthal.html?smid=x")
     assert_equal "example.com", LinkEmbed.label("https://example.com/?ref=1")
     assert_equal "Listen on SoundCloud", LinkEmbed.label("https://soundcloud.com/artist/track")

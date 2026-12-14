@@ -14,7 +14,7 @@ class TextFormattingHelperTest < ActiveSupport::TestCase
     assert_includes html, %(<iframe src="https://open.spotify.com/embed/track/2Dl1KHm3B5meHmri4xelmb")
     assert_includes html, %(src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ")
     assert_includes html, ">Listen on Spotify</a>"
-    assert_includes html, %(<a class="link" href="https://example.com/a/b?c=d">example.com/a/b</a>)
+    assert_includes html, %(<a class="link" href="https://example.com/a/b?c=d">example.com</a>)
     assert_includes html, "<p>My pick:</p>"
   end
 
@@ -50,7 +50,7 @@ class TextFormattingHelperTest < ActiveSupport::TestCase
     assert_includes html, "data-link-card"
     assert_includes html, "A &lt;b&gt;page&lt;/b&gt;"
     assert_includes html, %(referrerpolicy="no-referrer")
-    assert_includes html, ">example.com/a/b</a>", "a link inside a sentence stays a label"
+    assert_includes html, ">example.com</a>", "a link inside a sentence stays a label"
   end
 
   test "email shows a fetched preview as a card, players included" do
