@@ -32,7 +32,25 @@ class UpNextFlowTest < ActionDispatch::IntegrationTest
       assert_select "input[type=hidden][name='skip[]'][value=?]", @first.id.to_s
     end
     assert_select "#up-next button", "Skip for now"
-    assert_select "#up-next a[href=?][data-turbo-frame=_top]", club_issue_new_reply_path(@club, @issue), "See the whole issue"
+    assert_select "#up-next a[href=?][data-turbo-frame=_top]", club_issues_path(@club), text: "Book Club"
+    assert_select "#up-next a[href=?][data-turbo-frame=_top][title=?]", club_issue_path(@club, @issue), "See the whole issue", text: @issue.title
+  end
+
+  test "the question is the heading, Save and next comes last, and progress counts this issue" do
+    get clubs_path
+    assert_select "#up-next h2", @first.prompt
+    assert_select "#up-next [data-up-next-target=actions] button:last-child", "Save and next"
+    total = UpNext.new(users(:bob)).position_in(UpNext.new(users(:bob)).current).last
+    assert_select "#up-next [aria-label=?]", "Question 1 of #{total}", text: "1 of #{total}"
+    assert_select "#up-next", text: /Goes out /
+  end
+
+  test "the card says how many in the club have answered, never who" do
+    get clubs_path
+    assert_select "#up-next [data-answered-count]", text: /Nobody in Book Club has answered yet\. Be the first\./
+    create_answer(@club.membership(users(:alice)), @first, content: "Mine")
+    get clubs_path
+    assert_select "#up-next [data-answered-count]", text: /1 of 2 in Book Club has answered\./
   end
 
   test "the card autosaves to the same drafts as the answer form" do

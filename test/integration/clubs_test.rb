@@ -8,19 +8,66 @@ class ClubsTest < ActionDispatch::IntegrationTest
     add_member(@club, @bob)
   end
 
-  test "index lists each club on one line that opens it" do
+  test "index lists each club on a line that opens it, with a count that opens its next question" do
     sign_in_as @bob
     get clubs_path
     assert_response :success
     issue = current_issue_for(@club)
+    first = UpNext.new(@bob).first_in(issue)
     assert_select "#clubs-list ##{ActionView::RecordIdentifier.dom_id(@club)}" do
       assert_select "a[href=?]", club_issues_path(@club) do
         assert_select "strong", "Alice's Club"
+        assert_select "span", text: /\AGoes out .+ · #{Regexp.escape(issue.title)}\z/
       end
-      assert_select "a", text: /#{Regexp.escape(issue.title)}/
-      assert_select "a", text: /\d+\u00A0to answer/
+      assert_select "a[href=?]", clubs_path(question: first.id, anchor: "up-next"), text: /\A\d+\u00A0to answer\z/
       assert_select "a[href=?]", edit_club_path(@club), count: 0
     end
+  end
+
+  test "a club line has no menu: the club page has its tabs" do
+    sign_in_as @alice
+    get clubs_path
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} details", count: 0
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} a[href=?]", edit_club_path(@club), count: 0
+  end
+
+  test "home features the newest newsletter, and the club page its own" do
+    issue = current_issue_for(@club)
+    create_answer(@club.membership(@alice), question_for(issue), content: "Hello")
+    issue.update_columns(sent_at: 1.day.ago)
+
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#just-out [data-just-out-latest]" do
+      assert_select "a[href=?]", club_issues_path(@club), text: "Alice's Club"
+      assert_select "a[href=?]", club_issue_path(@club, issue), text: issue.title
+      assert_select "p", text: /Went out yesterday/
+      assert_select "p", text: "1 answer from #{@club.membership(@alice).first_name}."
+      assert_select "a.button[href=?]", club_issue_path(@club, issue), text: "Read it"
+    end
+
+    get club_issues_path(@club)
+    assert_select "#just-out [data-just-out-latest]" do
+      assert_select "a[href=?]", club_issue_path(@club, issue), text: issue.title
+      assert_select "a[href=?]", club_issues_path(@club), count: 0
+    end
+  end
+
+  test "no Just out before a newsletter has gone out" do
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#just-out", count: 0
+  end
+
+  test "clubs whose issue goes out today get their own heading" do
+    current_issue_for(@club).update_columns(deliver_at: Time.use_zone(@bob.timezone) { Time.zone.now.end_of_day - 1.minute })
+    later = create_club(owner: @bob, title: "Later Club")
+    current_issue_for(later).update_columns(deliver_at: 3.days.from_now)
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#clubs-list [data-going-out-today] [data-club-line]", count: 1, text: /Alice's Club.*Goes out today at/m
+    assert_select "#clubs-list h2", text: "Going out today"
+    assert_select "#clubs-list h2", text: "Your clubs"
   end
 
   test "a club line says answered once every question has a real answer" do
@@ -28,13 +75,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     UpNext.new(@bob).cards.each { |card| create_answer(@club.membership(@bob), card.question) }
     sign_in_as @bob
     get clubs_path
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}", text: /#{Regexp.escape(issue.title)} · .+ · ✓\u00A0answered/
-  end
-
-  test "club admins reach settings from the club line" do
-    sign_in_as @alice
-    get clubs_path
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} a[href=?]", edit_club_path(@club)
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}", text: /Goes out .+ · #{Regexp.escape(issue.title)}.*✓\u00A0Answered/m
   end
 
   test "clubs with an open issue come first, soonest first, then the rest, then paused ones folded away" do
@@ -55,10 +96,10 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_select "#clubs-list details:not([open]) [data-club-line]", count: 1, text: /Paused Club.*Paused/m
   end
 
-  test "creating a club is a small link" do
+  test "creating a club is a button under the list" do
     sign_in_as @alice
     get clubs_path
-    assert_select "#clubs-list a[href=?]", new_club_path, text: "Create a club"
+    assert_select "#clubs-list a.button[href=?]", new_club_path, text: "Create a club"
   end
 
   test "the sort menu is gone" do
@@ -291,7 +332,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     sign_in_as @bob
     get clubs_path
     assert_select "#helpful-bits[hidden] #install-banner[hidden]"
-    assert_select "#helpful-bits h2", text: /Helpful bits/
+    assert_select "#helpful-bits h2", text: "Helpful bits"
   end
 
   test "the install offer stays off the answer form and the issue page" do

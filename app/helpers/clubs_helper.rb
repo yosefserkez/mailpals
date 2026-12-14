@@ -31,19 +31,60 @@ module ClubsHelper
     }
   end
 
-  # "Issue #12 · Sun Dec 27 · 2 to answer" on the clubs list (ClubsList::Line).
+  # The grey line under a club's name on the clubs list (ClubsList::Line):
+  # "Goes out today at 6 pm · Issue #12", "Opens Friday · Issue #13", "Paused".
+  # The count to answer sits on the right of the line, not here.
   def club_line_status(line)
     return "Paused" unless line.club.active?
     return "No issue yet" unless line.issue
 
-    parts = [ line.issue.title ]
     if line.open
-      parts << I18n.l(line.issue.deliver_at, format: "%a %b %-d")
-      parts << (line.left.zero? ? "✓\u00A0answered" : "#{line.left}\u00A0to answer")
+      "Goes out #{going_out(line.issue.deliver_at)} · #{line.issue.title}"
     else
-      parts << "opens #{I18n.l(line.issue.open_at, format: "%a %b %-d")}"
+      "Opens #{going_out(line.issue.open_at, clock: false)} · #{line.issue.title}"
     end
-    parts.join(" · ")
+  end
+
+  # When something happens, said like a friend would: "today at 6 pm", "tomorrow at 9:30 am",
+  # "Friday", "Jan 4", "Jan 4, 2028". Reads in the request's zone (the member's).
+  def going_out(time, clock: true)
+    time = time.in_time_zone
+    today = Time.zone.today
+    days = (time.to_date - today).to_i
+    at = clock ? " at #{clock_time(time)}" : ""
+
+    if days == 0 then "today#{at}"
+    elsif days == 1 then "tomorrow#{at}"
+    elsif days.between?(2, 6) then time.strftime("%A")
+    elsif time.year == today.year then time.strftime("%b %-d")
+    else time.strftime("%b %-d, %Y")
+    end
+  end
+
+  # When something went out: "today", "yesterday", "Monday", "Dec 1", "Dec 1, 2025".
+  def went_out(time)
+    time = time.in_time_zone
+    today = Time.zone.today
+    days = (today - time.to_date).to_i
+
+    if days <= 0 then "today"
+    elsif days == 1 then "yesterday"
+    elsif days <= 6 then time.strftime("%A")
+    elsif time.year == today.year then time.strftime("%b %-d")
+    else time.strftime("%b %-d, %Y")
+    end
+  end
+
+  # "Ann", "Ann and Ben", "Ann, Ben and Cat", "Ann, Ben and 3 others".
+  def first_names(names)
+    return names.to_sentence(last_word_connector: " and ") if names.size <= 3
+
+    "#{names.first(2).join(", ")} and #{names.size - 2} others"
+  end
+
+  # "6 pm", "9:30 am".
+  def clock_time(time)
+    time.strftime(time.min.zero? ? "%-l %P" : "%-l:%M %P")
   end
 
   private

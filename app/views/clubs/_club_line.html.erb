@@ -1,12 +1,17 @@
 <%# locals: (line:) %>
-<li id="<%= dom_id line.club %>" class="ml-0 flex items-center gap-2" data-club-line>
+<%# One club on home: the name and a grey line saying where it stands open the club, where
+    its tabs are. On the right, the count still to answer opens it in Up next. %>
+<li id="<%= dom_id line.club %>" class="ml-0 flex items-center gap-3" data-club-line>
   <%= link_to club_issues_path(line.club), class: "block min-w-0 flex-1 py-3", data: { turbo_frame: "_top" } do %>
-    <strong><%= line.club.title %></strong><span class="text-sm text-[var(--secondary-color)]"> · <%= club_line_status(line) %></span>
+    <strong class="block break-words"><%= line.club.title %></strong>
+    <span class="block text-sm text-[var(--secondary-color)]"><%= club_line_status(line) %></span>
   <% end %>
-  <% if line.member&.can_manage? %>
-    <%= link_to edit_club_path(line.club), class: "shrink-0 px-2 py-3 text-lg font-bold leading-none text-gray-500",
-                title: "Settings", data: { turbo_frame: "_top" } do %>
-      <span aria-hidden="true">…</span><span class="sr-only"><%= line.club.title %> settings</span>
+  <% if line.open %>
+    <% if line.left.zero? %>
+      <span class="shrink-0 text-sm text-[var(--success-color)]">✓&nbsp;Answered</span>
+    <% elsif line.question %>
+      <%= link_to "#{line.left} to answer", clubs_path(question: line.question.id, anchor: "up-next"),
+                  class: "shrink-0 py-3 text-sm underline", data: { turbo_frame: "_top" } %>
     <% end %>
   <% end %>
 </li>

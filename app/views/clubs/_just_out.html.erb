@@ -1,0 +1,56 @@
+<%# locals: (just_out:) %>
+<%# Just out: the newest newsletter, with who answered and a few photos (JustOut). On home
+    it's under Up next, across the member's clubs, with other clubs' issues from the last
+    week. On the club page (JustOut with club:) it's that club's latest, without the
+    club's name. Up next is what to do now; this is what just landed. %>
+<% if just_out.any? %>
+  <%
+    issue = just_out.latest
+    club = issue.club
+    summary = just_out.summary(issue)
+  %>
+  <section id="just-out" class="mb-6" aria-labelledby="just-out-heading">
+    <h2 id="just-out-heading" class="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">Just out</h2>
+    <article class="frame grid gap-3 p-4" data-just-out-latest>
+      <div class="text-sm text-[var(--secondary-color)]">
+        <p class="break-words">
+          <% unless just_out.club %>
+            <%= link_to club.title, club_issues_path(club), class: "font-bold text-[var(--primary-color)] underline" %> ·
+          <% end %>
+          <%= link_to issue.title, club_issue_path(club, issue), class: "underline" %>
+        </p>
+        <p>Went out <%= went_out(issue.sent_at) %></p>
+      </div>
+
+      <% if summary.photos.any? %>
+        <%= link_to club_issue_path(club, issue), class: "grid grid-cols-4 gap-2", aria: { label: "Photos in #{issue.title}" } do %>
+          <% summary.photos.each do |photo| %>
+            <%= image_tag Answer.display_image(photo, :thumb), alt: "", loading: "lazy", class: "aspect-square w-full rounded object-cover" %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <p><%= pluralize(summary.answers, "answer") %> from <%= first_names(summary.names) %>.</p>
+
+      <div class="flex justify-end">
+        <%= link_to "Read it", club_issue_path(club, issue), class: "button outline px-5 py-2.5" %>
+      </div>
+    </article>
+
+    <% if just_out.others.any? %>
+      <ul class="mt-2 divide-y divide-gray-200 border-b border-gray-200">
+        <% just_out.others.each do |other| %>
+          <li class="ml-0">
+            <%= link_to club_issue_path(other.club, other), class: "flex items-center gap-2 py-3" do %>
+              <span class="min-w-0 flex-1">
+                <strong><%= other.club.title %></strong>
+                <span class="text-sm text-[var(--secondary-color)]">· <%= other.title %> · <%= went_out(other.sent_at) %></span>
+              </span>
+              <span class="shrink-0 text-sm underline">Read</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+<% end %>

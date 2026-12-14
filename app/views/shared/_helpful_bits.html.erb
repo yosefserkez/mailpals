@@ -4,7 +4,7 @@
     only where it works (install_banner_controller.js, push_controller.js), and the
     section stays hidden when neither does. %>
 <section id="helpful-bits" class="mt-12 border-t border-gray-200 pt-4 grid gap-3 text-sm" data-tip-holder hidden>
-  <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">💡 Helpful bits</h2>
+  <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">Helpful bits</h2>
 
   <% unless current_user.uses_app? || app_handoff %>
     <div id="install-banner" class="grid gap-2" data-controller="install-banner" hidden>
@@ -29,7 +29,7 @@
       </div>
       <div data-push-target="on" class="flex items-center justify-between gap-3" hidden>
         <p>🔔 Nudges are on for this phone.</p>
-        <button type="button" class="button minimal shrink-0" data-action="push#disable">Turn off</button>
+        <button type="button" class="button minimal shrink-0 underline" data-action="push#disable">Turn off</button>
       </div>
       <p data-push-target="blocked" class="text-[var(--secondary-color)]" hidden>
         🔕 Nudges are blocked for MailPals on this phone. Allow them in your phone's settings, then come back.

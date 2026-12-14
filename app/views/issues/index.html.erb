@@ -16,6 +16,8 @@
     </section>
   <% end %>
 
+  <%= render "clubs/just_out", just_out: JustOut.new(current_user, club: @club) %>
+
   <% if @upcoming.any? %>
     <section aria-labelledby="next-up">
       <h3 id="next-up" class="text-lg font-bold border-t text-left pt-4">Next up</h3>
