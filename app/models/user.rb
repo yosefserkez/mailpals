@@ -184,6 +184,18 @@ class User < ApplicationRecord
     invites_held_at.present?
   end
 
+  # How recently a member must have opened the app for a push to stand in for an email.
+  PUSH_REACH = 30.days
+
+  # True when a push can reach this user instead of an email (Notifier): push is on,
+  # a device took nudges, and they opened the app in the last 30 days. Web Push can't
+  # say whether a phone showed a push, so recent use is the best proof the device still
+  # gets them. Turning nudges off deletes the device, and emails come back on their own.
+  def reachable_by_push?
+    PushSubscription.enabled? && app_last_opened_at.present? && app_last_opened_at.after?(PUSH_REACH.ago) &&
+      push_subscriptions.exists?
+  end
+
   # True once the member opened the installed app. Safari can't see the app on iOS,
   # so the app reports in (AppHandoffsController#claim).
   def uses_app?

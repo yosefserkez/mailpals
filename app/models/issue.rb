@@ -181,9 +181,8 @@ class Issue < ApplicationRecord
   def send_delivery_emails
     return if club.inactive?
 
-    club.members.active.includes(:user).each do |member|
-      IssueMailer.deliver_issue(member, self).deliver_later
-      PushNotification.issue_delivered(member, self).deliver_later
+    club.members.active.each do |member|
+      Notifier.deliver_later(IssueDeliveredNotification, member, self)
     end
   end
 
@@ -197,9 +196,9 @@ class Issue < ApplicationRecord
       next if answered_by?(member)
       next if covered_by_weekly_note?(member.user, interval, final)
 
-      # Phone nudges don't ride along: NudgePlanner paces those, one question at a time.
+      # Members we reach by push get NudgePlanner's paced nudges instead (ReminderNotification).
       wait = ReminderStagger.wait_for(member, self, due: due)
-      IssueMailer.reply_reminder(member, self, final: final).deliver_later(**{ wait: wait }.compact)
+      Notifier.deliver_later(ReminderNotification, member, self, final: final, wait: wait)
     end
   end
 

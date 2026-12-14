@@ -205,7 +205,7 @@ class Club < ApplicationRecord
     if pause_point?(empty_issue_count, issue.deliver_at)
       recipients = members.active.to_a
       pause_for_inactivity!
-      recipients.each { |member| ClubActivityMailer.napping(member).deliver_later }
+      recipients.each { |member| Notifier.deliver_later(NappingNotification, member) }
       return :paused
     end
 
@@ -214,7 +214,7 @@ class Club < ApplicationRecord
 
     next_issue = issues.unsent.order(:deliver_at).first
     members.active.each do |member|
-      ClubActivityMailer.quiet_issue(member, issue, next_issue, issues_left).deliver_later
+      Notifier.deliver_later(QuietIssueNotification, member, issue, next_issue, issues_left)
     end
     :quiet
   end
@@ -222,7 +222,7 @@ class Club < ApplicationRecord
   def wake_by(member)
     update!(active: true)
     members.active.select(&:can_manage?).each do |manager|
-      ClubActivityMailer.woken(manager, member).deliver_later
+      Notifier.deliver_later(WokenNotification, manager, member)
     end
   end
 

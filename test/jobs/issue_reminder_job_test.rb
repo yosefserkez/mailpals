@@ -57,13 +57,21 @@ class IssueReminderJobTest < ActiveJob::TestCase
 
     IssueReminderJob.perform_now(@issue.id, 1.day)
     bob_mail = lambda do |issue|
-      enqueued_jobs.select do |job|
+      reminders = enqueued_jobs.select do |job|
+        next false unless job[:job] == NotificationJob
+
+        name, member, reminded, = ActiveJob::Arguments.deserialize(job[:args])
+        name == "ReminderNotification" && member.user == users(:bob) && reminded == issue
+      end
+      reminders + enqueued_jobs.select do |job|
         next false unless job[:job] == IssueMailer.delivery_job
 
         mailer, action, _, options = ActiveJob::Arguments.deserialize(job[:args])
         mailer == "IssueMailer" && action == "reply_reminder" && options[:args].first.user == users(:bob) && options[:args].second == issue
       end
     end
+    # The reminder that goes now runs at once and queues the email; the later one
+    # waits in its NotificationJob.
     assert_nil bob_mail.call(@issue).sole[:at], "the sooner issue goes now"
 
     IssueReminderJob.perform_now(later.id, 1.day)
