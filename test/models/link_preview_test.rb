@@ -20,6 +20,21 @@ class LinkPreviewTest < ActiveSupport::TestCase
     end
   end
 
+  test "never fetches a skipped site or its subdomains" do
+    assert_no_enqueued_jobs(only: LinkPreviewJob) do
+      LinkPreview.request([ "https://www.tiktok.com/t/ZPNHMsnHa/", "https://canva.link/xyz", "https://docs.google.com/document/d/1" ])
+    end
+    assert_not LinkPreview.exists?
+    assert LinkPreview.fetchable?("https://nottiktok.com/a")
+    assert LinkPreview.fetchable?("https://www.instagram.com/p/abc/")
+  end
+
+  test "a preview fetched before its site was skipped shows no card" do
+    LinkPreview.create!(url: "https://www.tiktok.com/t/abc/", status: "ready", title: "TikTok - Make Your Day")
+
+    assert_empty LinkPreview.lookup([ "https://www.tiktok.com/t/abc/" ])
+  end
+
   test "a failed fetch is tried again after a day, a good one after a month" do
     assert LinkPreview.new(status: "failed", fetched_at: 2.days.ago).due?
     assert_not LinkPreview.new(status: "ready", fetched_at: 2.days.ago).due?

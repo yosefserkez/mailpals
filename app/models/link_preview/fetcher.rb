@@ -15,6 +15,9 @@ class LinkPreview::Fetcher
   DEADLINE = 10 # seconds for the whole fetch: a site that sends a byte at a time stops here
   USER_AGENT = "Mozilla/5.0 (compatible; MailPalsBot/1.0; +https://mailpals.net)"
   TITLE_LENGTH = 150
+  # Titles of pages that stand in front of the real one: logins, bot checks, errors.
+  JUNK_TITLE = /\A(sign[\s-]?in|log[\s-]?in|just\sa\smoment|attention\srequired|access\sdenied|page\snot\sfound|
+                  403|404|429|too\smany\srequests|robot\scheck|are\syou\sa\srobot|security\scheck|verify\syou\sare\shuman)\b/ix
   DESCRIPTION_LENGTH = 200
   ERRORS = [ SsrfFilter::Error, SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError,
              Net::HTTPBadResponse, Zlib::Error, URI::Error, JSON::ParserError, ArgumentError ].freeze
@@ -102,6 +105,7 @@ class LinkPreview::Fetcher
     # Apple writes them with no-break spaces.
     title = title.to_s.sub(/[[:space:]]+on[[:space:]]+Apple[[:space:]]+(Music|Podcasts)[[:space:]]*\z/, "")
     site_name = site_name.to_s.sub(/[[:space:]]+-[[:space:]]+Web[[:space:]]+Player\z/, "")
+    title = nil if title.to_s.squish.match?(JUNK_TITLE)
     Result.new(title: clean.call(title, TITLE_LENGTH), description: clean.call(description, DESCRIPTION_LENGTH),
                site_name: clean.call(site_name, 60), image_url: image_url)
   end

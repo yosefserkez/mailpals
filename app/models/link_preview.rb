@@ -10,6 +10,16 @@ class LinkPreview < ApplicationRecord
   MAX_PER_TEXT = 10
   URL = %r{https?://[^\s<>"]+}
 
+  # Sites we never fetch: they block bots, need a login, or answer with a sign-in page or
+  # a generic title ("TikTok - Make Your Day") that would make a wrong card. Their links
+  # show a LinkLabel ("Canva design"). A host matches itself and its subdomains. Instagram
+  # isn't here: posts and reels give a good preview.
+  SKIP_HOSTS = %w[
+    facebook.com fb.watch threads.net x.com twitter.com t.co tiktok.com linkedin.com
+    canva.link canva.com docs.google.com drive.google.com mail.google.com meet.google.com
+    zoom.us icloud.com dropbox.com notion.so notion.site
+  ].freeze
+
   validates :status, inclusion: { in: STATUSES }
   validates :url, presence: true, length: { maximum: MAX_URL_LENGTH }
 
@@ -22,9 +32,16 @@ class LinkPreview < ApplicationRecord
             .select { |url| url.length <= MAX_URL_LENGTH }.uniq.first(MAX_PER_TEXT)
   end
 
+  def self.fetchable?(url)
+    host = URI.parse(url).host.to_s.downcase
+    host.present? && SKIP_HOSTS.none? { |skip| host == skip || host.end_with?(".#{skip}") }
+  rescue URI::InvalidURIError
+    false
+  end
+
   # Queues a fetch for each link with no preview yet, or an old one.
   def self.request(urls)
-    urls.each do |url|
+    urls.select { |url| fetchable?(url) }.each do |url|
       preview = find_or_create_by!(url: url)
       LinkPreviewJob.perform_later(preview) if preview.due?
     rescue ActiveRecord::RecordNotUnique
@@ -32,7 +49,10 @@ class LinkPreview < ApplicationRecord
     end
   end
 
+  # Ready previews by URL. A site added to SKIP_HOSTS stops showing cards at once, even
+  # for previews fetched before.
   def self.lookup(urls)
+    urls = urls.select { |url| fetchable?(url) }
     return {} if urls.empty?
 
     ready.where(url: urls).index_by(&:url)

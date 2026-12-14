@@ -3,16 +3,8 @@
 # rendering never waits on another site. YouTube thumbnails have a fixed address, so the
 # email can show one without a fetch.
 class LinkEmbed < Data.define(:provider, :url, :embed_url, :height, :label, :thumbnail_url)
-  LABEL_PATH_LIMIT = 32
-
   PROVIDERS = {
     spotify: "Spotify", youtube: "YouTube", apple_music: "Apple Music", apple_podcasts: "Apple Podcasts"
-  }.freeze
-
-  # Other sites people share music from: a label, no player.
-  LABEL_ONLY = {
-    "spotify.link" => "Listen on Spotify", "soundcloud.com" => "Listen on SoundCloud",
-    "on.soundcloud.com" => "Listen on SoundCloud", "bandcamp.com" => "Listen on Bandcamp"
   }.freeze
 
   YOUTUBE_HOSTS = %w[youtube.com www.youtube.com m.youtube.com music.youtube.com].freeze
@@ -26,23 +18,10 @@ class LinkEmbed < Data.define(:provider, :url, :embed_url, :height, :label, :thu
     spotify(uri) || youtube(uri) || apple(uri)
   end
 
-  # The words to show for a link: the provider for a player link, else the site and the
-  # start of its path, never the query string.
+  # The words to show for a link: the provider for a player link, else LinkLabel, which
+  # reads the URL. Never the query string.
   def self.label(url)
-    if (embed = self.for(url))
-      return embed.label
-    end
-
-    uri = parse(url)
-    return url.to_s unless uri
-
-    host = uri.host.delete_prefix("www.")
-    return LABEL_ONLY[host] if LABEL_ONLY[host]
-    return "Listen on Bandcamp" if host.end_with?(".bandcamp.com")
-
-    path = CGI.unescape(uri.path.to_s).delete_suffix("/")
-    path = "#{path[0, LABEL_PATH_LIMIT]}…" if path.length > LABEL_PATH_LIMIT
-    "#{host}#{path}"
+    self.for(url)&.label || LinkLabel.for(url)
   end
 
   def self.parse(url)
