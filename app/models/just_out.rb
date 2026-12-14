@@ -10,9 +10,8 @@ class JustOut
   RECENT = 7.days
   MAX_COVERS = 4
   CLUB_COVERS = 3
-  MAX_PHOTOS = 4
 
-  Summary = Data.define(:answers, :names, :photos)
+  Summary = Data.define(:answers, :names, :photos, :glimpse)
 
   attr_reader :club
 
@@ -40,14 +39,15 @@ class JustOut
     covers.any?
   end
 
-  # How many real answers the issue had, the first names of who wrote them, and a few of its
-  # photos, picked at random on each visit.
+  # How many real answers the issue had, the first names of who wrote them, one written
+  # answer to quote (Scrapbook#glimpses) and a few of its photos, everyone's first before
+  # anyone's second (Scrapbook#cover_collages), picked fresh on each visit.
   def summary(issue)
     scrapbook = scrapbooks.fetch(issue.club_id)
     answers = scrapbook.answers.where(issue_questions: { issue_id: issue.id })
     names = Member.where(id: answers.select(:member_id)).order(:id).map(&:first_name)
-    photos = scrapbook.photos.where("issues.id = ?", issue.id).reorder(Arel.sql("RANDOM()")).limit(MAX_PHOTOS).to_a
-    Summary.new(answers: answers.count, names: names, photos: photos)
+    photos = scrapbook.cover_collages.fetch(issue.id, [])
+    Summary.new(answers: answers.count, names: names, photos: photos, glimpse: scrapbook.glimpses[issue.id])
   end
 
   private
