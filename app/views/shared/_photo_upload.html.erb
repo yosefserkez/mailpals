@@ -19,7 +19,8 @@
   order_name = "answers[#{question_id}][order][]"
   removing = removing.map(&:to_s)
   row = "ml-0 flex shrink-0 snap-start flex-col gap-1"
-  # photo-tile and photo-add: hooks for the Up next card, which makes them square (.deck-card).
+  # Add photo is a square as tall as the photos. photo-tile and photo-add: hooks for the Up
+  # next card, which makes both smaller (.deck-card).
   tile = "photo-tile relative flex h-40 min-w-[9rem] justify-center overflow-hidden rounded bg-ink/5"
   saved_captions = answer.persisted? ? answer.photo_captions : {}
   draft_captions = draft ? draft.photo_captions : {}
@@ -48,7 +49,7 @@
       caption box under it. Add photo sits outside the row, so it never scrolls away. %>
   <%# min-w-0: a grid item would otherwise grow to the whole row and widen the page. %>
   <div class="flex min-w-0 items-start gap-3">
-    <div class="photo-add h-40 w-24 shrink-0" data-photo-upload-target="add">
+    <div class="photo-add h-40 w-40 shrink-0" data-photo-upload-target="add">
       <input type="file" id="<%= input_id %>" name="answers[<%= question_id %>][images][]" accept="image/*" multiple
              class="peer !sr-only" data-photo-upload-target="picker" data-action="change->photo-upload#pick">
       <label for="<%= input_id %>" class="grid h-full w-full cursor-pointer place-items-center rounded border-2 border-dashed border-faint text-center text-xs text-muted hover:border-ink peer-focus-visible:ring-2">
