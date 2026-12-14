@@ -60,18 +60,19 @@ class PhotoCaptionsTest < ActionDispatch::IntegrationTest
     assert_nil Answer.find_by(member: @bob, issue_question: @question)&.photo_captions&.values&.first
   end
 
-  test "the issue page, the viewer and the email show the caption with the name" do
+  test "the issue page and the email name the sender once above the photos; the viewer shows both" do
     blob_id = upload
     post club_issue_reply_path(@club, @issue), params: captions(blob_id, "Top of the hill")
     get club_issue_path(@club, @issue)
-    assert_select "figure figcaption", text: "#{@bob.display_name} Top of the hill" do
-      assert_select "strong", @bob.display_name
-    end
+    assert_select "[data-photo-sender]", text: @bob.display_name
+    assert_select "figure figcaption", text: "Top of the hill"
     assert_select "#answer-#{Answer.find_by!(member: @bob, issue_question: @question).id} .bg-amber-50", count: 0, message: "no name bar without words"
     assert_select "button[data-photo-caption=?][data-photo-text=?]", @bob.display_name, "Top of the hill"
 
     message = IssueMailer.deliver_issue(@bob, @issue).tap(&:deliver_now)
-    assert_match %r{<strong[^>]*>#{@bob.display_name}</strong> Top of the hill}, message.html_part.body.to_s
+    html = Nokogiri::HTML(message.html_part.body.to_s)
+    assert_equal [ @bob.display_name ], html.css("[data-photo-sender]").map { |node| node.text.strip }
+    assert html.css("p").any? { |node| node.text.strip == "Top of the hill" }
   end
 
   test "the form shows each photo whole in a sideways row, with its caption box under it" do
@@ -92,14 +93,14 @@ class PhotoCaptionsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a photo answer shows no words of its own, only a name and caption under each photo" do
+  test "a photo answer shows no words of its own, only the name above and a caption under each photo" do
     blob_id = upload
     post club_issue_reply_path(@club, @issue), params: captions(blob_id, "Mine")
     answer = Answer.find_by!(member: @bob, issue_question: @question)
     answer.update_columns(content: "Old words")
     get club_issue_path(@club, @issue)
     assert_no_match "Old words", response.body
-    assert_select "figcaption", text: "#{@bob.display_name} Mine"
+    assert_select "figcaption", text: "Mine"
   end
 
   test "the migration moves an older photo answer's words to its first photo's caption" do

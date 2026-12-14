@@ -54,7 +54,14 @@ The wall of covers keeps its square. With photos, the collage; without, the squa
 glimpse instead of ✉️ (the answer, clamped, and the name). Still one link per issue. 🦗 stays
 for an issue nobody wrote in.
 
+## Photo rows on the issue page: the name once
+
+A row of one person's photos repeated their name under every photo. The name now sits once
+above their photos (`[data-photo-sender]`), and each photo has only its caption under it. Same
+in Stack and in the email. The full-screen viewer still shows name and caption together, since
+there a photo is on its own.
+
 ## Not doing
 
 - No AI summaries or "highlights". A real answer, as written, is the glimpse.
-- No email change.
+- No other email change: covers are web only.
