@@ -39,12 +39,13 @@ through them.
   today's card: the top line (club, issue, when it goes out, and the pill), the question as the
   heading, the field (`answers/_field`, drafts and photos), Skip for now, Save and next,
   and the answered count.
-- **The next two fan out to the right behind it**, like a hand of cards, as blank sheets in the
+- **The next two fan out to the right behind it**, each a little shorter, as blank sheets. Offsets, not tilts, so the top card keeps the full
+  width and the sheets step 12px into the page's side padding, on screen on any phone in the
   card's own `sheet` and `rule` tokens, so it reads the same in light and dark. The rest
   wait out of sight. Behind cards are `inert`: no taps, no tab stops, nothing read aloud.
-- **It's a circle.** Swipe left, Skip for now, → or the right arrow key moves the top card
-  to the back and shows the next. After the last card comes the first again. Swipe right,
-  ← or the left arrow key brings back the one before. So a member can look ahead and go
+- **It's a circle.** A swipe either way, Skip for now, the pill's › or the right arrow key
+  moves the top card to the back and shows the next. After the last card comes the first
+  again. The pill's ‹ or the left arrow key brings back the one before. So a member can look ahead and go
   back to answer an earlier question.
 - **Nothing under the deck.** The fan shows there's more. Where you are lives in one
   narrow pill in the card's top corner, "‹ 3 of 14 ›": the card's place among everything
@@ -65,16 +66,20 @@ through them.
 
 ## Gestures and buttons
 
-Skip for now is the button for going on (44px). Going back is a swipe right, or a drag
-with a mouse. Arrow keys work too, unless the focus is in a field or the photo
+Skip for now and the pill's › go on; the pill's ‹ goes back (each 44px to tap). Arrow keys
+work too, unless the focus is in a field or the photo
 viewer is open.
 
 A swipe is only a clearly sideways drag (more sideways than down, past a few pixels).
 Anything else is left to the browser, so the page still scrolls up and down over the card
 (`touch-action: pan-y`). Drags that start in a field, a choice, the draft chip or the photo
 row are never swipes: those are typing, picking, and moving photos. A swipe that starts on
-a link or button doesn't also tap it. The card follows the finger, then flies off or springs
-back. With reduced motion it just changes.
+a link or button doesn't also tap it. It works like a pile of photos you flick through: the card
+follows the finger, tilting from its bottom edge, and the next card shows underneath. Let
+go far enough (a quarter of the card, at most 90px) or flick it fast, and it keeps going
+the way it was thrown, off the edge of the screen, and goes to the back. Otherwise it
+springs back. `#up-next` reaches the screen's edges and clips there, so the page never
+scrolls sideways. With reduced motion it just changes.
 
 ## Without JavaScript
 

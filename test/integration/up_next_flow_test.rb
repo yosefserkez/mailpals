@@ -56,7 +56,7 @@ class UpNextFlowTest < ActionDispatch::IntegrationTest
     total = UpNext.new(users(:bob)).cards.size
     get clubs_path
     assert_select "#up-next [data-deck-card]", count: UpNext::DECK_SIZE
-    assert_select "#up-next .up-next-deck.fanned"
+    assert_select "#up-next [data-deck-place=behind-1]"
     assert_select "#up-next [data-up-next-target=nav]", count: 0
     assert_not_includes response.body, "#{total} to answer in all"
   end

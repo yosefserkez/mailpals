@@ -1,9 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Up next on home: a deck of question cards (clubs/_up_next). The top card is the one to
-// answer; the next two peek out behind it. The deck is a circle: swipe left, Skip for now,
-// → or the right arrow key sends the top card to the back; swipe right, ← or the left
-// arrow key brings back the one before. Every card keeps its form in the page, just out
+// answer; the next two peek out behind it. The deck is a circle. A swipe works like a deck
+// of photos: the card tilts as it follows the finger and, let go far or fast enough, flies
+// off the screen the way it was thrown and goes to the back. Skip for now, the pill's ›
+// and the right arrow key do the same; the pill's ‹ and the left arrow key bring back the
+// one before. Every card keeps its form in the page, just out
 // of sight, so its draft keeps saving while it waits.
 //
 // Without JavaScript only the top card is used and Skip for now reloads home with skip[].
@@ -16,6 +18,8 @@ import { Controller } from "@hotwired/stimulus"
 const PLACES = ["top", "behind-1", "behind-2"]
 const TURN_MS = 260
 const DRAG_START_PX = 10
+// A quick flick turns the deck even when it's short (px per ms).
+const FLICK_SPEED = 0.5
 // Drags that start here are typing, picking or moving photos, never a turn of the deck.
 const NOT_A_SWIPE = "textarea, input, select, label, summary, details, [contenteditable], [data-photo-strip], [data-controller~='photo-upload']"
 
@@ -91,7 +95,7 @@ export default class extends Controller {
 
   // Forward: the top card flies off to the left and slides in behind. Back: the one before
   // flies in from the left onto the top.
-  turn(step) {
+  turn(step, thrown = "left") {
     const cards = this.cardTargets
     const leaving = this.topCard
     const hadFocus = leaving.contains(document.activeElement)
@@ -102,7 +106,8 @@ export default class extends Controller {
     clearTimeout(this.landing)
     cards.forEach((card) => card.removeAttribute("data-leaving"))
     if (animate && step > 0) {
-      leaving.dataset.leaving = "left"
+      leaving.style.transform = ""
+      leaving.dataset.leaving = thrown
     } else if (animate) {
       arriving.dataset.dragging = ""
       arriving.dataset.leaving = "left"
@@ -154,13 +159,17 @@ export default class extends Controller {
       if (Math.abs(dx) < Math.abs(dy) * 1.5) return this.stopListening()
       drag.moving = true
       drag.card.dataset.dragging = ""
+      this.deckTarget.dataset.revealing = ""
       window.getSelection()?.removeAllRanges()
       try { drag.card.setPointerCapture(drag.id) } catch (_) { /* the pointer is already gone */ }
     }
 
     event.preventDefault()
     drag.dx = dx
-    drag.card.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`
+    drag.speed = (dx - (drag.lastDx || 0)) / Math.max(1, event.timeStamp - (drag.lastAt || event.timeStamp - 16))
+    drag.lastDx = dx
+    drag.lastAt = event.timeStamp
+    drag.card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`
   }
 
   pointerUp(event) {
@@ -170,10 +179,16 @@ export default class extends Controller {
     if (!drag.moving) return
 
     delete drag.card.dataset.dragging
-    drag.card.style.transform = ""
+    delete this.deckTarget.dataset.revealing
     this.swallowNextClick()
     const far = Math.min(90, drag.card.offsetWidth * 0.25)
-    if (event.type === "pointerup" && Math.abs(drag.dx) > far) this.turn(drag.dx < 0 ? 1 : -1)
+    const flicked = Math.abs(drag.speed || 0) > FLICK_SPEED && Math.sign(drag.speed) === Math.sign(drag.dx)
+    if (event.type === "pointerup" && (Math.abs(drag.dx) > far || (flicked && Math.abs(drag.dx) > 30))) {
+      // On from where the finger let go, the way it was thrown.
+      this.turn(1, drag.dx < 0 ? "left" : "right")
+    } else {
+      drag.card.style.transform = ""
+    }
   }
 
   stopListening() {
