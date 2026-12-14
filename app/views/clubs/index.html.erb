@@ -1,60 +1,22 @@
-<%= render "shared/push_toggle" %>
-<%= render "awaiting_answer" %>
-
- <%= turbo_frame_tag "clubs" do %>
-  <div class="mb-4 flex flex-col md:grid md:grid-cols-2 md:flex-row md:items-center justify-between gap-8 md:gap-4">
-    <%= link_to new_club_path, class: "frame button outline p-4 flex flex-grow flex-col items-center justify-center", data: { turbo_frame: "_top" } do %>
-      <p class="flex items-center"> <%= icon 'plus', class: 'w-10' %> Create a club</p>
-    <% end %>
-    <%= form_tag clubs_path, 
-        method: :get, 
-        class: "flex items-center gap-2 self-end justify-end", 
-        data: { 
-          controller: "auto-submit",
-          action: "change->auto-submit#submit"
-        }  do %>
-      <%= label_tag :sort_by, "Sort by:", class: "text-sm font-medium" %>
-      <%= select_tag :sort_by, 
-          sort_options_for_select,
-          class: "rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-      %>
-    <% end %>
-  </div>
-  <div class="grid gap-4 md:grid-cols-2 h-full">
-    <%= render @active_clubs %>
-  </div>
-
-  <% if @inactive_clubs.any? %>
-    <div data-controller="disclosure" class="mt-8">
-      <button data-action="disclosure#toggle"
-              class="flex items-center gap-2 text-gray-600 hover:text-gray-900"
-              aria-expanded="false"
-              aria-controls="inactive-clubs-panel">
-        <span>Paused clubs</span>
-        <svg data-disclosure-target="icon" 
-            class="w-4 h-4 transition-transform duration-300" 
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-            aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      <div data-disclosure-target="content" 
-          id="inactive-clubs-panel" 
-          class="mt-2" 
-          role="region">
-        <div class="grid gap-4 md:grid-cols-2 h-full mt-4 pb-4">
-          <%= render @inactive_clubs %>
-        </div>
-      </div>
-    </div>
-  <% end %>
-
-  <% if @active_clubs.empty?%>
-    <p class="text-center text-[var(--secondary-color)]">No clubs yet</p>
-      <p class="text-center">
-        <%= link_to 'Create a club', new_club_path, class: "font-bold"%> and invite a few friends.
-      </p>
-    <% end %>
+<%# Home. Pending invites, then Up next (a deck of question cards), Just out (the newest
+    newsletter), one tip for a new member, and the clubs list. The app lives in the menu and Account settings (accounts/_app). %>
+<% if @clubs_list.pending.any? %>
+  <section id="pending-invites" class="mb-6 grid gap-3">
+    <%= component "section_label", title: "Invites" %>
+    <%= render partial: "clubs/pending_club", collection: @clubs_list.pending, as: :club %>
+  </section>
 <% end %>
+
+<% if @clubs_list.lines.any? %>
+  <div id="up-next-section" class="mb-6">
+    <%= render "clubs/up_next", up_next: @up_next, saved: flash[:up_next_saved].present?,
+               focus: flash[:up_next_saved].present? || params[:skip].present? || params[:question].present? || @failed.present?, failed: @failed %>
+  </div>
+<% end %>
+
+<%= render "clubs/just_out", just_out: JustOut.new(current_user) %>
+
+<%= render "clubs/tip" %>
+
+<%= render "clubs/clubs_list", clubs_list: @clubs_list %>
+

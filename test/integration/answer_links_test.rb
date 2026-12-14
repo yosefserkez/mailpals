@@ -37,7 +37,7 @@ class AnswerLinksTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "#app-handoff-banner[data-app-handoff-path-value=?]", answer_link_path(token: @token)
-    assert_select "form[data-answer-draft-key-value=?]", "mailpals:answer-draft:#{users(:bob).id}:#{@issue.id}"
+    assert_select "form[data-answer-draft-url-value=?]", answer_link_draft_path(token: @token)
     assert_equal 1, AnalyticsEvent.where(name: "answer_link_opened").count
   end
 

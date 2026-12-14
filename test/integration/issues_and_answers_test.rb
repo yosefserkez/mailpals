@@ -37,9 +37,14 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     get club_issue_path(@club, @issue)
     assert_response :success
     assert_select "h1", "Alice's Club"
-    assert_select "h3", @question.prompt
-    assert_select "div", /Bob's big week/
-    assert_select "button", /Comments \(0\)/
+    assert_select "[data-masthead] h1", "Alice's Club"
+    # No breadcrumb: the club's name is the way up, the logo the way home.
+    assert_select "[data-masthead] h1 a[href=?]", club_issues_path(@club)
+    assert_select "nav[aria-label=Breadcrumb]", count: 0
+    assert_select "h2", @question.prompt
+    assert_select "[data-answer-words]", /Bob's big week/
+    assert_select "[data-comment-thread] button", "Reply"
+    assert_select "[data-comment]", count: 0
   end
 
   test "issue edit for owner" do
@@ -63,6 +68,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     get club_issue_new_reply_path(@club, @issue)
     assert_response :success
     assert_select "h1", "Answering as Bob Member"
+    assert_select "[data-answer-header] a[data-club-link][href=?]", club_issues_path(@club)
     assert_select "form[action=?]", club_issue_answers_path(@club, @issue) do
       assert_select "textarea[name=?]", "answers[#{@question.id}][content]"
     end
@@ -95,12 +101,51 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
   end
 
   test "post reply to an existing answer after delivery is rejected" do
-    create_answer(@bob_member, @question, content: "v1")
+    answer = create_answer(@bob_member, @question, content: "v1")
     @issue.update_column(:sent_at, Time.current)
     sign_in_as @bob
     post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "late" } } }
-    assert_response :unprocessable_entity
-    assert_match "This issue already went out, so you can't change your answer.", response.body
+    assert_redirected_to club_issue_path(@club, @issue)
+    assert_equal "This issue already went out, so its answers are final.", flash[:alert]
+    assert_equal "v1", answer.reload.content
+  end
+
+  test "a first answer to a sent issue is refused" do
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    assert_no_difference "Answer.count" do
+      post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "late" } } }
+    end
+    assert_redirected_to club_issue_path(@club, @issue)
+  end
+
+  test "the answer form for a sent issue goes back to the issue" do
+    create_answer(@bob_member, @question, content: "v1")
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    get club_issue_edit_reply_path(@club, @issue)
+    assert_redirected_to club_issue_path(@club, @issue)
+    get club_issue_new_reply_path(@club, @issue)
+    assert_redirected_to club_issue_path(@club, @issue)
+  end
+
+  test "deleting answers to a sent issue is refused" do
+    create_answer(@bob_member, @question, content: "v1")
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    assert_no_difference "Answer.count" do
+      delete club_issue_answer_path(@club, @issue, @bob_member.answers.first)
+    end
+    assert_redirected_to club_issue_path(@club, @issue)
+  end
+
+  test "a sent issue's card offers no answer edits" do
+    create_answer(@bob_member, @question, content: "v1")
+    @issue.update_column(:sent_at, Time.current)
+    sign_in_as @bob
+    get club_issues_path(@club)
+    assert_select "a[href=?]", club_issue_new_reply_path(@club, @issue), count: 0
+    assert_select "a[href=?]", club_issue_edit_reply_path(@club, @issue), count: 0
   end
 
   test "answer show page" do
@@ -108,7 +153,7 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @alice
     get club_issue_answer_path(@club, @issue, answer)
     assert_response :success
-    assert_select "p", @question.prompt
+    assert_select "h1", @question.prompt
     assert_select "form[action=?]", club_issue_answer_comments_path(@club, @issue, answer)
   end
 
@@ -129,7 +174,9 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     sign_in_as @alice
     post club_issue_answer_comments_path(@club, @issue, answer), params: { comment: { content: "Streamed" } }, as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[action=prepend][target=?]", "comments-#{answer.id}"
+    assert_select "turbo-stream[action=replace][target=?]", "comment-thread-#{answer.id}"
+    assert_includes response.body, "Streamed"
+    assert_match(/<details[^>]*open/, response.body, "the thread opens to show the new reply")
   end
 
   test "own comment does not send a notification" do
@@ -197,6 +244,54 @@ class IssuesAndAnswersTest < ActionDispatch::IntegrationTest
     assert_redirected_to club_issues_url(@club)
   end
 
+
+  test "each photo question has its own picker" do
+    photo_question = @issue.issue_questions.find_by!(section: "photo_wall")
+    sign_in_as @bob
+    get club_issue_new_reply_path(@club, @issue)
+    assert_response :success
+    input_id = "answer_photos_#{photo_question.id}"
+    assert_select "input[type=file][id=?]", input_id, count: 1
+    assert_select "label[for=?]", input_id
+    assert_select "input[type=file][name]", count: 1 # the hidden carrier input, not the picker, is named
+  end
+
+  test "each saved photo has its own remove switch on the edit form" do
+    answer = photo_answer_for(@bob_member)
+    answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "two.png", content_type: "image/png")
+    sign_in_as @bob
+    get club_issue_edit_reply_path(@club, @issue)
+    assert_response :success
+    answer.images.each do |photo|
+      assert_select "input[type=checkbox][name='photo_ids_to_delete[]'][value=?]", photo.id.to_s, count: 1
+      assert_select "label[for=?]", "remove_photo_#{photo.id}"
+    end
+  end
+
+  test "a rejected save keeps the words the member typed" do
+    photo_question = @issue.issue_questions.find_by!(section: "photo_wall")
+    file = Rack::Test::UploadedFile.new(StringIO.new("just text"), "text/plain", original_filename: "notes.txt")
+    sign_in_as @bob
+    post club_issue_reply_path(@club, @issue), params: { answers: { @question.id => { content: "Keep me please" }, photo_question.id => { images: [ file ] } } }
+    assert_response :unprocessable_entity
+    assert_select "textarea", text: "Keep me please"
+    assert_select "#answer_errors_#{photo_question.id}", text: /must be JPEG, PNG, WebP, GIF or HEIC files/
+  end
+
+  test "a photo answer names its sender once, above the photos, and each photo its caption" do
+    answer = photo_answer_for(@bob_member)
+    answer.images.attach(io: StringIO.new(PNG_BYTES), filename: "two.png", content_type: "image/png")
+    first, second = answer.images_attachments.order(:id).to_a
+    answer.update!(photo_captions: { first.blob_id.to_s => "Beach day" })
+    sign_in_as @bob
+    get club_issue_path(@club, @issue)
+    assert_response :success
+    assert_select "#answer-#{answer.id} img", count: 2
+    assert_select "#answer-#{answer.id} [data-photo-sender]", count: 1, text: @bob_member.display_name
+    assert_select "#answer-#{answer.id} figcaption", count: 1, text: "Beach day"
+    assert_select "#answer-#{answer.id} button[data-photo-caption=?]", @bob_member.display_name, count: 2
+    assert_equal 1, response.body.scan("Beach day").size - css_select("[data-photo-text='Beach day']").size
+  end
 
   test "deliver refuses to send an issue twice" do
     sign_in_as @alice

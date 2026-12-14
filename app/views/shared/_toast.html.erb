@@ -1,17 +1,20 @@
-<div id="toast-container"
-     class="fixed top-4 right-2 lg:right-4 z-50">
+<%# What just happened, for a few seconds, top right. A note that should stay on the page
+    is a notice (shared/components/_notice). The bar's colour says how it went. %>
+<div id="toast-container" class="fixed right-2 top-4 z-50 grid max-w-[calc(100vw-1rem)] gap-2 lg:right-4">
   <% flash.each do |type, message| %>
+    <% next if type == "up_next_saved" # the Up next card shows its own "✓ Saved" %>
     <% if type == "confetti" %>
       <div data-controller="confetti"></div>
     <% else %>
-      <div class="mb-2 p-4 shadow-lg border flex justify-between items-center gap-4 bg-[var(--bg-color)] <%= toast_class_for(type) %>"
-          data-controller="toast"
-          data-toast-auto-dismiss-value="5000"
-          data-toast-target="message">
-        <p class="text-sm"><%= simple_format(message) %></p>
-        <button class="ml-auto p-1 rounded-full text-gray-600"
+      <div class="flex w-80 max-w-full items-start gap-3 rounded-lg border border-l-4 border-rule bg-sheet p-4 text-sm text-ink shadow-lg shadow-ink/10 <%= toast_class_for(type) %>"
+           role="status"
+           data-controller="toast"
+           data-toast-auto-dismiss-value="5000"
+           data-toast-target="message">
+        <div class="min-w-0 flex-1"><%= simple_format(message, {}, wrapper_tag: "p") %></div>
+        <button type="button" class="-m-1 rounded-full p-1 text-muted hover:text-ink" aria-label="Close"
                 data-action="click->toast#close">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>

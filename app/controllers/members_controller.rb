@@ -5,9 +5,12 @@ class MembersController < ApplicationController
   before_action :require_verified_email, only: %i[new create resend_invitation accept]
   include MembersHelper
 
+  HELD_NOTICE = "Saved. This invitation goes out once we've had a quick look."
+
   throttle only: :create, to: 20, within: 10.minutes, per: :user
   throttle only: :create, to: 60, within: 1.hour, per: :ip
   throttle only: :resend_invitation, to: 10, within: 10.minutes, per: :user
+  guard_form only: :create
 
   # GET /members or /members.json
   def index
@@ -43,12 +46,16 @@ class MembersController < ApplicationController
 
     respond_to do |format|
       if @member.persisted?
+        # A held invitation (InviteLimits.hold?) is saved but waits for us before it's sent.
+        notice = @member.invitation_held_at ? HELD_NOTICE : "Invitation sent."
         format.turbo_stream do
+          flash.now[:notice] = notice if @member.invitation_held_at
           render turbo_stream: [
-            turbo_stream.append("members-table-body", partial: "members/member", locals: { member: @member })
-          ]
+            turbo_stream.append("members-table-body", partial: "members/member", locals: { member: @member }),
+            (turbo_stream.update("flash", partial: "shared/toast") if @member.invitation_held_at)
+          ].compact
         end
-        format.html { redirect_to club_members_url(@club), notice: "Invitation sent." }
+        format.html { redirect_to club_members_url(@club), notice: notice }
       else
         flash.now[:alert] = @member.errors.full_messages.join("\n")
         format.turbo_stream do
@@ -67,9 +74,19 @@ class MembersController < ApplicationController
     @member = @club.members.find(params[:id])
     authorize! @member, to: :update?
 
-    if member_params[:role].present? && Member.roles[member_params[:role]] > Member.roles[@member.role]
-      flash.now[:alert] = "You can't make #{@member.display_name} an owner."
-      params[:member].delete(:role)
+    # A refused role change saves nothing and says only why: never "updated" beside it.
+    if (refusal = role_change_refusal(member_params[:role]))
+      flash.now[:alert] = refusal
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.update("flash", partial: "shared/toast"),
+            turbo_stream.replace(@member, partial: "members/member", locals: { member: @member })
+          ]
+        end
+        format.html { redirect_to club_members_path(@club), alert: refusal }
+      end
+      return
     end
 
     if @member.update(member_params)
@@ -149,6 +166,8 @@ class MembersController < ApplicationController
 
     if @member.active?
       redirect_to club_members_path(@club), alert: "#{@member.display_name} has already joined."
+    elsif @member.invitation_held_at
+      redirect_to club_members_path(@club), notice: HELD_NOTICE
     elsif @member.invitation_sent_at&.after?(InviteLimits::RESEND_COOLDOWN.ago)
       redirect_to club_members_path(@club), alert: "An invitation went out less than an hour ago. Try again later."
     else
@@ -162,6 +181,24 @@ class MembersController < ApplicationController
   # Only allow a list of trusted parameters through.
   def member_params
     params.require(:member).permit(:display_name, :user_email, :role, hidden_member_ids: [])
+  end
+
+  # Why a role change can't happen, or nil when it can (or there's none). You can't give
+  # anyone a role above your own (only an owner makes an owner), change the role of
+  # someone above you, or, as a plain member, change roles at all: members may edit their
+  # own row, so this is what stops them promoting themselves.
+  def role_change_refusal(role)
+    return if role.blank? || role == @member.role
+
+    actor = @club.membership(current_user)
+    rank = ->(name) { Member.roles.fetch(name.to_s) }
+    if !Member.roles.key?(role) || !actor&.can_manage?
+      "You can't change #{@member.display_name}'s role."
+    elsif rank.(role) > rank.(actor.role)
+      "Only an owner can make someone an #{role}."
+    elsif rank.(@member.role) > rank.(actor.role)
+      "Only an owner can change an owner's role."
+    end
   end
 
   # The inviter can't grant a role above their own, so only an owner can add an owner.

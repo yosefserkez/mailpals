@@ -4,22 +4,44 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
   test "landing page renders for a visitor" do
     get root_path
     assert_response :success
-    assert_select "h1", /Private group newsletters/
-    assert_select "a[href=?]", sign_up_path, text: "Start for Free"
+    assert_select "h1", "A letter your people write together."
+    assert_select "a[href=?]", sign_up_path, text: "Start a club", count: 2
     assert_select "a[href=?]", sign_in_path, text: "Sign in"
     assert_select "link[rel=stylesheet][href*=tailwind]"
+    assert_select "meta[name=description]"
+    assert_select "meta[property='og:title']"
   end
 
-  test "landing page shows My Clubs when signed in" do
+  test "landing page shows a sample issue and a question without JavaScript" do
+    get root_path
+    assert_select "figure[aria-label*='sample issue']", text: /The Sunday Table/
+    assert_select "[data-shuffle-target=item]", text: /strongly believed as a kid/
+    assert_select "button[data-shuffle-target=button][hidden]"
+  end
+
+  test "landing page offers the app and says how to add it" do
+    get root_path
+    assert_select "h2", "On your home screen, too"
+    assert_select "[data-controller=install-banner][hidden] button", "Add to home screen"
+    assert_select "a[href='#add-to-home-screen']", "How to add it"
+    assert_select "footer#add-to-home-screen" do
+      assert_select "img[alt=MailPals]"
+      assert_select "dt", "iPhone and iPad"
+      assert_select "dt", "Android"
+    end
+  end
+
+  test "landing page sends a signed-in member to their clubs" do
     sign_in_as users(:alice)
     get root_path
     assert_response :success
-    assert_select "a[href=?]", clubs_path, text: "My Clubs"
+    assert_select "a[href=?]", clubs_path, text: "Go to your clubs", count: 2
+    assert_select "a[href=?]", sign_up_path, count: 0
   end
 
   test "landing page footer links to the source code" do
     get root_path
-    assert_select "footer a[href=?]", "https://github.com/yosefserkez/mailpals", text: /Open source/
+    assert_select "footer a[href=?]", "https://github.com/yosefserkez/mailpals", text: "Source on GitHub"
   end
 
   test "footer links to the source code for a signed in user" do
@@ -46,9 +68,9 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
 
   test "www host redirects to the canonical domain" do
     host! "www.mailpals.net"
-    get "/clubs?sort_by=title_asc"
+    get "/clubs"
     assert_response :moved_permanently
-    assert_equal "https://mailpals.net/clubs?sort_by=title_asc", response.location
+    assert_equal "https://mailpals.net/clubs", response.location
   end
 
   test "updates require sign in" do

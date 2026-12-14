@@ -3,6 +3,7 @@ class RegistrationsController < ApplicationController
   before_action :set_session, only: :new
 
   throttle only: :create, to: 5, within: 1.hour, per: :ip
+  guard_form only: :create
 
   def new
     redirect_to clubs_path if Current.user
@@ -13,7 +14,10 @@ class RegistrationsController < ApplicationController
     # Unverified until the user follows the emailed link, so nobody can claim an address they don't own.
     @user = User.new(user_params.merge(verified: false))
 
-    if @user.save
+    if DisposableEmail.match?(@user.email)
+      flash.now[:alert] = "Please use your everyday email address. Throwaway inboxes can't start or join clubs."
+      render :new, status: :unprocessable_entity
+    elsif @user.save
       session_record = @user.sessions.create!
       cookies.signed.permanent[:session_token] = { value: session_record.id, httponly: true }
 

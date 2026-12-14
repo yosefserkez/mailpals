@@ -30,6 +30,11 @@
     <%= f.label :timezone, class: "block font-medium mb-1" %>
     <%= f.time_zone_select :timezone, nil, { include_blank: true }, class: "input w-full" %>
   </div>
+  <div>
+    <%= f.label :club_limit, "Club limit", class: "block font-medium mb-1" %>
+    <%= f.number_field :club_limit, min: 0, placeholder: "default", class: "input w-40" %>
+    <p class="text-gray-500 mt-1">How many clubs they can own. Blank means the default: <%= ClubLimits::STARTER %>, or <%= ClubLimits::PROVEN %> once one of their clubs is proven. They own <%= @user.owned_clubs.count %>.</p>
+  </div>
   <label class="flex items-center gap-2">
     <%= f.check_box :verified %> Verified
   </label>

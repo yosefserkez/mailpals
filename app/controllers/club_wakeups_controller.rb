@@ -10,7 +10,7 @@ class ClubWakeupsController < ApplicationController
 
   def create
     @club.wake_by(@member)
-    redirect_to root_path, notice: "☀️ #{@club.title} is awake! A new issue is open."
+    redirect_to root_path, notice: "#{@club.title} is awake! A new issue is open."
   end
 
   private

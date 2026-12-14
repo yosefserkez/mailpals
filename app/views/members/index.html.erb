@@ -1,46 +1,58 @@
-<div class="w-full">
-  <h3 class="mt-2">Members</h3>
-  <div id="members-table-body">
-    <%= render @members %>
-  </div>
-
-  <% if allowed_to?(:manage?, @club) %>
-    <div class="">
-      <%= render 'shared/modal',
-                 modal_id: 'new-member-modal',
-                 button_classes: 'button secondary mt-4',
-                 button_text: '+ Invite Member',
-                 title: 'Invite a member',
-                 content: tag.div(render('form', member: @club.members.build), id: 'new_member_form') %>
+<% content_for :title, "Members · #{@club.title}" %>
+<div class="space-y-12">
+  <section>
+    <%= component "page_header", title: "Members", level: 2 %>
+    <div id="members-table-body" class="rows -mt-2">
+      <%= render @members %>
     </div>
+  </section>
 
-    <div class="my-12">
-      <h3 class="mt-2">Invite Link</h3>
-      <p class="subtitle">Share this link with friends you want in the club. Anyone with the link can join, so keep it
-        among people you know.</p>
-      <div class="flex">
-        <input type="text" value="<%= @club.invite_code_url %>" class="flex-grow border !rounded-r-none px-3 py-2 bg-gray-100" readonly>
-        <button onclick="copyInviteLink()" class="button secondary !rounded-l-none">Copy</button>
-      </div>
-    </div>
-  <% end %>
-
-  <div class="my-12">
-    <h3 class="mt-2">Display Name</h3>
-    <p class="subtitle">Your name next to your answers and comments in this club. You can use a different name in each
-      club.</p>
-    <%= form_with(model: [@club, @club.membership(current_user)], local: true) do |form| %>
-      <%= form.text_field :display_name, class: "w-full border rounded px-3 py-2 mb-2" %>
-      <%= component 'submit_button', form: form, text: 'Save', cancel_path: club_issues_path(@club) %>
+  <section>
+    <h3 class="m-0">Your name here</h3>
+    <p class="hint mb-3">Your name next to your answers and comments in this club. You can use a different name in each club.</p>
+    <%= form_with(model: [@club, @club.membership(current_user)], local: true, class: "grid gap-4") do |form| %>
+      <%= form.label :display_name, "Display name", class: "sr-only" %>
+      <%= form.text_field :display_name, class: "input" %>
+      <%= component "submit_button", form: form, text: "Save", cancel_path: club_issues_path(@club) %>
     <% end %>
-  </div>
-</div>
+  </section>
 
-<script>
-    function copyInviteLink() {
-        var copyText = document.querySelector('input[readonly]');
-        copyText.select();
-        document.execCommand("copy");
-        alert("Invite link copied: " + copyText.value);
-    }
-</script>
+  <%# Inviting goes in the club's Admin tools at the bottom of the page (layouts/club),
+      open when a link asked for it or the club is still just you. DESIGN.md, "Admin tools". %>
+  <% if allowed_to?(:manage?, @club) %>
+    <% content_for :club_admin_section do %>
+      <section id="invite" class="scroll-mt-24 px-3 pb-4 pt-1" aria-labelledby="invite-heading" data-invite>
+        <h3 id="invite-heading" class="mb-1 mt-0 font-sans text-base font-semibold">Invite people</h3>
+        <%# Everyone counts, pending invitations and the owner too (Club#member_cap), so the
+            limit is never a surprise. %>
+        <% count = @club.members.count %>
+        <p class="meta mb-3 mt-0" data-member-count><%= count %> of <%= @club.member_cap %> people</p>
+        <% if @club.full? %>
+          <%= component "notice", tone: :info, id: "club-full",
+                message: safe_join([ "This club is full: #{@club.member_cap} people is the most a club can have. Write to ",
+                                     mail_to("hi@mailpals.net", nil, class: "link"), " if it needs more room." ]) %>
+        <% else %>
+        <div class="grid gap-4" data-controller="clipboard">
+          <div>
+            <%= render "shared/modal",
+                  modal_id: "new-member-modal",
+                  button_classes: "button secondary",
+                  button_text: "Invite by email",
+                  title: "Invite a member",
+                  content: tag.div(render("form", member: @club.members.build), id: "new_member_form") %>
+          </div>
+          <div>
+            <p class="label">Or share the invite link</p>
+            <p class="hint mb-3 mt-0">Anyone with the link can join, so keep it among people you know.</p>
+            <div class="flex">
+              <input type="text" value="<%= @club.invite_code_url %>" class="input min-w-0 flex-1 !rounded-r-none bg-ink/5" readonly
+                     aria-label="Invite link" data-clipboard-target="source">
+              <button type="button" class="button secondary shrink-0 whitespace-nowrap !rounded-l-none -ml-px" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+            </div>
+          </div>
+        </div>
+        <% end %>
+      </section>
+    <% end %>
+  <% end %>
+</div>

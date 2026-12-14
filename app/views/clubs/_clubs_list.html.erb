@@ -1,0 +1,37 @@
+<%# locals: (clubs_list:) %>
+<%# One line per club, in a fixed order (ClubsList). Clubs whose issue goes out today get
+    their own heading. Paused clubs fold away at the end. %>
+<section id="clubs-list" class="mb-6">
+  <% if clubs_list.today.any? %>
+    <%= component "section_label", title: "Going out today" %>
+    <ul class="mb-6 rows" data-going-out-today>
+      <%= render partial: "clubs/club_line", collection: clubs_list.today, as: :line %>
+    </ul>
+  <% end %>
+  <% if clubs_list.later.any? || clubs_list.today.empty? %>
+    <%= component "section_label", title: "Your clubs" %>
+  <% end %>
+  <% if clubs_list.lines.empty? && clubs_list.paused.empty? %>
+    <%= component "empty_state", title: "No clubs yet", hint: "Start one and invite a few friends. MailPals suggests the first questions.",
+          action: link_to("Create a club", new_club_path, class: "button", data: { turbo_frame: "_top" }) %>
+  <% else %>
+    <% if clubs_list.later.any? %>
+      <ul class="rows">
+        <%= render partial: "clubs/club_line", collection: clubs_list.later, as: :line %>
+      </ul>
+    <% end %>
+
+    <% if clubs_list.paused.any? %>
+      <details class="mt-4">
+        <summary class="cursor-pointer text-sm text-muted">Paused clubs (<%= clubs_list.paused.size %>)</summary>
+        <ul class="mt-2 rows">
+          <%= render partial: "clubs/club_line", collection: clubs_list.paused, as: :line %>
+        </ul>
+      </details>
+    <% end %>
+
+    <p class="mt-6">
+      <%= link_to "Create a club", new_club_path, class: "button secondary", data: { turbo_frame: "_top" } %>
+    </p>
+  <% end %>
+</section>

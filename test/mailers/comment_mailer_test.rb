@@ -14,11 +14,12 @@ class CommentMailerTest < ActionMailer::TestCase
   test "new_comment_notification goes to the answer author" do
     comment = create_comment(@alice_member, @answer, content: "Great point")
     message = deliver(CommentMailer.new_comment_notification(comment))
-    assert_equal "💬 Comment Club: new comment on your answer", message.subject
+    assert_equal "Comment Club: #{@alice_member.display_name} commented on your answer", message.subject
+    assert_equal "Comment Club via MailPals", message[:from].display_names.first
     assert_equal [ "bob@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
-    assert html.at_css("div.theme--base")
+    assert html.at_css("[data-masthead]")
     assert html.at_css("a[href*='/clubs/#{@club.id}/issues/#{@issue.id}?answer=#{@answer.id}']"), "expected conversation link"
     body = message.html_part.body.to_s
     assert_match "Great point", body

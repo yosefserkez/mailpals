@@ -1,34 +1,23 @@
-<div class="theme--<%= @answer.issue.club.theme || 'base' %> md:max-w-2xl md:mx-auto pt-15 overflow-auto">
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
-    <h1 class="my-1"><%= @answer.issue.club.title %></h1>
-    <h3 class=""><%= @answer.issue.title %> | <%= @answer.issue.deliver_at.strftime("%B %d, %Y") %></h3>
-    <hr class="my-1">
-    <p class="text-sm m-0 secondary-color">💬 New comment</p>
+<% content_for :preheader, "#{@commenter.display_name}: “#{@comment.content.to_s.squish.truncate(100)}”" %>
+<% colors = MailerHelper::COLORS %>
+<%= render "mailer/masthead", title: @answer.issue.club.title, kicker: "New comment · #{@answer.issue.title}" %>
 
-    <p class="mt-5">Hello <%= @author.display_name %>,</p>
+<p style="margin: 0 0 16px;">Hello <%= @author.display_name %>,</p>
 
-    <p class="mt-5"><strong><%= @commenter.display_name %></strong> commented on your answer to this question:</p>
+<p style="margin: 0 0 16px;"><strong><%= @commenter.display_name %></strong> commented on your answer to this question:</p>
 
-    <div class="mt-5 p-5 border-l-2">
-      <h3 class="font-semibold"><%= @answer.issue_question.prompt %></h3>
-      <p class="mt-2"><%= @answer.content %></p>
-    </div>
-
-    <div class="mt-5 bg-gray-100 p-5 rounded-md">
-      <h4 class="font-semibold"><%= @commenter.display_name %> said:</h4>
-      <p class="font-normal"><%= @comment.content %></p>
-    </div>
-
-    <div class="mt-5 text-center">
-      <%= link_to "View the conversation", club_issue_url(@answer.issue.club, @answer.issue, anchor: "comment_#{@comment.id}", params: { answer: @answer.id, comment: @comment.id }), class: "underline" %>
-    </div>
-
-    <p class="mt-10 text-sm">Don't want these emails? You can <%= link_to "leave this club", unsubscribe_club_url(@unsubscribe_token), class: "underline" %>.</p>
-
-    <div class="mt-10 text-center">
-      <%= link_to root_url do %>
-        <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: 'w-24 mx-auto' %>
-      <% end %>
-    </div>
-  </div>
+<div style="margin: 0 0 16px; padding-left: 14px; border-left: 2px solid <%= colors[:rule] %>;">
+  <p style="margin: 0 0 6px; font-family: <%= MailerHelper::SERIF %>; font-size: 18px; font-weight: 600; line-height: 1.35; color: <%= colors[:ink] %>;"><%= @answer.issue_question.prompt %></p>
+  <% if @answer.content.present? %>
+    <p style="margin: 0; font-family: <%= MailerHelper::SERIF %>; font-size: 16px; line-height: 1.55; color: <%= colors[:muted] %>;"><%= truncate(@answer.content, length: 280) %></p>
+  <% end %>
 </div>
+
+<div style="margin: 0 0 8px; padding: 16px; background-color: <%= colors[:paper] %>; border-radius: 6px;">
+  <p style="margin: 0 0 4px; font-size: 14px; font-weight: 600; color: <%= colors[:ink] %>;"><%= @commenter.display_name %> said:</p>
+  <p style="margin: 0; font-family: <%= MailerHelper::SERIF %>; font-size: 17px; line-height: 1.55; color: <%= colors[:ink] %>;"><%= @comment.content %></p>
+</div>
+
+<%= render "mailer/button", label: "View the conversation", url: club_issue_url(@answer.issue.club, @answer.issue, anchor: "comment_#{@comment.id}", params: { answer: @answer.id, comment: @comment.id }) %>
+
+<%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>

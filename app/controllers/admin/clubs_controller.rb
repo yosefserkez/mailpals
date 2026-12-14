@@ -56,6 +56,6 @@ class Admin::ClubsController < AdminController
   end
 
   def club_params
-    params.require(:club).permit(:title, :description, :active, :theme, :timezone, :delivery_frequency, :delivery_day, :delivery_time)
+    params.require(:club).permit(:title, :description, :active, :timezone, :delivery_frequency, :delivery_day, :delivery_time, :member_limit)
   end
 end

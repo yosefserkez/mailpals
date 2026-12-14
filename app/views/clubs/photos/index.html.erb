@@ -1,0 +1,39 @@
+<% content_for :title, "Photos · #{@club.title}" %>
+<%# data-photo-gallery: the photo viewer goes through every photo on this page. %>
+<div class="space-y-8" data-photo-gallery>
+  <%= component "page_header", title: safe_join([ doodle("photo_wall"), "Photos" ], " "), level: 2,
+        subtitle: "Every photo #{@club.title} has shared, newest first. Tap one to see it big." %>
+
+  <% if @photos.empty? %>
+    <%= component "empty_state", title: "No photos yet.", hint: "They land here once an issue with photos goes out." %>
+  <% end %>
+
+  <% @photos.chunk_while { |a, b| a.record.issue_question.issue_id == b.record.issue_question.issue_id }.each do |photos| %>
+    <% issue = photos.first.record.issue_question.issue %>
+    <section data-photo-issue="<%= issue.id %>">
+      <h3 class="mb-3">
+        <%= link_to issue.title, club_issue_path(@club, issue), class: "link font-serif text-lg" %>
+        <span class="meta font-normal">· <%= issue_date(issue) %></span>
+      </h3>
+      <ul class="grid grid-cols-3 gap-2 list-none p-0 m-0">
+        <% photos.each_with_index do |photo, index| %>
+          <li class="ml-0">
+            <%= photo_button photo, caption: photo.record.member.display_name, text: photo.record.caption_for(photo),
+                  link: club_issue_path(@club, issue, anchor: "answer-#{photo.record_id}"), link_text: "See it in #{issue.title}",
+                  class: "block w-full cursor-zoom-in bg-sheet p-1 pb-3 text-left shadow-md shadow-ink/20 ring-1 ring-rule #{index.even? ? 'rotate-1' : '-rotate-1'} hover:rotate-0 transition-transform motion-reduce:transition-none" do %>
+              <%= image_tag Answer.display_image(photo, :thumb), alt: "Photo from #{photo.record.member.display_name}",
+                    loading: "lazy", class: "block w-full aspect-square object-cover" %>
+              <span class="mt-1 block truncate font-serif text-xs leading-tight text-muted"><%= [ photo.record.member.display_name, photo.record.caption_for(photo) ].compact.join(" · ") %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <nav class="meta flex justify-between" aria-label="More photos">
+    <%= link_to "← Newer photos", club_photos_path(@club, page: @page - 1), class: "link text-ink" if @page > 1 %>
+    <span></span>
+    <%= link_to "Older photos →", club_photos_path(@club, page: @page + 1), class: "link text-ink" if @more %>
+  </nav>
+</div>

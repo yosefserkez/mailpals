@@ -13,7 +13,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "reply_reminder" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
-    assert_equal "✏️ Mail Club: new questions are open", message.subject
+    assert_equal "Mail Club: new questions are open", message.subject
     assert_equal [ "bob@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
@@ -90,29 +90,66 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "the final reminder says it is the last one" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue, final: true))
-    assert_equal "⏰ Mail Club: last day to answer", message.subject
+    assert_equal "Mail Club: last day to answer", message.subject
     assert_match "last reminder", message.html_part.body.to_s
+  end
+
+  test "a newsletter with a custom title keeps it in the subject" do
+    @issue.update_column(:title, "Summer Special")
+    create_answer(@bob_member, @question, content: "Bob answered this")
+    subject = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).subject
+    assert subject.start_with?("Mail Club: Summer Special"), subject
   end
 
   test "deliver_issue includes answers from visible members" do
     create_answer(@bob_member, @question, content: "Bob answered this")
     create_answer(@alice_member, @question, content: "Alice answered too")
 
+    @issue.issue_questions.where(section: "questions").order(:id).first.update_column(:prompt, "What made you laugh this week?")
     message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
-    assert_equal "📬 Mail Club: Issue #1", message.subject
+    # Several newsletters land at once: the sender is the club, the subject its number and
+    # first question, the preview who wrote in.
+    assert_equal "Mail Club #1: What made you laugh this week?", message.subject
+    assert_equal "Mail Club via MailPals", message[:from].display_names.first
+    assert_equal [ "mail@mail.mailpals.net" ], message.from
+    assert_match(/\AAnswers from (Bob Member and Alice Owner|Alice Owner and Bob Member)\./, assert_preheader(message))
     assert_equal [ "alice@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
     assert_equal "Mail Club", html.at_css("h1").text.strip
-    assert html.at_css("table.theme--base")
+    assert html.at_css("[data-masthead]")
+    assert html.at_css("[data-read-online] a[href*='/clubs/#{@club.id}/issues/#{@issue.id}']"), "expected Read it on MailPals near the top"
     assert html.at_css("a[href*='/unsubscribe/']"), "expected unsubscribe link"
     body = message.html_part.body.to_s
     assert_match "Bob answered this", body
     assert_match "Alice answered too", body
-    assert_match @question.prompt, body
+    assert_match @question.reload.prompt, body
 
     text = message.text_part.body.to_s
     assert_match "Bob Member: Bob answered this", text
+  end
+
+  test "deliver_issue carries club records and a way back to past issues" do
+    create_answer(@bob_member, @question, content: "Bob answered this")
+    @issue.update_column(:sent_at, Time.current)
+
+    message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
+    html = assert_premailer_rendered(message)
+    records = html.at_css("[data-club-records]")
+    assert records, "expected club records"
+    assert_match "Most answers: Bob Member (1 answer)", records.text.squish
+    assert html.at_css("a[href*='/clubs/#{@club.id}/issues?'][href$='#past-issues']"), "expected a link to past issues"
+    assert_match "Most answers: Bob Member (1 answer)", message.text_part.body.to_s
+  end
+
+  test "deliver_issue leaves club records out when the club turned them off" do
+    create_answer(@bob_member, @question, content: "Bob answered this")
+    @issue.update_column(:sent_at, Time.current)
+    @club.update!(show_stats: false)
+
+    message = deliver(IssueMailer.deliver_issue(@alice_member, @issue))
+    assert_nil assert_premailer_rendered(message).at_css("[data-club-records]")
+    assert_no_match "Most answers", message.text_part.body.to_s
   end
 
   test "deliver_issue hides answers from hidden members" do
@@ -183,8 +220,12 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "deliver_issue keeps every active member in Made by" do
     create_answer(@alice_member, @question, content: "Only Alice answered")
-    body = deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s
-    assert_match(/Made by[^<]*#{@bob_member.display_name}/, body)
+    html = Nokogiri::HTML(deliver(IssueMailer.deliver_issue(@alice_member, @issue)).html_part.body.to_s)
+    made_by = html.at_css("[data-made-by]")
+    assert_includes made_by.text, @bob_member.display_name
+    # Who wrote is in bold, first; who didn't is still there, plain.
+    assert_equal [ @alice_member.display_name ], made_by.css("strong[data-wrote]").map { it.text.strip }
+    assert_match(/\AMade by #{@alice_member.display_name}/, made_by.text.strip)
   end
 
   test "reply_reminder sends nothing once the member has answered" do
@@ -206,5 +247,47 @@ class IssueMailerTest < ActionMailer::TestCase
     token = html[%r{/answer/[^"?]+\?(?:[^"]*?&(?:amp;)?)?h=([^"&]+)}, 1]
     assert token, "expected the answer link to carry a handoff token"
     assert_equal users(:bob), User.find_by_token_for(:app_handoff, CGI.unescape(token))
+  end
+
+  test "reply_reminder gives the deadline in the member's own time zone" do
+    @club.update!(timezone: "Pacific Time (US & Canada)")
+    users(:bob).update!(timezone: "Tokyo")
+    @issue.update_column(:deliver_at, Time.utc(2026, 12, 18, 17, 0))
+
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+    assert_equal "Saturday, December 19 at 1:59 AM JST", html.at_css("[data-deadline]").text.strip
+  end
+
+  test "reply_reminder falls back to the club's time zone when the member never set one" do
+    @club.update!(timezone: "Pacific Time (US & Canada)")
+    users(:bob).update!(timezone: "UTC")
+    @issue.update_column(:deliver_at, Time.utc(2026, 12, 18, 17, 0))
+
+    message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
+    html = Nokogiri::HTML(message.html_part.body.to_s)
+    assert_equal "Friday, December 18 at 8:59 AM PST", html.at_css("[data-deadline]").text.strip
+    assert_no_match "UTC", message.html_part.body.to_s
+  end
+
+  test "reply_reminder leads with a big answer button and keeps leaving the club in the small print" do
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+
+    button = html.at_css("[data-email-button] a")
+    assert_equal "Answer now", button.text.strip
+    assert_match %r{/answer/}, button["href"]
+    assert_includes button["style"], "font-weight: 700"
+
+    leave = html.at_css("[data-email-footer] a[href*='/unsubscribe/']")
+    assert leave, "expected the leave link in the footer"
+    assert_includes leave["style"], "#6a645a"
+    assert_empty html.css("[data-email-footer] [data-email-button]")
+  end
+
+  test "member emails stack in one column, with no flexbox for Gmail to break" do
+    [ IssueMailer.reply_reminder(@bob_member, @issue), IssueMailer.deliver_issue(@bob_member, @issue) ].each do |mail|
+      html = Nokogiri::HTML(deliver(mail).html_part.body.to_s)
+      assert_no_match(/display:\s*flex/, html.at_css("body")["style"].to_s)
+      assert html.at_css("[data-email-footer]"), "expected the shared footer"
+    end
   end
 end

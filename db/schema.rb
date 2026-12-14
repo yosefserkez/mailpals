@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -66,12 +66,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
     t.index ["name", "created_at"], name: "index_analytics_events_on_name_and_created_at"
   end
 
+  create_table "answer_drafts", force: :cascade do |t|
+    t.integer "member_id", null: false
+    t.integer "issue_question_id", null: false
+    t.text "content"
+    t.json "removed_image_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.json "photo_captions", default: {}, null: false
+    t.json "photo_order", default: [], null: false
+    t.index ["issue_question_id"], name: "index_answer_drafts_on_issue_question_id"
+    t.index ["member_id", "issue_question_id"], name: "index_answer_drafts_on_member_id_and_issue_question_id", unique: true
+    t.index ["member_id"], name: "index_answer_drafts_on_member_id"
+  end
+
   create_table "answers", force: :cascade do |t|
     t.integer "member_id", null: false
     t.integer "issue_question_id", null: false
     t.text "content"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.json "photo_captions", default: {}, null: false
+    t.json "photo_order", default: [], null: false
     t.index ["issue_question_id"], name: "index_answers_on_issue_question_id"
     t.index ["member_id"], name: "index_answers_on_member_id"
   end
@@ -122,11 +138,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "timezone"
-    t.string "theme", default: "base"
     t.integer "empty_issue_count", default: 0, null: false
     t.datetime "first_empty_issue_at"
     t.string "paused_reason"
     t.datetime "paused_at"
+    t.boolean "show_stats", default: true, null: false
+    t.integer "member_limit"
   end
 
   create_table "comments", force: :cascade do |t|
@@ -196,9 +213,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
     t.datetime "updated_at", null: false
     t.integer "role", default: 0, null: false
     t.integer "invited_by_id"
+    t.datetime "invitation_held_at"
     t.index ["club_id"], name: "index_members_on_club_id"
     t.index ["invited_by_id", "created_at"], name: "index_members_on_invited_by_id_and_created_at"
     t.index ["user_id"], name: "index_members_on_user_id"
+  end
+
+  create_table "nudges", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "member_id", null: false
+    t.integer "issue_question_id", null: false
+    t.datetime "sent_at", null: false
+    t.datetime "opened_at"
+    t.datetime "declined_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issue_question_id"], name: "index_nudges_on_issue_question_id"
+    t.index ["member_id"], name: "index_nudges_on_member_id"
+    t.index ["user_id", "sent_at"], name: "index_nudges_on_user_id_and_sent_at"
   end
 
   create_table "push_subscriptions", force: :cascade do |t|
@@ -269,12 +301,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
     t.datetime "email_confirmed_at"
     t.datetime "marketing_opted_out_at"
     t.datetime "app_last_opened_at"
+    t.json "dismissed_tips", default: [], null: false
+    t.datetime "weekly_note_sent_at"
+    t.datetime "weekly_note_opted_out_at"
+    t.json "preferences", default: {}, null: false
+    t.integer "club_limit"
+    t.datetime "invites_held_at"
+    t.datetime "invites_released_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "answer_drafts", "issue_questions"
+  add_foreign_key "answer_drafts", "members"
   add_foreign_key "answers", "issue_questions"
   add_foreign_key "answers", "members"
   add_foreign_key "broadcast_recipients", "broadcasts", on_delete: :cascade
@@ -290,6 +331,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
   add_foreign_key "members", "clubs"
   add_foreign_key "members", "users"
   add_foreign_key "members", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "nudges", "issue_questions", on_delete: :cascade
+  add_foreign_key "nudges", "members", on_delete: :cascade
+  add_foreign_key "nudges", "users", on_delete: :cascade
   add_foreign_key "push_subscriptions", "users", on_delete: :cascade
   add_foreign_key "sent_emails", "users", on_delete: :nullify
   add_foreign_key "sessions", "users"

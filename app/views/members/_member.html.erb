@@ -1,42 +1,32 @@
-<%
-  current_member = current_user.membership(@club)
-%>
-<div id="<%= dom_id(member) %>" class="border-b py-2 flex justify-between">
-  <div class="grid text-sm">
-    <div class="text-xs text-gray-500">
-      <%= member.role.titleize %> | <%= member.status %>
-    </div>
-    <span class="font-bold">
-      <%= member.email %>
-    </span>
-    <%= member.display_name %>
-    <div class="text-xs text-gray-500 flex items-start items-center gap-1">
+<%# One member in the club's list: their name, email, and role. Owners and admins get a
+    "…" menu to resend an invite, edit or remove. %>
+<div id="<%= dom_id(member) %>" class="flex items-start justify-between gap-4 py-4">
+  <div class="min-w-0">
+    <p class="m-0 break-words font-serif text-lg font-semibold leading-snug"><%= member.display_name.presence || member.email %></p>
+    <p class="meta m-0 mt-0.5 break-words"><%= member.email %></p>
+    <p class="meta m-0 mt-0.5">
+      <%= member.role.titleize %><% unless member.active? %> · <span class="text-accent"><%= member.status %></span><% end %>
+    </p>
     <% if allowed_to?(:manage?, @club) && member.hidden_members.any? %>
-      <span class="text-gray-500">Doesn't see answers from:</span>
-      <div class="p-1 bg-gray-100">
-        <%= member.hidden_members.map(&:display_name).join(', ') %>
-      </div>
+      <p class="meta m-0 mt-1">Doesn't see answers from <%= member.hidden_members.map(&:display_name).to_sentence %></p>
     <% end %>
-    </div>
   </div>
   <% if allowed_to?(:manage?, @club) %>
-    <div class="">
-      <div data-controller="dropdown" class="relative">
-        <button data-action="click->dropdown#toggle" class="text-lg font-bold">…</button>
-        <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
-          <% if !member.active? %>
-            <%= button_to "Resend invitation", resend_invitation_club_member_path(@club, member), method: :post, class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-          <% end %>
-          <%= render 'shared/modal',
-              modal_id: 'edit-member-modal',
-              button_classes: 'block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100',
-              button_text: 'Edit Member',
-              title: 'Edit Member',
-              content: render('form', member: member) %>
-            <% if allowed_to?(:manage?, @club) && member.role != "owner" %>
-            <%= button_to "Remove member", club_member_path(@club, member), method: :delete, class: "pico-unset block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100", data: { turbo_confirm: "Remove this member from the club?" } %>
-          <% end %>
-        </div>
+    <div data-controller="dropdown" class="relative shrink-0">
+      <button type="button" data-action="click->dropdown#toggle" class="-m-2 rounded p-2 text-lg font-bold leading-none text-muted hover:text-ink" aria-label="More for <%= member.display_name %>">…</button>
+      <div data-dropdown-target="menu" class="menu hidden">
+        <% unless member.active? %>
+          <%= button_to "Resend invitation", resend_invitation_club_member_path(@club, member), method: :post, class: "menu-item" %>
+        <% end %>
+        <%= render "shared/modal",
+              modal_id: "edit-member-modal-#{member.id}",
+              button_classes: "menu-item",
+              button_text: "Edit member",
+              title: "Edit member",
+              content: render("form", member: member) %>
+        <% if member.role != "owner" %>
+          <%= button_to "Remove member", club_member_path(@club, member), method: :delete, class: "menu-item danger", data: { turbo_confirm: "Remove this member from the club?" } %>
+        <% end %>
       </div>
     </div>
   <% end %>

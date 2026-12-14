@@ -7,7 +7,8 @@ class ApplicationMailer < ActionMailer::Base
   BROADCAST_HEADER = "X-Mailpals-Broadcast-Id".freeze
   CLICK_HEADER = "X-Mailpals-Click-Token".freeze
 
-  default from: "MailPals <mail@mail.mailpals.net>", reply_to: "MailPals <hi@mailpals.net>"
+  FROM_ADDRESS = "mail@mail.mailpals.net".freeze
+  default from: "MailPals <#{FROM_ADDRESS}>", reply_to: "MailPals <hi@mailpals.net>"
   layout "mailer"
 
   # Retries sends that Resend refuses for a rate limit or quota.
@@ -16,6 +17,19 @@ class ApplicationMailer < ActionMailer::Base
   helper MailerHelper
 
   after_action :tag_sent_email
+
+  # A club's emails come from the club: "Book Club via MailPals" in bold in the inbox,
+  # so when several clubs' newsletters land at once you can tell them apart at a glance.
+  # Same address, so replies, SPF and DKIM don't change.
+  #
+  # The name drops < > " \ , ; first: Resend refuses a From whose name holds a <, even
+  # quoted ("Trail Fam <3"), and the rest trip up other address parsers.
+  def club_from(club)
+    name = club.title.to_s.gsub(/[<>"\\,;]/, "").squish
+    return "MailPals <#{FROM_ADDRESS}>" if name.blank?
+
+    email_address_with_name(FROM_ADDRESS, "#{name} via MailPals")
+  end
 
   # Every link in an email carries a click token (?e=...). ApplicationController
   # records the first click on the sent_emails row and drops it from the address bar.

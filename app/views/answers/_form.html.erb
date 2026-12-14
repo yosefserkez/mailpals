@@ -1,66 +1,71 @@
 <%# locals: (url: club_issue_answers_path(@club, @issue), cancel_path: club_issues_path(@club), answers: nil) %>
+<%
+  # Unsaved changes live on the server (AnswerDraft), one draft per answer. The form opens
+  # on the draft and marks it, with the saved answer beside it. An issue that went out
+  # takes no drafts.
+  drafting = !@issue.sent?
+  drafts = drafting ? AnswerDraft.for(@member, @issue).includes(images_attachments: :blob).index_by(&:issue_question_id) : {}
+  draft_paths =
+    if params[:token].present?
+      { draft: answer_link_draft_path(token: params[:token]), photos: answer_link_photos_path(token: params[:token]),
+        photo: answer_link_photo_path(token: params[:token], id: "__ID__") }
+    else
+      { draft: club_issue_reply_draft_path(@club, @issue), photos: club_issue_reply_photos_path(@club, @issue),
+        photo: club_issue_reply_photo_path(@club, @issue, id: "__ID__") }
+    end
+%>
 <%= form_with(url: url, class: "",
-              data: { controller: "answer-draft",
-                      answer_draft_key_value: "mailpals:answer-draft:#{@member.user_id}:#{@issue.id}",
-                      action: "input->answer-draft#save change->answer-draft#save turbo:submit-end->answer-draft#submitted" }) do |form| %>
-  <div id="answer-draft-notice" class="frame p-3 mb-4 flex flex-col gap-2 text-sm" data-answer-draft-target="notice" hidden>
-    <p>📝 I kept your unsaved draft from <span data-answer-draft-target="savedAt">earlier</span>. Save it when you're ready.</p>
-    <button type="button" class="button minimal self-end" data-action="answer-draft#discard">Discard draft</button>
-  </div>
-  <% error_count = @answers&.select { |answer| answer.errors.any? }&.sum { |answer| answer.errors.count } %>
-  <% if error_count&.positive? %>
-    <div id="error_explanation" class="text-red-500">
-      <h2>Fix this and try again:</h2>
-      <ul>
-        <% @answers.each do |answer| %>
-          <% answer.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <% @sqa.each_with_index do |sqa, _index| %>
-    <div class="mt-6">
-      <h3><%= t("#{sqa[:key]}.title", scope: [:clubs, :sections]) %></h3>
-      <p class="subtitle"><i><%= t("#{sqa[:key]}.description", scope: [:clubs, :sections]) %></i></p>
-    </div>
+              data: drafting ? { controller: "answer-draft",
+                                 answer_draft_url_value: draft_paths[:draft],
+                                 answer_draft_legacy_key_value: "mailpals:answer-draft:#{@member.user_id}:#{@issue.id}",
+                                 action: "input->answer-draft#save change->answer-draft#save answer-draft:changed->answer-draft#refresh turbo:submit-start->answer-draft#submitting click@window->answer-draft#closeMarks" } : {}) do |form| %>
+  <% @sqa.each do |sqa| %>
+    <%# The questions section holds several prompts under one heading. Every other section
+        is one question, so its draft mark sits on the heading's row. %>
+    <% shared_heading = sqa[:key] == "questions" %>
+    <% if shared_heading %>
+      <div class="mt-12 first:mt-0">
+        <p class="kicker m-0"><%= t("#{sqa[:key]}.title", scope: [:clubs, :sections]) %></p>
+        <p class="hint mt-1"><%= t("#{sqa[:key]}.description", scope: [:clubs, :sections]) %></p>
+      </div>
+    <% end %>
 
     <% sqa[:questions].each do |question| %>
-      <% answer = question[:answers][0] %>
+      <% saved = question[:answers][0] %>
+      <%# After a failed save, show what the member sent, with its errors. %>
+      <% answer = @submission&.answers&.find { |a| a.issue_question_id == question[:question].id } || saved %>
+      <% draft = drafts[answer.issue_question_id] %>
+      <% content = @submission ? answer.content : (draft&.content || saved.content) %>
       <% form.object = answer %>
-      <div class="mt-4">
-        <% if question[:question].section == "questions" %>
-          <p class="border-l-2 border-gray-300 pl-2 mb-2"><%= answer.issue_question.prompt %></p>
-        <% end %>
-        <% if answer.issue_question.kind == "select" || answer.issue_question.kind == "radio" %>
-          <% answer.issue_question.options.each do |option| %>
-            <p class="flex items-center">
-              <%= form.radio_button "answers[#{answer.issue_question_id}][content]", option, class: "mr-2 h-5 w-5" %>
-              <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "text-lg" %>
-            </p>
-          <% end %>
-        <% elsif answer.issue_question.kind == "checkbox" %>
-          <% answer.issue_question.options.each do |option| %>
-            <p class="flex items-center">
-              <%= form.check_box "answers[#{answer.issue_question_id}][content][#{option}]", class: "mr-2 h-5 w-5" %>
-              <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "text-lg" %>
-            </p>
-          <% end %>
-        <% elsif answer.issue_question.kind == "image" %>
-          <%= render 'shared/photo_upload', form: form, form_field: "answers[#{answer.issue_question_id}][images]" %>
+      <% mark = drafting ? render("answers/draft_mark", question_id: answer.issue_question_id, drafted: draft.present?, saved_content: saved.content) : "" %>
+      <div class="mt-8" data-draft-question="<%= answer.issue_question_id %>">
+        <% if shared_heading %>
+          <div class="mb-3 flex items-start justify-between gap-3">
+            <h2 class="m-0 font-serif text-question font-semibold tracking-tight"><%= answer.issue_question.prompt %></h2>
+            <%= mark %>
+          </div>
         <% else %>
-          <%= form.text_area "answers[#{answer.issue_question_id}][content]", rows: 4, placeholder: "Write something here...", value: answer.content, class: "w-full" %>
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="m-0 font-serif text-question font-semibold tracking-tight"><%= t("#{sqa[:key]}.title", scope: [:clubs, :sections]) %></h2>
+            <%= mark %>
+          </div>
+          <p class="hint mb-3"><%= t("#{sqa[:key]}.description", scope: [:clubs, :sections]) %></p>
         <% end %>
+        <%= render "answers/field", form: form, answer: answer, saved: saved, draft: draft, drafting: drafting, paths: draft_paths, content: content,
+                   removing: @submission ? @submission.photo_ids_to_delete : draft&.removed_image_ids.to_a %>
       </div>
     <% end %>
   <% end %>
 
-  <div class="mt-6">
-    <div class="tw-grid grid-cols-3 gap-2">
-      <%= component 'submit_button', form: form, text: 'Save answers', cancel_path: cancel_path %>
-    </div>
-    <p class="text-sm text-gray-500 mt-1">You can edit your answers until the issue goes out. I keep a draft on this device until you save.</p>
+  <div class="mt-10 border-t border-rule pt-6">
+    <%= component "submit_button", form: form, text: "Save answers", submits_with: "Saving…", cancel_path: cancel_path %>
+    <% if drafting %>
+      <div class="meta mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p data-answer-draft-target="status" aria-live="polite">
+          <%= drafts.any? ? "Your draft is kept. Only saved answers go in the newsletter." : "Your draft is kept as you go. Only saved answers go in the newsletter." %>
+        </p>
+        <button type="button" id="answer-draft-notice" class="underline underline-offset-4 hover:text-ink" data-answer-draft-target="notice" data-action="answer-draft#discardAll" <%= "hidden" if drafts.empty? %>>Discard all drafts</button>
+      </div>
+    <% end %>
   </div>
 <% end %>

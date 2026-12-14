@@ -1,4 +1,10 @@
 class User < ApplicationRecord
+  UNSET_TIMEZONE = "UTC"
+  # One-time cards at the top of home. "Got it" leaves them in Account settings (accounts/_app).
+  TIPS = %w[install nudges].freeze
+  # How an issue page shows an answer's photos: a sideways row, or stacked like the email.
+  PHOTO_LAYOUTS = %w[row stacked].freeze
+
   has_secure_password
 
   generates_token_for :email_verification, expires_in: 2.days do
@@ -9,6 +15,8 @@ class User < ApplicationRecord
   end
   # No expiry: one-click unsubscribe links in old emails must keep working.
   generates_token_for :marketing_unsubscribe
+  # Turns off the Sunday note (WeeklyNote). No expiry, like the marketing one.
+  generates_token_for :weekly_note_unsubscribe
   # Sent in invitation emails so a new invitee can set a password. It lasts longer than
   # a reset link, and setting the password uses it up (the salt changes).
   generates_token_for :invitation, expires_in: 7.days do
@@ -26,6 +34,7 @@ class User < ApplicationRecord
   has_many :events, dependent: :destroy
   has_many :sent_emails
   has_many :push_subscriptions, dependent: :delete_all
+  has_many :nudges, dependent: :delete_all
 
   before_validation :generate_username, if: -> { username.blank? }
   before_save :downcase_email
@@ -158,6 +167,23 @@ class User < ApplicationRecord
     admin_email? && email_confirmed_at.present?
   end
 
+  # Clubs this user owns, paused ones included (ClubLimits counts them).
+  def owned_clubs
+    Club.where(id: members.where(role: :owner).select(:club_id))
+  end
+
+  def proven_clubs?
+    Club.where(id: members.active.where(role: [ :owner, :admin ]).select(:club_id)).any?(&:proven?)
+  end
+
+  def can_create_club?
+    owned_clubs.count < ClubLimits.allowance(self)
+  end
+
+  def invites_held?
+    invites_held_at.present?
+  end
+
   # True once the member opened the installed app. Safari can't see the app on iOS,
   # so the app reports in (AppHandoffsController#claim).
   def uses_app?
@@ -172,6 +198,70 @@ class User < ApplicationRecord
 
   def marketing_opted_out?
     marketing_opted_out_at.present?
+  end
+
+  def weekly_note_opted_out?
+    weekly_note_opted_out_at.present?
+  end
+
+  def tip_dismissed?(tip)
+    dismissed_tips.include?(tip.to_s)
+  end
+
+  def dismiss_tip!(tip)
+    raise ArgumentError, "unknown tip #{tip}" unless tip.to_s.in?(TIPS)
+    return if tip_dismissed?(tip)
+
+    update!(dismissed_tips: dismissed_tips + [ tip.to_s ])
+  end
+
+  # Small choices live in `preferences` (JSON). Each one also keeps when it was last set
+  # and how often it changed, so `bin/rails preferences:report` can say which members
+  # prefer. Nothing set means the default.
+  def photo_layout
+    preferences["photo_layout"].presence_in(PHOTO_LAYOUTS) || PHOTO_LAYOUTS.first
+  end
+
+  def photo_layout_chosen?
+    preferences["photo_layout"].present?
+  end
+
+  def choose_photo_layout!(layout)
+    layout = layout.to_s
+    raise ArgumentError, "unknown photo layout #{layout}" unless layout.in?(PHOTO_LAYOUTS)
+    return if layout == photo_layout && photo_layout_chosen?
+
+    switches = preferences["photo_layout_switches"].to_i
+    switches += 1 unless layout == photo_layout
+    update!(preferences: preferences.merge(
+      "photo_layout" => layout,
+      "photo_layout_switches" => switches,
+      "photo_layout_set_at" => Time.current.iso8601
+    ))
+  end
+
+  # The first letter on the account menu.
+  def initial
+    (name.presence || email).to_s.strip.first.to_s.upcase
+  end
+
+
+  # Most people never pick a zone, so UTC (the default) means "not known yet".
+  def timezone_known?
+    timezone.present? && timezone != UNSET_TIMEZONE
+  end
+
+  # Saves the zone the browser reports, an IANA name like "America/New_York", unless
+  # the user already has one. Returns true when it saved.
+  def adopt_browser_timezone(iana_name)
+    return false if timezone_known?
+
+    # Several names share a zone ("Osaka", "Sapporo", "Tokyo"). Prefer the city's own.
+    names = ActiveSupport::TimeZone::MAPPING.select { |_, iana| iana == iana_name.to_s }.keys
+    name = names.find { |n| iana_name.to_s.end_with?("/#{n.tr(' ', '_')}") } || names.first
+    return false if name.blank? || name == UNSET_TIMEZONE
+
+    update(timezone: name)
   end
 
   private
@@ -190,6 +280,6 @@ class User < ApplicationRecord
   end
 
   def set_default_timezone
-    self.timezone ||= Time.zone.name
+    self.timezone ||= UNSET_TIMEZONE
   end
 end

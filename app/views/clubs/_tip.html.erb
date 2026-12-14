@@ -1,0 +1,51 @@
+<%
+  # One tip for a new member, at the top of home. Only the browser knows whether the app
+  # is installed and whether nudges work here, so the card comes hidden and the tip's own
+  # controller shows it when it applies: the install tip in a phone browser
+  # (install_banner_controller.js), the nudge tip in the installed app (push_controller.js
+  # with tip). The two never apply at once. "Got it" hides the tip on every device
+  # (User#dismissed_tips); Account settings keeps both (accounts/_app).
+  install = !current_user.tip_dismissed?("install") && !current_user.uses_app? && !app_handoff
+  nudges = PushSubscription.enabled? && !current_user.tip_dismissed?("nudges")
+%>
+<% if install || nudges %>
+  <section id="tip" class="card mb-6 p-4" aria-label="Tip" data-tip-holder hidden>
+    <% if install %>
+      <div data-tip="install">
+        <div class="grid gap-2" data-controller="install-banner" hidden>
+          <p class="m-0 font-serif text-lg font-semibold"><%= doodle "app" %> Add MailPals to your home screen</p>
+          <p>Answer in a tap, and get a nudge when an issue lands.</p>
+          <p class="text-muted" data-install-banner-target="iosSteps" hidden>
+            Tap <%= icon "share", class: "w-4 h-4 inline align-text-bottom", aria: { label: "Share" } %> <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+          </p>
+          <div class="flex items-center gap-3">
+            <button type="button" class="button" data-install-banner-target="installButton" data-action="install-banner#install" hidden>Add</button>
+            <%= button_to "Got it", tip_dismissal_path("install"), class: "button minimal" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <% if nudges %>
+      <div data-tip="nudges">
+        <div class="grid gap-2" data-controller="push" data-push-tip-value="true"
+             data-push-public-key-value="<%= PushSubscription.public_key %>"
+             data-push-url-value="<%= push_subscription_path %>" hidden>
+          <p class="m-0 font-serif text-lg font-semibold"><%= doodle "bell" %> Turn on nudges</p>
+          <div data-push-target="off" class="grid gap-2" hidden>
+            <p>Get a nudge on this phone when an issue needs your answer, goes out, or gets a comment.</p>
+          </div>
+          <p data-push-target="on" hidden>Nudges are on for this phone.</p>
+          <p data-push-target="blocked" class="text-muted" hidden>
+            <%= doodle "bell_off" %> Nudges are blocked for MailPals on this phone. Allow them in your phone's settings, then come back.
+          </p>
+          <p data-push-target="error" class="text-danger" hidden>Something went wrong. Try again.</p>
+          <div class="flex items-center gap-3">
+            <button type="button" class="button" data-push-target="enable" data-action="push#enable">Turn on</button>
+            <%= button_to "Got it", tip_dismissal_path("nudges"), class: "button minimal" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+<% end %>

@@ -1,0 +1,5 @@
+<%= @user.email %> (user #<%= @user.id %>) has invited <%= @sent %> people and <%= @joined %> joined, so their new invitations are on hold. They're saved, but no email goes out until you release them.
+
+Review them: <%= admin_user_url(@user) %>
+
+Release sends every held invitation and lifts the hold. Delete drops them and keeps the hold.

@@ -12,12 +12,9 @@ module ApplicationHelper
 
   def toast_class_for(flash_type)
     case flash_type.to_sym
-    when :error, :alert
-      "border-l-4 border-[var(--error-color)] text-[var(--error-color)]"
-    when :success, :notice
-      "border-l-4 border-[var(--success-color)] text-[var(--success-color)]"
-    else
-      "border-l-4 border-[var(--info-color)] text-[var(--info-color)]"
+    when :error, :alert then "border-l-danger"
+    when :success, :notice then "border-l-action"
+    else "border-l-ink/40"
     end
   end
 

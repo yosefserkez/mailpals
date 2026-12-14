@@ -9,21 +9,18 @@ class ClubsController < ApplicationController
 
   throttle only: :create, to: 5, within: 1.hour, per: :user
   throttle only: :create, to: 10, within: 1.hour, per: :ip
+  throttle only: :join, to: 20, within: 1.hour, per: :user
+  guard_form only: :create
+  before_action :check_club_allowance, only: %i[ new create ]
 
-  # GET /clubs or /clubs.json
+  # GET /clubs. Home: Up next, then the clubs list. Skip for now reloads
+  # it with skip[] (into the up_next frame with Turbo).
   def index
-    clubs = authorized_scope(Club.all)
-
-    if params[:sort_by].present? && (sort_option = helpers.sort_options[params[:sort_by]])
-      clubs = clubs.public_send(sort_option[:scope], sort_option[:direction])
-    else
-      clubs = clubs.order(created_at: :desc) # default sort
-    end
-    @active_clubs = clubs.active
-    @inactive_clubs = clubs.inactive
+    @up_next = UpNext.new(current_user, skipped: params[:skip], first: params[:question])
+    @clubs_list = ClubsList.new(current_user, @up_next)
   end
 
-  # GET /clubs/1 or /clubs/1.json
+  # GET /clubs/1
   def show
     redirect_to club_issues_path(@club)
   end
@@ -52,31 +49,26 @@ class ClubsController < ApplicationController
   def edit
   end
 
-  # POST /clubs or /clubs.json
+  # POST /clubs
   def create
     @club = Club.new(club_params)
     @club.members.build(user: current_user, role: :owner, activated_at: Time.current)
 
-    respond_to do |format|
-      if @club.save
-        format.html { redirect_to club_url(@club), notice: "Club created." }
-        format.json { render :show, status: :created, location: @club }
-      else
-        flash.now[:alert] = @club.errors.full_messages.join("<br/>")
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @club.errors, status: :unprocessable_entity }
-      end
+    if @club.save
+      redirect_to club_url(@club), notice: "Club created."
+    else
+      flash.now[:alert] = @club.errors.full_messages.join("<br/>")
+      render :new, status: :unprocessable_entity
     end
   end
 
-  # PATCH/PUT /clubs/1 or /clubs/1.json
+  # PATCH/PUT /clubs/1
   def update
     @club.assign_attributes(club_params)
     saved = keep_admin_suspension && @club.save
     respond_to do |format|
       if saved
         format.html { redirect_to edit_club_url(@club), notice: "Club updated." }
-        format.json { render :show, status: :ok, location: @club }
         format.turbo_stream {
           flash.now[:notice] = "Club updated."
           render turbo_stream: [
@@ -86,7 +78,6 @@ class ClubsController < ApplicationController
       else
         flash.now[:alert] = @club.errors.full_messages.join("<br/>")
         format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @club.errors, status: :unprocessable_entity }
         format.turbo_stream {
           render turbo_stream: [
             turbo_stream.replace("club_form", partial: "form", locals: { club: @club })
@@ -96,14 +87,10 @@ class ClubsController < ApplicationController
     end
   end
 
-  # DELETE /clubs/1 or /clubs/1.json
+  # DELETE /clubs/1
   def destroy
     @club.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to clubs_url, notice: "Club deleted." }
-      format.json { head :no_content }
-    end
+    redirect_to clubs_url, notice: "Club deleted."
   end
 
   # GET /join/:invite_code shows a confirmation page. Joining changes state, so it is a POST.
@@ -119,6 +106,8 @@ class ClubsController < ApplicationController
     elsif membership
       membership.accept_invitation
       redirect_to club_url(@club), notice: "You joined the club."
+    elsif @club.full?
+      redirect_to clubs_url, alert: "#{@club.title} is full. Ask whoever runs it to make room."
     else
       member = @club.members.build(user: current_user, role: :member, activated_at: Time.current)
       if member.save
@@ -130,6 +119,15 @@ class ClubsController < ApplicationController
   end
 
   private
+
+  # Everyone can start ClubLimits::STARTER clubs; a proven club earns more (ClubLimits).
+  # At the limit, "Start a club" explains how to get more instead of showing the form.
+  def check_club_allowance
+    return if current_user.can_create_club?
+
+    @club_allowance = ClubLimits.allowance(current_user)
+    render :limit, status: (action_name == "create" ? :unprocessable_entity : :ok)
+  end
 
   # Only an admin can lift an admin suspension.
   def keep_admin_suspension
@@ -151,6 +149,6 @@ class ClubsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def club_params
-      params.require(:club).permit(:title, :description, :active, :default_number_questions, :delivery_time, :delivery_frequency, :delivery_day, :timezone, :theme, sections: [])
+      params.require(:club).permit(:title, :description, :active, :default_number_questions, :delivery_time, :delivery_frequency, :delivery_day, :timezone, :show_stats, sections: [])
     end
 end

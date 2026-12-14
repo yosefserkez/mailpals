@@ -1,11 +1,12 @@
+<% content_for :preheader, "One tap confirms this is the email for your MailPals account." %>
+<%= render "mailer/masthead", title: "Confirm your email", kicker: "For #{@user.email}" %>
+
 <p>Hey there,</p>
 
 <p>Confirm that <%= @user.email %> is the email for your MailPals account. If you forget your password, I'll send the reset link here.</p>
 
-<p><strong>Click the link below to confirm you got this email.</strong></p>
+<%= render "mailer/button", label: "Yes, use this email for my account", url: identity_email_verification_url(sid: @signed_id) %>
 
-<p><%= link_to "Yes, use this email for my account", identity_email_verification_url(sid: @signed_id) %></p>
+<p class="text-sm text-muted">Have questions or need help? Just reply to this email.</p>
 
-<hr>
-
-<p>Have questions or need help? Just reply to this email.</p>
+<%= render "mailer/footer" %>

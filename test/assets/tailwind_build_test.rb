@@ -14,10 +14,9 @@ class TailwindBuildTest < ActiveSupport::TestCase
   test "includes utility classes used in views" do
     [
       ".max-w-2xl",
-      ".space-y-6",
-      ".bg-amber-50",
-      'md\:grid-cols-2',
-      '.text-\[var\(--secondary-color\)\]'
+      ".bg-sheet",
+      ".text-muted",
+      ".font-serif"
     ].each do |selector|
       assert_includes @css, selector
     end
@@ -27,8 +26,18 @@ class TailwindBuildTest < ActiveSupport::TestCase
     assert_includes @css, ".prose"
   end
 
-  test "applies the custom mailpals-green color to submit buttons" do
-    # Tailwind 3 emits rgb(9 139 64 / ...); newer versions may emit the hex value.
-    assert_match(/rgb\(9 139 64|#098b40/i, @css)
+  test "colours come from the design tokens, light and dark" do
+    assert_includes @css, "--ink:"
+    assert_includes @css, "prefers-color-scheme:dark"
+  end
+
+  test "the email stylesheet stays small and carries no Tailwind variables" do
+    mailer = Rails.root.join("lib/assets/builds/mailer.css")
+    assert mailer.exist?, "run bin/rails tailwindcss:build first"
+    css = mailer.read
+    # Premailer copies matching rules onto every element. Tailwind's --tw-* variables
+    # made a newsletter 136 KB, past Gmail's 102 KB clip (DESIGN.md, "Email").
+    assert_not_includes css, "--tw-"
+    assert_operator css.bytesize, :<, 10_000
   end
 end

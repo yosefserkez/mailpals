@@ -8,23 +8,123 @@ class ClubsTest < ActionDispatch::IntegrationTest
     add_member(@club, @bob)
   end
 
-  test "index lists the user's clubs" do
-    sign_in_as @alice
+  test "index lists each club on a line that opens it, with a count that opens its next question" do
+    sign_in_as @bob
     get clubs_path
     assert_response :success
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}" do
-      assert_select "h2", "Alice's Club"
-      assert_select "a[href=?]", club_path(@club), text: "Open club"
+    issue = current_issue_for(@club)
+    first = UpNext.new(@bob).first_in(issue)
+    assert_select "#clubs-list ##{ActionView::RecordIdentifier.dom_id(@club)}" do
+      assert_select "a[href=?]", club_issues_path(@club) do
+        assert_select "strong", "Alice's Club"
+        assert_select "span", text: /\AGoes out .+ · #{Regexp.escape(issue.title)}\z/
+      end
+      assert_select "a[href=?]", clubs_path(question: first.id, anchor: "up-next"), text: /\A\d+\u00A0to answer\z/
+      assert_select "a[href=?]", edit_club_path(@club), count: 0
     end
   end
 
-  test "index renders with every sort option" do
+  test "a club's admin tools fold away at the bottom, and members don't see them" do
     sign_in_as @alice
-    %w[next_delivery_asc next_delivery_desc title_asc title_desc member_count_asc member_count_desc].each do |sort|
-      get clubs_path(sort_by: sort)
-      assert_response :success, "sort_by=#{sort}"
-      assert_select "h2", "Alice's Club"
+    get club_issues_path(@club)
+    assert_select "details[data-admin-tools]:not([open])" do
+      assert_select "summary", /Admin tools/
+      assert_select "a[href=?]", edit_club_path(@club), text: "Club settings"
     end
+    # Nothing admin sits by the title, and every member sees the same tabs.
+    assert_select "h1 + [data-admin-tools]", count: 0
+    assert_select "nav a[href=?]", edit_club_path(@club), count: 0
+
+    sign_in_as @bob
+    get club_issues_path(@club)
+    assert_select "[data-admin-tools]", count: 0
+    assert_select "a[href=?]", edit_club_path(@club), count: 0
+  end
+
+  test "a club line has no menu: the club page has its tabs" do
+    sign_in_as @alice
+    get clubs_path
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} details", count: 0
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)} a[href=?]", edit_club_path(@club), count: 0
+  end
+
+  test "home features the newest newsletter, and the club page its own" do
+    issue = current_issue_for(@club)
+    create_answer(@club.membership(@alice), question_for(issue), content: "Hello")
+    issue.update_columns(sent_at: 1.day.ago)
+
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#just-out [data-just-out-latest]" do
+      assert_select "a[href=?]", club_issues_path(@club), text: "Alice's Club"
+      assert_select "a[href=?]", club_issue_path(@club, issue), text: issue.title
+      assert_select "p", text: issue.deliver_at.in_time_zone(@club.timezone).strftime("%B %-d, %Y")
+      assert_select "p", text: "1 answer from #{@club.membership(@alice).first_name}."
+      assert_select "[data-glimpse] p", text: "“Hello”"
+      assert_select "a.button[href=?]", club_issue_path(@club, issue), text: "Read it"
+    end
+
+    get club_issues_path(@club)
+    assert_select "#past-issues [data-glimpse]", text: /Hello/
+    assert_select "#just-out [data-just-out-latest]" do
+      assert_select "a[href=?]", club_issue_path(@club, issue), text: issue.title
+      assert_select "a[href=?]", club_issues_path(@club), count: 0
+    end
+  end
+
+  test "no Just out before a newsletter has gone out" do
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#just-out", count: 0
+  end
+
+  test "clubs whose issue goes out today get their own heading" do
+    current_issue_for(@club).update_columns(deliver_at: Time.use_zone(@bob.timezone) { Time.zone.now.end_of_day - 1.minute })
+    later = create_club(owner: @bob, title: "Later Club")
+    current_issue_for(later).update_columns(deliver_at: 3.days.from_now)
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#clubs-list [data-going-out-today] [data-club-line]", count: 1, text: /Alice's Club.*Goes out today at/m
+    assert_select "#clubs-list h2", text: "Going out today"
+    assert_select "#clubs-list h2", text: "Your clubs"
+  end
+
+  test "a club line says answered once every question has a real answer" do
+    issue = current_issue_for(@club)
+    UpNext.new(@bob).cards.each { |card| create_answer(@club.membership(@bob), card.question) }
+    sign_in_as @bob
+    get clubs_path
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@club)}", text: /Goes out .+ · #{Regexp.escape(issue.title)}.*✓\u00A0Answered/m
+  end
+
+  test "clubs with an open issue come first, soonest first, then the rest, then paused ones folded away" do
+    later = create_club(owner: @bob, title: "Later Club")
+    soon = create_club(owner: @bob, title: "Soon Club")
+    quiet = create_club(owner: @bob, title: "Quiet Club")
+    paused = create_club(owner: @bob, title: "Paused Club")
+    current_issue_for(later).update_columns(deliver_at: 6.days.from_now)
+    current_issue_for(@club).update_columns(deliver_at: 4.days.from_now)
+    current_issue_for(soon).update_columns(deliver_at: 1.day.from_now)
+    current_issue_for(quiet).update_columns(open_at: 1.day.from_now)
+    paused.update!(active: false)
+
+    sign_in_as @bob
+    get clubs_path
+    titles = css_select("#clubs-list [data-club-line] strong").map(&:text)
+    assert_equal [ "Soon Club", "Alice's Club", "Later Club", "Quiet Club", "Paused Club" ], titles
+    assert_select "#clubs-list details:not([open]) [data-club-line]", count: 1, text: /Paused Club.*Paused/m
+  end
+
+  test "creating a club is a button under the list" do
+    sign_in_as @alice
+    get clubs_path
+    assert_select "#clubs-list a.button[href=?]", new_club_path, text: "Create a club"
+  end
+
+  test "the sort menu is gone" do
+    sign_in_as @alice
+    get clubs_path
+    assert_select "select[name=sort_by]", count: 0
   end
 
   test "index shows an empty state for a user with no clubs" do
@@ -40,7 +140,8 @@ class ClubsTest < ActionDispatch::IntegrationTest
     sign_in_as carol
     get clubs_path
     assert_response :success
-    assert_select "form[action=?]", accept_invitation_path(@club)
+    assert_select "#pending-invites form[action=?]", accept_invitation_path(@club)
+    assert_select "#pending-invites ~ #clubs-list", count: 1
   end
 
   test "show redirects to the club issues" do
@@ -55,7 +156,6 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action=?]", clubs_path do
       assert_select "input[name='club[title]']"
-      assert_select "select[name='club[theme]'] option", Club::THEMES.size
       assert_select "button[type=submit]", "Create Club"
     end
   end
@@ -80,7 +180,7 @@ class ClubsTest < ActionDispatch::IntegrationTest
     assert_difference "Club.count", 1 do
       assert_enqueued_jobs 2, only: IssueDeliveryJob do
         post clubs_path, params: { club: {
-          title: "New Club", theme: "retro", timezone: "UTC", default_number_questions: 2,
+          title: "New Club", timezone: "UTC", default_number_questions: 2,
           delivery_frequency: 7, delivery_time: 12, delivery_day: 3, sections: %w[questions photo_wall]
         } }
       end
@@ -88,7 +188,6 @@ class ClubsTest < ActionDispatch::IntegrationTest
     club = Club.last
     assert_redirected_to club_url(club)
     assert club.is_owner?(@alice)
-    assert_equal "retro", club.theme
     assert_equal 2, club.issues.count
   end
 
@@ -233,33 +332,71 @@ class ClubsTest < ActionDispatch::IntegrationTest
   end
 
   test "club create is rate limited" do
+    @alice.update!(club_limit: 20) # past the club allowance, to reach the rate limit
     sign_in_as @alice
     5.times { post clubs_path, params: { club: { title: "Club", timezone: "UTC" } } }
     post clubs_path, params: { club: { title: "One too many", timezone: "UTC" } }
     assert_response :too_many_requests
   end
 
-  test "index lists open issues waiting for your answer" do
-    issue = current_issue_for(@club)
+  test "the waiting list is gone: Up next covers it, and the badge still counts" do
     sign_in_as @bob
-    get clubs_path
-    assert_select "#awaiting-answer a[href=?]", club_issue_new_reply_path(@club, issue), text: "Answer now"
-    assert_select "[data-controller='app-badge'][data-app-badge-count-value='1']"
-    assert_select "#install-banner[hidden]"
-
-    create_answer(@club.membership(@bob), question_for(issue))
     get clubs_path
     assert_select "#awaiting-answer", count: 0
+    assert_select "[data-controller='app-badge'][data-app-badge-count-value='1']"
   end
 
-  test "index shows the nudge toggle only when push is on" do
+  test "home has no app section: the app lives in the menu and Account settings" do
     sign_in_as @bob
     get clubs_path
+    assert_select "#helpful-bits", count: 0
+    assert_select "#account-menu a[href=?][data-app-offer]", account_path(anchor: "app"), text: /Add to home screen/
+  end
+
+  test "the menu stops offering the app once the member has opened it" do
+    @bob.update!(app_last_opened_at: Time.current)
+    sign_in_as @bob
+    get clubs_path
+    assert_select "#account-menu [data-app-offer]", count: 0
+    assert_select "#account-menu a[href=?]", account_path
+  end
+
+  test "Account settings holds the app: the install offer and the steps for each phone" do
+    sign_in_as @bob
+    get account_path
+    assert_select "#app h2", text: /The app/
+    assert_select "#app #install-banner[hidden] button", "Add to home screen"
+    assert_select "#app dt", "iPhone and iPad"
+    assert_select "#app dt", "Android"
+  end
+
+  test "Account settings says the app is on the home screen once it's been opened" do
+    @bob.update!(app_last_opened_at: Time.current)
+    sign_in_as @bob
+    get account_path
+    assert_select "#app", text: /MailPals is on your home screen/
+    assert_select "#app #install-banner", count: 0
+  end
+
+  test "the install offer stays off the answer form and the issue page" do
+    issue = current_issue_for(@club)
+    sign_in_as @bob
+    get club_issue_new_reply_path(@club, issue)
+    assert_select "#install-banner", count: 0
+    assert_select "#tip", count: 0
+    get club_issue_path(@club, issue)
+    assert_select "#install-banner", count: 0
+    assert_select "#tip", count: 0
+  end
+
+  test "Account settings shows the nudge toggle only when push is on" do
+    sign_in_as @bob
+    get account_path
     assert_select "#push-toggle", count: 0
 
     with_web_push do
-      get clubs_path
-      assert_select "#push-toggle[data-push-public-key-value=?]", PushSubscription.public_key
+      get account_path
+      assert_select "#app #push-toggle[data-push-public-key-value=?]", PushSubscription.public_key
     end
   end
 end

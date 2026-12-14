@@ -17,7 +17,12 @@ Rails.application.routes.draw do
   post "sign_up", to: "registrations#create"
   get "join/:invite_code", to: "clubs#join_by_code", as: :join_by_code
   post "join/:invite_code", to: "clubs#join"
-  resources :sessions, only: [ :destroy ]
+  resources :sessions, only: [ :index, :destroy ]
+  resource  :account, only: :show
+  resource  :up_next, only: :create, controller: "up_next"
+  post "tips/:tip/dismissal", to: "tip_dismissals#create", as: :tip_dismissal
+  resource :preferences, only: :update
+  post "nudges/:token/decline", to: "nudge_declines#create", as: :decline_nudge
   resource  :password, only: [ :edit, :update ]
   namespace :identity do
     resource :email,              only: [ :edit, :update ]
@@ -35,9 +40,13 @@ Rails.application.routes.draw do
   delete "deny_invitation/:club_id", to: "members#deny", as: :deny_invitation
   get  "unsubscribe/marketing/:token", to: "marketing_unsubscribes#show", as: :marketing_unsubscribe
   post "unsubscribe/marketing/:token", to: "marketing_unsubscribes#create"
+  get    "unsubscribe/weekly/:token", to: "weekly_note_unsubscribes#show", as: :weekly_note_unsubscribe
+  post   "unsubscribe/weekly/:token", to: "weekly_note_unsubscribes#create"
+  delete "unsubscribe/weekly/:token", to: "weekly_note_unsubscribes#destroy"
   get "unsubscribe/:token", to: "members#unsubscribe", as: :unsubscribe_club
   delete "unsubscribe/:token", to: "members#process_unsubscribe", as: :process_unsubscribe
   resource :push_subscription, only: %i[ create destroy ]
+  resource :time_zone, only: :update
   resource :share, only: %i[ show create update destroy ]
   resource :app_handoff, only: :create do
     post :claim
@@ -46,6 +55,10 @@ Rails.application.routes.draw do
   post "wake/:token", to: "club_wakeups#create"
   get  "answer/:token", to: "answer_links#show", as: :answer_link
   post "answer/:token", to: "answer_links#create"
+  patch  "answer/:token/draft", to: "answer_drafts#update", as: :answer_link_draft
+  delete "answer/:token/draft", to: "answer_drafts#destroy"
+  post   "answer/:token/photos", to: "answer_photos#create", as: :answer_link_photos
+  delete "answer/:token/photos/:id", to: "answer_photos#destroy", as: :answer_link_photo
 
   resources :clubs do
     get "random_question", on: :member
@@ -64,8 +77,16 @@ Rails.application.routes.draw do
       post "reply", to: "answers#create", as: :reply
       get "reply", to: "answers#new", as: :new_reply
       get "reply/edit", to: "answers#edit", as: :edit_reply
+      patch  "reply/draft", to: "answer_drafts#update", as: :reply_draft
+      delete "reply/draft", to: "answer_drafts#destroy"
+      post   "reply/photos", to: "answer_photos#create", as: :reply_photos
+      delete "reply/photos/:id", to: "answer_photos#destroy", as: :reply_photo
     end
     resources :questions, only: [ :index, :show ]
+    scope module: :clubs do
+      resources :photos, only: :index
+      resources :answers, only: :index
+    end
   end
 
   post "webhooks/resend", to: "webhooks/resend#create", as: :resend_webhook
@@ -76,7 +97,11 @@ Rails.application.routes.draw do
     resource :system, only: :show, controller: "system"
     resources :audit_logs, only: :index
     resources :users, only: [ :index, :show, :edit, :update, :destroy ] do
-      member { post :send_password_reset }
+      member do
+        post :send_password_reset
+        post :release_invites
+        post :delete_held_invites
+      end
       resource :sessions, only: :destroy, controller: "user_sessions"
       resource :impersonation, only: :create
     end

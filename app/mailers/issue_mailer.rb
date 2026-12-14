@@ -13,8 +13,8 @@ class IssueMailer < ApplicationMailer
     @answered_names = answered_names
     @answer_url = answer_link_url(token: AnswerLink.token_for(@member, @issue))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
-    hook = final ? "⏰ #{@club.title}: last day to answer" : "✏️ #{@club.title}: new questions are open"
-    mail to: @member.email, subject: hook
+    hook = final ? "#{@club.title}: last day to answer" : "#{@club.title}: new questions are open"
+    mail to: @member.email, from: club_from(@club), subject: hook
   end
 
   def deliver_issue(member, issue)
@@ -26,8 +26,10 @@ class IssueMailer < ApplicationMailer
     log_recipient @member.user
     @answers = @issue.enabled_answers.where(member: @club.visible_members(@member))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
+    @records = @club.show_stats? ? Scrapbook.new(@club, @member).records : []
+    set_summary
     set_next_issue
-    mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
+    mail to: @member.email, from: club_from(@club), subject: newsletter_subject
   end
 
   private
@@ -39,10 +41,27 @@ class IssueMailer < ApplicationMailer
     return unless @next_issue
 
     @next_sections = @next_issue.sections_questions_answers(@member)
-    @next_opens_on = @next_issue.open_at.in_time_zone(@member.user.timezone).strftime("%A, %B %-d")
+    @next_opens_on = @next_issue.open_at.in_time_zone(@member.time_zone).strftime("%A, %B %-d")
     return if @next_issue.upcoming?
 
     @next_answer_url = answer_link_url(token: AnswerLink.token_for(@member, @next_issue))
+  end
+
+  # "Book Club #12: What made you laugh this week?": the club, the issue's number, then
+  # its first question, so each newsletter reads as its own in a pile of them. The inbox
+  # preview is who wrote in (set_summary). A custom title stands in for the number.
+  def newsletter_subject
+    number = @issue.title[/\A\s*Issue\s+(#\d+)\s*\z/i, 1]
+    name = number ? "#{@club.title} #{number}" : "#{@club.title}: #{@issue.title}"
+    prompt = @issue.issue_questions.where(section: "questions").order(:id).first&.prompt.to_s.squish
+    prompt.present? ? "#{name}: #{prompt.truncate(80, separator: " ")}" : name
+  end
+
+  # The newsletter's first line and the inbox preview: who's in it, and how many photos.
+  def set_summary
+    answered = @answers.answered
+    @contributors = answered.includes(:member).map { it.member.display_name }.uniq
+    @photo_count = ActiveStorage::Attachment.where(record_type: "Answer", record_id: answered.select(:id), name: "images").count
   end
 
   # Who already answered, as the recipient can see them. Names only, never a count.

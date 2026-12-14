@@ -1,14 +1,16 @@
-<%= form_with(model: club, 
-    class: "space-y-6", 
+<%# Club settings, one per row: a heading, a line on what it does, then the control.
+    A saved club saves on every change (auto-submit). %>
+<%= form_with(model: club,
+    class: "rows border-t-0",
     data: { 
       controller: "#{club.new_record? ? '' : 'auto-submit'}",
-      theme_switcher_target: "form",
       action: "change->auto-submit#submit"
     }) do |form| %>
+  <%= form_guard_fields if club.new_record? %>
   <% club_options.each do |key, option| %>
-    <div>
-      <h3><%= option[:title] %></h3>
-      <p class="subtitle"><%= option[:description] %></p>
+    <div class="py-6 first:pt-0">
+      <h3 class="m-0"><%= option[:title] %></h3>
+      <p class="hint mb-3"><%= option[:description] %></p>
 
       <% if option[:field_type] == :toggle_switch %>
         <label class="relative inline-flex items-center cursor-pointer">
@@ -16,19 +18,19 @@
         </label>
       <% elsif option[:field_type] == :collection_check_boxes %>
         <%= form.collection_check_boxes key, option[:options], :first, :last do |b| %>
-          <p class="flex items-start my-2">
-            <%= b.check_box(class: "mr-2 h-5 w-5", checked: club.active_sections.include?(b.value)) %>
-            <%= b.label(class: "flex flex-col text-sm") do %>
-              <%= b.object.last[:title] %>
-              <i class="text-xs text-[var(--secondary-color)]"><%= b.object.last[:description] %></i>
+          <p class="my-3 flex items-start gap-3">
+            <%= b.check_box(class: "mt-0.5 shrink-0", checked: club.active_sections.include?(b.value)) %>
+            <%= b.label(class: "flex flex-col") do %>
+              <span class="font-medium"><%= b.object.last[:title] %></span>
+              <span class="meta"><%= b.object.last[:description] %></span>
             <% end %>
           </p>
           <%= render_sub_options(form, b.object.last[:sub_options]) if b.object.last[:sub_options].present? %>
         <% end %>
       <% elsif [:select, :collection_select, :time_zone_select].include?(option[:field_type]) %>
-        <%= form.send(option[:field_type], key, option[:options], {}, option[:additional_options] || {}) %>
+        <%= form.send(option[:field_type], key, option[:options], {}, { class: "input max-w-sm" }.merge(option[:additional_options] || {})) %>
       <% else %>
-        <%= form.send(option[:field_type], key) %>
+        <%= form.send(option[:field_type], key, class: "input max-w-sm") %>
       <% end %>
       <%= render_sub_options(form, option[:sub_options]) if option[:sub_options].present? %>
     </div>
@@ -36,17 +38,17 @@
 
 
   <% if club.persisted? && club.paused_for_inactivity? %>
-    <p class="mt-6 text-sm text-gray-600">😴 This club fell asleep after a few issues in a row went unanswered. Activate it to start a new issue today.</p>
+    <div class="pt-6"><%= component "notice", message: safe_join([ doodle("napping"), "This club fell asleep after a few issues in a row went unanswered. Activate it to start a new issue today." ], " ") %></div>
   <% elsif club.persisted? && club.suspended_by_admin? %>
-    <p class="mt-6 text-sm text-gray-600">🚧 MailPals paused this club. Get in touch with us to restart it.</p>
+    <div class="pt-6"><%= component "notice", message: safe_join([ doodle("paused"), "MailPals paused this club. Get in touch with us to restart it." ], " ") %></div>
   <% end %>
 
-  <div class="mt-6 flex justify-between">
+  <div class="flex items-center justify-between gap-4 py-6">
     <% if club.persisted? %>
       <% unless club.suspended_by_admin? %>
       <%= button_tag @club.active? ? "Pause Club" : "Activate Club", 
           type: "button", 
-          class: "button outline #{@club.active? ? 'danger' : 'success'}", 
+          class: "button #{@club.active? ? 'secondary danger' : ''}",
           onclick: "document.querySelector('[data-modal-target=\"toggle-club-status-modal\"]').click()"
          %>
       <% end %>
@@ -57,7 +59,7 @@
           onclick: "document.querySelector('[data-modal-target=\"delete-club-modal\"]').click()"
           %>
     <% else %>
-      <%= button_tag "Create Club", type: "submit", class: "button success" %>
+      <%= button_tag "Create Club", type: "submit", class: "button" %>
     <% end %>
   </div>
 <% end %>
@@ -71,9 +73,9 @@
             required_input: 'DELETE',
             required_input_message: 'Type DELETE to confirm',
             data: { modal_target: "delete-club-modal" },
-            confirm_button: link_to("Delete Club", @club, method: :delete, class: 'button danger', data: { turbo_method: :delete }) do %>
-    <p>Delete this club for every member?</p>
-    <p class="text-[var(--danger-color)]">You can't undo this.</p>
+            confirm_button: link_to("Delete Club", @club, class: "button danger", data: { turbo_method: :delete }) do %>
+    <p class="m-0">Delete this club for every member?</p>
+    <p class="m-0 text-danger">You can't undo this.</p>
   <% end %>
 
   <% unless club.suspended_by_admin? %>
@@ -87,15 +89,15 @@
               club.active? ? "Pause Club" : "Activate Club",
               club_path(club),
               method: :patch,
-              class: "button #{club.active? ? 'warning' : 'success'}",
+              class: "button #{'danger' if club.active?}",
               form: { data: { turbo: false } },
               params: { club: { active: !club.active } }
             ) do %>
     <% if @club.active? %>
-      <p>Pause this club?</p>
-      <p class="text-[var(--warning-color)]">Unsent issues get deleted, and no new issues go out while it's paused.</p>
+      <p class="m-0">Pause this club?</p>
+      <p class="m-0 text-muted">Unsent issues get deleted, and no new issues go out while it's paused.</p>
     <% else %>
-      <p>Activate this club? New issues start again on the usual schedule.</p>
+      <p class="m-0">Activate this club? New issues start again on the usual schedule.</p>
     <% end %>
   <% end %>
   <% end %>

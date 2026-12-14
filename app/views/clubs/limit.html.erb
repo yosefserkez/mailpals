@@ -1,0 +1,22 @@
+<%# "Start a club" for someone at their club limit (ClubLimits): what the limit is and how
+    to get more, instead of a form that would only refuse. %>
+<% content_for :title, "Start a club · MailPals" %>
+<%= component "page_header", title: "Start a club", back: clubs_path, back_label: "Home" %>
+
+<div class="grid max-w-measure gap-4" data-club-limit>
+  <p class="m-0">
+    You've started <%= pluralize(@club_allowance, "club") %>, the most for now.
+  </p>
+  <% if @club_allowance < ClubLimits::PROVEN && !current_user.club_limit %>
+    <p class="m-0 text-muted">
+      You can start more once one of your clubs is up and running: at least
+      <%= ClubLimits::PROVEN_MEMBERS %> people have joined, and an issue went out with answers
+      from <%= ClubLimits::PROVEN_WRITERS %> or more of you. It's how we keep MailPals for real clubs, not spam.
+    </p>
+  <% else %>
+    <p class="m-0 text-muted">
+      Need more? Write to <%= mail_to "hi@mailpals.net", nil, class: "link" %> and tell us a little about your clubs.
+    </p>
+  <% end %>
+  <p class="m-0"><%= link_to "Back to your clubs", clubs_path, class: "go" %></p>
+</div>

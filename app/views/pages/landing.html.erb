@@ -1,208 +1,239 @@
-<div class="container mx-auto">
-  <div class="text-center mb-16">
-    <%= image_tag 'mailpals_logo.webp', alt: 'MailPals Logo', width: 768, height: 477, fetchpriority: 'high', class: 'mx-auto mt-4 mb-10 w-full max-w-96 h-auto' %>
-    <div class="frame p-6">
-      <h1 class="text-3xl font-bold">Private group newsletters for friends, families & teams</h1>
-      <p class="my-4">
-        Stay in touch, grow closer together, and discover things you never knew with the people in your life.
+<%# The front page for people who've never heard of MailPals. One story, top to bottom:
+    what it is (a letter your people write together), how it works in three steps, the
+    questions, who it's for and what it isn't, a few answers, then one way in. It's built
+    from the design system (DESIGN.md): paper and ink, the serif for what people read, our
+    doodles, no emoji. The sample issue is markup, not a screenshot, so it stays in step
+    with light and dark. Plan: docs/plans/2026-12-14-2300-feat-landing-redesign-plan.md. %>
+<% hide_footer %>
+<% content_for :title, "MailPals: a newsletter written by your people" %>
+<% content_for :head do %>
+  <meta name="description" content="Every week or two, MailPals asks your friends or family a few good questions. Everyone answers when they have a minute, and one email lands with all the answers. Free and private. It all comes by email, with an app on your home screen if you like.">
+  <meta property="og:title" content="MailPals: a newsletter written by your people">
+  <meta property="og:description" content="A few good questions, everyone's answers, one email. Private group newsletters for friends, families and teams.">
+  <meta property="og:image" content="<%= image_url("mailpals_logo.png") %>">
+  <meta property="og:type" content="website">
+<% end %>
+<% start_path = current_user ? clubs_path : sign_up_path %>
+<% start_label = current_user ? "Go to your clubs" : "Start a club" %>
+
+<div class="grid grid-cols-1 gap-20 overflow-x-clip pb-8" data-landing>
+  <%# The logo and a way in, for visitors. Signed in, the layout's own header is above. %>
+  <% unless current_user %>
+    <header class="-mb-12 flex items-center justify-between gap-4">
+      <%= link_to root_path, class: "shrink-0" do %>
+        <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "w-24" %>
+      <% end %>
+      <%= link_to "Sign in", sign_in_path, class: "link text-sm font-medium" %>
+    </header>
+  <% end %>
+
+  <%# 1. What it is. %>
+  <section class="grid gap-10" aria-labelledby="landing-title">
+    <div class="grid gap-5">
+      <p class="kicker m-0">Private group newsletters</p>
+      <h1 id="landing-title" class="m-0 max-w-[16ch] font-serif text-[2.5rem] font-semibold leading-[1.05] tracking-tight sm:text-[3.25rem]">
+        A letter your people write together.
+      </h1>
+      <p class="m-0 max-w-measure font-serif text-reading text-muted">
+        Every week or two, MailPals asks your friends or family a few good questions.
+        Everyone answers when they have a minute. Then one email lands with all the answers.
       </p>
-      <% if current_user %>
-        <%= link_to 'My Clubs', clubs_path, class: 'button success', style: 'font-size: 1.5rem;' %>
-      <% else %>
-        <%= link_to 'Start for Free', sign_up_path, class: 'button success', style: 'font-size: 1.5rem;' %>
-        <div class="my-4">or</div>
-        <%= link_to 'Sign in', sign_in_path, class: 'button outline success w-1/2 mx-auto', style: '' %>
-      <% end %>
-      <p class="mt-6 text-sm subtitle">Free. All email. Nobody needs an app.</p>
-    </div>
-  </div>
-
-  <section id="how-it-works" class="my-12 border-b border-gray-200 pb-12">
-    <h1 class="mb-12 text-center">How it works</h1>
-
-    <div class="space-y-16">
-      <%# Step 1: pick the questions %>
-      <div>
-        <p class="text-sm font-semibold text-mailpals-green">Step 1</p>
-        <h2 class="mb-2 text-2xl font-bold">Start a club and pick the questions</h2>
-        <p class="mb-6">Choose how often the newsletter goes out. MailPals suggests a few questions for each issue. Keep them, swap them or write your own.</p>
-
-        <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm text-left">
-          <div class="flex items-center gap-1.5 border-b border-gray-200 bg-gray-50 px-4 py-2">
-            <span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span>
-            <span class="ml-3 text-xs text-gray-400">mailpals.net</span>
-          </div>
-          <div class="p-5">
-            <div class="flex items-baseline justify-between">
-              <h3 class="text-lg font-bold">The Sunday Table</h3>
-              <span class="text-xs text-gray-500">Every other Sunday · 6 members</span>
-            </div>
-            <p class="mb-4 text-sm text-gray-500">Issue #12 · goes out Sunday morning</p>
-            <ul class="space-y-2 text-sm">
-              <% [
-                "What's a funny or interesting story from your week?",
-                "What’s one family tradition you want to pass down to your kids?",
-                "What's something you strongly believed in your childhood that you no longer feel sure about?"
-              ].each do |prompt| %>
-                <li class="flex items-center justify-between gap-4 rounded border border-gray-200 px-3 py-2">
-                  <span><%= prompt %></span>
-                  <span class="shrink-0 text-xs text-gray-400 underline">Swap</span>
-                </li>
-              <% end %>
-              <li class="rounded border border-dashed border-gray-300 px-3 py-2 text-gray-400">+ Write your own question</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <%# Step 2: everyone answers %>
-      <div>
-        <p class="text-sm font-semibold text-mailpals-green">Step 2</p>
-        <h2 class="mb-2 text-2xl font-bold">Everyone answers from their inbox</h2>
-        <p class="mb-6">Each member gets an email when the issue opens. They follow the link and write a few sentences, maybe with a photo. A gentle reminder goes out before the deadline. Even a short answer counts.</p>
-
-        <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm text-left">
-          <div class="border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500">
-            <div><span class="text-gray-400">From:</span> MailPals</div>
-            <div><span class="text-gray-400">Subject:</span> <span class="font-semibold text-gray-700">The Sunday Table: Issue #12 is open for answers</span></div>
-          </div>
-          <div class="p-5 text-sm">
-            <p class="mb-3">Hello Dan,</p>
-            <p class="mb-4">The new issue of The Sunday Table is open for answers.</p>
-            <div class="mb-4 text-center">
-              <span class="inline-block rounded bg-mailpals-green px-4 py-1.5 text-white">Answer now</span>
-            </div>
-            <p class="text-gray-600">Answer by <strong>Saturday at 11:59 PM</strong>. Even a short answer counts.</p>
-          </div>
-        </div>
-      </div>
-
-      <%# Step 3: the newsletter lands %>
-      <div>
-        <p class="text-sm font-semibold text-mailpals-green">Step 3</p>
-        <h2 class="mb-2 text-2xl font-bold">The newsletter lands</h2>
-        <p class="mb-6">Sunday morning, everyone gets one email with all the answers. Read it over coffee, leave a comment, or pick up the phone and call.</p>
-
-        <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm text-left">
-          <div class="border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500">
-            <div><span class="text-gray-400">From:</span> MailPals</div>
-            <div><span class="text-gray-400">Subject:</span> <span class="font-semibold text-gray-700">📬 The Sunday Table: Issue #12</span></div>
-          </div>
-          <div class="p-5">
-            <h3 class="text-xl font-bold">The Sunday Table</h3>
-            <p class="text-sm text-gray-700">Issue #12 | March 8, 2026</p>
-            <hr class="my-1">
-            <p class="mb-6 text-xs text-gray-500">Made by Ruth, Dan, Priya, Sam, Leo and Nana</p>
-
-            <h4 class="mb-2 font-semibold">What's a funny or interesting story from your week?</h4>
-            <div class="space-y-2 text-sm">
-              <div class="rounded bg-amber-50 px-5 py-3"><strong>Ruth</strong> The tomatoes finally came up. All eleven of them. I talk to them every morning, so please don't tell the neighbors.</div>
-              <div class="rounded bg-amber-50 px-5 py-3"><strong>Dan</strong> A stranger on the tram in Lisbon helped me with my Portuguese for six stops. I now know how to say "my brother is a dentist."</div>
-              <div class="rounded bg-amber-50 px-5 py-3"><strong>Priya</strong> Leo said his first full sentence: "No, Mama, the dog." We don't have a dog.</div>
-            </div>
-            <p class="mt-1 text-right text-xs text-gray-300">Comments (4)</p>
-
-            <h4 class="mb-2 mt-6 font-semibold">📸 Photo Wall</h4>
-            <div class="overflow-hidden rounded">
-              <%= image_tag 'summit-640.webp',
-                    srcset: { image_path('summit-640.webp') => '640w', image_path('summit-1200.webp') => '1200w' },
-                    sizes: '(min-width: 672px) 590px, 90vw',
-                    width: 640, height: 427, fetchpriority: 'low', decoding: 'async',
-                    alt: 'Two hikers sit on a mountain summit and look out at a snowy peak',
-                    class: 'block w-full h-auto' %>
-              <p class="rounded-t-none bg-amber-50 px-5 py-2 text-sm"><strong>Sam</strong> Made it to the top. Legs are still filing a complaint.</p>
-            </div>
-
-            <p class="mt-6 text-center text-sm text-gray-600">The next issue of <span class="italic underline">The Sunday Table</span> arrives on <strong>March 22, 2026</strong>.</p>
-          </div>
-        </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <%= link_to start_label, start_path, class: "button px-6" %>
+        <span class="meta">Free. Private. By email, with an app if you like.</span>
       </div>
     </div>
-  </section>
 
-  <section id="sections" class="my-12 border-b border-gray-200 pb-12">
-    <h1 class="mb-2 text-center">More than questions</h1>
-    <p class="mb-8 text-center subtitle">Add sections to give each issue some variety.</p>
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <% Club.sections_options.except(:questions, *Club.admin_only_sections).each_value do |section| %>
-        <div class="rounded border border-gray-200 px-4 py-3">
-          <p class="font-semibold"><%= section[:title] %></p>
-          <p class="text-sm subtitle"><%= section[:description] %></p>
+    <%# A sample issue on a little stack of paper, like the newsletter that lands. %>
+    <figure class="relative m-0 px-1 pb-2 pt-3 sm:px-6" aria-label="A sample issue of a MailPals newsletter">
+      <span class="absolute inset-x-5 bottom-0 top-6 -rotate-[3deg] rounded-lg border border-rule bg-sheet shadow-sm sm:inset-x-12" aria-hidden="true"></span>
+      <span class="absolute inset-x-3 bottom-1 top-4 rotate-[2deg] rounded-lg border border-rule bg-sheet shadow-sm sm:inset-x-9" aria-hidden="true"></span>
+      <div class="card relative grid gap-6 p-6 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.25)] sm:p-8">
+        <header>
+          <p class="m-0 font-serif text-[1.75rem] font-semibold leading-tight tracking-tight">The Sunday Table</p>
+          <p class="kicker mb-0 mt-2"><span class="text-accent">Issue #12</span> · March 8, 2026</p>
+          <hr class="my-3">
+          <p class="meta m-0">Made by <strong class="text-ink">Ruth</strong>, <strong class="text-ink">Dan</strong>, <strong class="text-ink">Priya</strong>, <strong class="text-ink">Sam</strong>, Leo and Nana</p>
+        </header>
+
+        <div class="grid gap-4">
+          <p class="m-0 font-serif text-question font-semibold leading-snug">What's a funny or interesting story from your week?</p>
+          <div>
+            <p class="m-0 text-sm font-semibold">Ruth</p>
+            <p class="reading m-0">The tomatoes finally came up. All eleven of them. I talk to them every morning, so please don't tell the neighbors.</p>
+          </div>
+          <div>
+            <p class="m-0 text-sm font-semibold">Dan</p>
+            <p class="reading m-0">A stranger on the tram in Lisbon helped me with my Portuguese for six stops. I now know how to say "my brother is a dentist."</p>
+          </div>
+          <div>
+            <p class="m-0 text-sm font-semibold">Priya</p>
+            <p class="reading m-0">Leo said his first full sentence: "No, Mama, the dog." We don't have a dog.</p>
+          </div>
         </div>
-      <% end %>
-    </div>
-  </section>
 
-  <section id="questions" class="my-12 border-b border-gray-200 pb-12">
-    <h1 class="mb-2 text-center">Better than "How's it going?"</h1>
-    <p class="mb-8 text-center subtitle">A few of the questions MailPals suggests. Some are light. Some go deep.</p>
-    <div class="space-y-3">
-      <% [
-        "If you had to get a tail, what tail would you want and what would you use it for?",
-        "Who in your life always makes you laugh?",
-        "What would you title your memoir?",
-        "Explain your job to a 3 year old.",
-        "If you could go back and relive one day in your life without changing anything about it, which day would you choose?"
-      ].each_with_index do |prompt, i| %>
-        <p class="rounded bg-amber-50 px-5 py-3 <%= i.odd? ? 'ml-8' : 'mr-8' %>"><%= prompt %></p>
-      <% end %>
-    </div>
-  </section>
-
-  <section id="use-cases" class="my-12 border-b border-gray-200 pb-12">
-    <h1 class="mb-8 text-center">Who it's for</h1>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      <% [
-        [ 'baby', 'Families', 'Siblings and parents across the world stay close.' ],
-        [ 'hand-metal', 'Friends', 'Close friends share updates, challenges and goals.' ],
-        [ 'school', 'College friends', 'Old classmates keep up, share photos and give support.' ],
-        [ 'boxes', 'Teams', 'Busy teammates get to know each other beyond work.' ],
-        [ 'book-heart', 'Clubs & masterminds', 'Meetup buddies share opinions and personal goals.' ],
-        [ 'hand-heart', 'Communities', 'Like-minded people share stories, memes and life updates.' ]
-      ].each do |icon_name, title, text| %>
-        <div class="flex items-start gap-4">
-          <%= icon icon_name, class: 'w-6 h-6 mt-1 flex-shrink-0' %>
-          <p><strong><%= title %></strong><br><span class="subtitle"><%= text %></span></p>
+        <div class="grid gap-2">
+          <p class="m-0 font-serif text-lg font-semibold"><%= doodle "photo_wall" %> Photo Wall</p>
+          <p class="m-0 text-sm font-semibold">Sam</p>
+          <%= image_tag "summit-640.webp",
+                srcset: { image_path("summit-640.webp") => "640w", image_path("summit-1200.webp") => "1200w" },
+                sizes: "(min-width: 672px) 560px, 85vw",
+                width: 640, height: 427, decoding: "async", loading: "lazy",
+                alt: "Two hikers sit on a mountain summit and look out at a snowy peak",
+                class: "block h-auto w-full rounded" %>
+          <p class="reading m-0">Made it to the top. Legs are still filing a complaint.</p>
         </div>
+      </div>
+    </figure>
+  </section>
+
+  <%# 2. How it works. %>
+  <section class="grid gap-8" aria-labelledby="how-it-works">
+    <h2 id="how-it-works" class="m-0 font-serif text-title font-semibold tracking-tight">How it works</h2>
+    <ol class="m-0 grid list-none gap-8 p-0">
+      <% [
+        [ "questions", "Pick a few questions", "Start a club, invite your people and choose how often it goes out. MailPals suggests questions for each issue. Keep them, swap them or write your own." ],
+        [ "draft", "Everyone writes back", "Each person gets an email with a link and writes a few lines, maybe with a photo. No account to set up, no app to install. A sentence counts." ],
+        [ "letter", "One letter lands", "On the day, every inbox gets the same newsletter with everyone's answers. Read it over coffee. Reply to someone. Better yet, call them." ]
+      ].each_with_index do |(name, title, text), index| %>
+        <li class="ml-0 grid grid-cols-[auto_1fr] gap-x-4">
+          <span class="text-ink"><%= doodle name, class: "h-12 w-12" %></span>
+          <div>
+            <p class="kicker m-0">Step <%= index + 1 %></p>
+            <h3 class="mb-1 mt-1 font-serif text-xl font-semibold"><%= title %></h3>
+            <p class="m-0 max-w-measure text-muted"><%= text %></p>
+          </div>
+        </li>
       <% end %>
+    </ol>
+  </section>
+
+  <%# 3. The questions. Better than "How's it going?" %>
+  <% questions = [
+       "What's something you strongly believed as a kid that you're no longer sure about?",
+       "If you had to get a tail, what tail would you want, and what would you use it for?",
+       "Who in your life always makes you laugh?",
+       "What would you title your memoir?",
+       "Explain your job to a three-year-old.",
+       "If you could relive one day exactly as it was, which day would you choose?",
+       "What's one family tradition you want to pass down?"
+     ] %>
+  <section class="grid gap-6" aria-labelledby="landing-questions" data-controller="shuffle" data-shuffle-items-value="<%= questions.to_json %>">
+    <div class="grid gap-2">
+      <h2 id="landing-questions" class="m-0 font-serif text-title font-semibold tracking-tight">Better than "How's it going?"</h2>
+      <p class="m-0 max-w-measure text-muted">Some questions are light. Some go deep. All of them get people talking.</p>
+    </div>
+    <figure class="card relative m-0 grid gap-4 p-6 sm:p-8">
+      <span class="text-ink" aria-hidden="true"><%= doodle "questions", class: "h-10 w-10" %></span>
+      <blockquote class="m-0 font-serif text-question font-semibold leading-snug" aria-live="polite" data-shuffle-target="item"><%= questions.first %></blockquote>
+      <button type="button" class="button minimal justify-self-start text-sm" data-action="shuffle#next" hidden data-shuffle-target="button">
+        Another one <span aria-hidden="true">→</span>
+      </button>
+    </figure>
+  </section>
+
+  <%# 4. Who it's for, and what it isn't. %>
+  <section class="grid gap-8" aria-labelledby="landing-for">
+    <div class="grid gap-2">
+      <h2 id="landing-for" class="m-0 font-serif text-title font-semibold tracking-tight">For the people you mean to call</h2>
+      <p class="m-0 max-w-measure text-muted">Families spread across time zones. College friends who scattered. Teams that only meet on video. Book clubs between meetings.</p>
+    </div>
+    <ul class="m-0 grid list-none gap-6 p-0 sm:grid-cols-3">
+      <% [
+        [ "letter", "Email, and an app if you like", "Everything comes by email, so anyone can take part. Put MailPals on your phone's home screen for nudges and answering in a tap." ],
+        [ "check_it_out", "Only your people", "Each club is private. No feed, no followers, no likes. Just the people you invited." ],
+        [ "napping", "No pressure", "Skip an issue and nothing happens. Nobody owes the club an answer. Life is busy." ]
+      ].each do |name, title, text| %>
+        <li class="ml-0 grid content-start gap-2">
+          <span class="text-ink"><%= doodle name, class: "h-11 w-11" %></span>
+          <h3 class="m-0 font-sans text-base font-semibold"><%= title %></h3>
+          <p class="m-0 text-sm text-muted"><%= text %></p>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <%# 5. The app: MailPals on the home screen. It's the website, installed (a PWA), so
+      there's no app store: Android and desktop Chrome get a real "Add" button
+      (install_banner_controller.js), iPhone gets the Share steps, and the footer always
+      says how. Nothing about it is needed: email does everything. %>
+  <section class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3" aria-labelledby="landing-app">
+    <span class="row-span-2 text-ink" aria-hidden="true"><%= doodle "app", class: "h-12 w-12" %></span>
+    <div class="grid gap-2">
+      <h2 id="landing-app" class="m-0 font-serif text-title font-semibold tracking-tight">On your home screen, too</h2>
+      <p class="m-0 max-w-measure text-muted">
+        Add MailPals to your phone and it opens like an app: a nudge when it's your turn,
+        a badge for what's waiting, and answers in a tap. No app store, nothing to update.
+        Email still does everything, so nobody has to.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div class="flex flex-wrap items-center gap-3" data-controller="install-banner" hidden>
+        <button type="button" class="button secondary" data-install-banner-target="installButton" data-action="install-banner#install" hidden>Add to home screen</button>
+        <p class="m-0 text-sm" data-install-banner-target="iosSteps" hidden>
+          Tap <%= icon "share", class: "inline h-4 w-4 align-text-bottom", aria: { label: "Share" } %> <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+        </p>
+      </div>
+      <a href="#add-to-home-screen" class="go text-sm">How to add it</a>
     </div>
   </section>
 
-  <section id="faq" class="my-12 border-b border-gray-200 pb-12">
-    <h1 class="mb-8 text-center">FAQ</h1>
-    <div class="divide-y divide-gray-200">
+  <%# 6. A few honest answers. %>
+  <section class="grid gap-4" aria-labelledby="landing-faq">
+    <h2 id="landing-faq" class="m-0 font-serif text-title font-semibold tracking-tight">Questions about questions</h2>
+    <div class="rows">
       <% [
-        [ "What is MailPals and how does it work?",
-          "MailPals is a group newsletter without the work. You pick the questions for your club, everyone answers, and MailPals makes one beautiful email with all the answers. All you need to do is invite your people!" ],
-        [ "What are the questions and who chooses them?",
-          "MailPals comes with a set of questions to spark fun and thoughtful answers. They range from updates about your week to identity, life stories and personal philosophies. For each issue, MailPals suggests a few. You can always swap them or add your own." ],
-        [ "How do I invite people?",
-          "Once you've created your club, add their email addresses and each of them gets an invitation by email. You can also share your club's invite link." ],
         [ "Does everyone need an account or an app?",
-          "No app. The questions and the newsletter come by email. Members follow the link in the email to write their answers on the web." ],
-        [ "How do I respond to someone's answer?",
-          "Leave a comment on the answer, or better, reach out to them by email, phone or in person. The point is to start conversations and keep relationships strong." ]
+          "No. Invitations, questions and the newsletter all come by email, and answering takes a link. If you like, add MailPals to your phone's home screen for gentle nudges. It's the website, installed: no app store. Nobody has to." ],
+        [ "Who picks the questions?",
+          "MailPals suggests a few for each issue, from what happened this week to life stories and big ideas. Whoever runs the club can keep them, swap them or write their own." ],
+        [ "How often does it go out?",
+          "You choose: every week, every two weeks, every month, or less. Each issue goes out on the day and time you pick, in your time zone." ],
+        [ "What does it cost?",
+          "Nothing. MailPals is free." ],
+        [ "How do I reply to someone's answer?",
+          "Leave a reply under it on the issue page. Or better, call them. Starting conversations is the whole point." ]
       ].each do |question, answer| %>
         <details class="group py-4">
-          <summary class="flex cursor-pointer list-none items-center justify-between text-lg font-semibold">
+          <summary class="flex min-h-[2.75rem] cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
             <%= question %>
-            <span class="ml-4 text-gray-400 transition-transform group-open:rotate-45">+</span>
+            <span class="shrink-0 text-xl text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
           </summary>
-          <p class="mt-2"><%= answer %></p>
+          <p class="m-0 max-w-measure pb-1 text-muted"><%= answer %></p>
         </details>
       <% end %>
     </div>
   </section>
 
-  <div class="frame p-6 text-center">
-    <h2 class="mb-2 text-2xl font-bold">Start your club in two minutes</h2>
-    <p class="mb-4">Pick a few questions, invite your people, and the first issue is on its way.</p>
-    <% if current_user %>
-      <%= link_to 'My Clubs', clubs_path, class: 'button success inline-block px-8 py-2 text-lg' %>
-    <% else %>
-      <%= link_to 'Start for Free', sign_up_path, class: 'button success inline-block px-8 py-2 text-lg' %>
+  <%# 7. One way in. %>
+  <section class="card grid justify-items-center gap-4 px-6 py-10 text-center" aria-labelledby="landing-start">
+    <span class="text-ink" aria-hidden="true"><%= doodle "sparkles", class: "h-12 w-12" %></span>
+    <h2 id="landing-start" class="m-0 font-serif text-title font-semibold tracking-tight">Start your club in two minutes</h2>
+    <p class="m-0 max-w-measure text-muted">Pick a day, invite your people, and the first issue is on its way.</p>
+    <%= link_to start_label, start_path, class: "button px-6" %>
+    <% unless current_user %>
+      <p class="meta m-0">Already have an account? <%= link_to "Sign in", sign_in_path, class: "link" %></p>
     <% end %>
-  </div>
+  </section>
+
+  <%# The page's own footer: the logo, and how to put MailPals on a home screen, for
+      every phone (the button above shows only where the browser offers one). %>
+  <footer id="add-to-home-screen" class="grid justify-items-center gap-5 border-t border-rule pt-10 text-center">
+    <%= link_to root_path do %>
+      <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "w-24" %>
+    <% end %>
+    <div class="grid max-w-measure gap-3">
+      <h2 class="m-0 font-sans text-base font-semibold">Add MailPals to your home screen</h2>
+      <dl class="m-0 grid gap-2 text-sm text-muted sm:grid-cols-2 sm:gap-6">
+        <div>
+          <dt class="font-semibold text-ink">iPhone and iPad</dt>
+          <dd class="m-0">Open mailpals.net in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-ink">Android</dt>
+          <dd class="m-0">Open mailpals.net in Chrome, tap the <strong>⋮</strong> menu, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</dd>
+        </div>
+      </dl>
+    </div>
+  </footer>
 </div>

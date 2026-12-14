@@ -12,7 +12,8 @@ class CommentMailer < ApplicationMailer
     log_recipient @author.user
     mail(
       to: @author.user.email,
-      subject: "💬 #{@answer.issue.club.title}: new comment on your answer"
+      from: club_from(@answer.issue.club),
+      subject: "#{@answer.issue.club.title}: #{@commenter.display_name} commented on your answer"
     )
   end
 
