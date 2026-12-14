@@ -21,8 +21,14 @@ class ApplicationMailer < ActionMailer::Base
   # A club's emails come from the club: "Book Club via MailPals" in bold in the inbox,
   # so when several clubs' newsletters land at once you can tell them apart at a glance.
   # Same address, so replies, SPF and DKIM don't change.
+  #
+  # The name drops < > " \ , ; first: Resend refuses a From whose name holds a <, even
+  # quoted ("Trail Fam <3"), and the rest trip up other address parsers.
   def club_from(club)
-    email_address_with_name(FROM_ADDRESS, "#{club.title} via MailPals")
+    name = club.title.to_s.gsub(/[<>"\\,;]/, "").squish
+    return "MailPals <#{FROM_ADDRESS}>" if name.blank?
+
+    email_address_with_name(FROM_ADDRESS, "#{name} via MailPals")
   end
 
   # Every link in an email carries a click token (?e=...). ApplicationController
