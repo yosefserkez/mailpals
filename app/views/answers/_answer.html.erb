@@ -28,7 +28,7 @@
     </p>
   </div>
 <% else %>
-  <article id="answer-<%= answer.id %>" class="scroll-mt-6" data-answer>
+  <article id="answer-<%= answer.id %>" class="min-w-0 scroll-mt-6" data-answer>
     <% if answer.images.attached? %>
       <%# A resized copy (Answer :display), so the page loads quickly. One photo is full
           width; several sit in a row that scrolls sideways: one fixed height, each as wide

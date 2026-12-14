@@ -154,6 +154,9 @@ Every member sees the same tabs. Settings is in Admin tools, not a tab.
 - Shadows: none, except menus (`shadow-lg shadow-ink/10`), the Up next card's offset
   shadow, and the issue sheet's paper stack from `sm` up (`.journal-page`).
 - Touch targets are at least 44px tall (`.button` is).
+- A sideways row (photos, covers) inside a grid needs `grid-cols-[minmax(0,1fr)]` on the grid
+  or `min-w-0` on the item. A grid column otherwise grows to the row's full width and the
+  whole page scrolls sideways on a phone.
 
 ## Components
 

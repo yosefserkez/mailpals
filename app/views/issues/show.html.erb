@@ -48,7 +48,9 @@
               <% end %>
             </div>
           <% end %>
-          <div class="mt-6 grid gap-8">
+          <%# minmax(0, 1fr): a grid column grows to fit its widest content, and a row of
+              photos is very wide. This keeps the column to the page, so the row scrolls. %>
+          <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8">
             <%= render qa[:answers].reject(&:unanswered?) %>
           </div>
         </section>
