@@ -1,0 +1,11 @@
+<%# locals: (title:) %>
+<%# A page that says one thing and offers one action, often reached from an email link:
+    join a club, wake one up, leave one, a link that no longer works. A card in the middle
+    of the page: a serif title, then the block (a line or two, and the action). Put the
+    main action last, on the right. DESIGN.md, "Components". %>
+<div class="mx-auto w-full max-w-lg py-6 sm:py-12">
+  <div class="card grid gap-4 p-6 sm:p-8" data-message-page>
+    <h1 class="m-0"><%= title %></h1>
+    <%= yield %>
+  </div>
+</div>

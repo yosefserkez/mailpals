@@ -3,37 +3,35 @@
     their own heading. Paused clubs fold away at the end. %>
 <section id="clubs-list" class="mb-6">
   <% if clubs_list.today.any? %>
-    <h2 class="mb-1 text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">Going out today</h2>
-    <ul class="mb-6 divide-y divide-gray-200 border-y border-gray-200" data-going-out-today>
+    <%= component "section_label", title: "Going out today" %>
+    <ul class="mb-6 rows" data-going-out-today>
       <%= render partial: "clubs/club_line", collection: clubs_list.today, as: :line %>
     </ul>
   <% end %>
   <% if clubs_list.later.any? || clubs_list.today.empty? %>
-    <h2 class="mb-1 text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">Your clubs</h2>
+    <%= component "section_label", title: "Your clubs" %>
   <% end %>
   <% if clubs_list.lines.empty? && clubs_list.paused.empty? %>
-    <p class="text-center text-[var(--secondary-color)]">No clubs yet</p>
-    <p class="text-center">
-      <%= link_to "Create a club", new_club_path, class: "font-bold underline", data: { turbo_frame: "_top" } %> and invite a few friends.
-    </p>
+    <%= component "empty_state", title: "No clubs yet", hint: "Start one and invite a few friends. MailPals suggests the first questions.",
+          action: link_to("Create a club", new_club_path, class: "button", data: { turbo_frame: "_top" }) %>
   <% else %>
     <% if clubs_list.later.any? %>
-      <ul class="divide-y divide-gray-200 border-y border-gray-200">
+      <ul class="rows">
         <%= render partial: "clubs/club_line", collection: clubs_list.later, as: :line %>
       </ul>
     <% end %>
 
     <% if clubs_list.paused.any? %>
       <details class="mt-4">
-        <summary class="cursor-pointer text-sm text-[var(--secondary-color)]">Paused clubs (<%= clubs_list.paused.size %>)</summary>
-        <ul class="mt-2 divide-y divide-gray-200 border-y border-gray-200">
+        <summary class="cursor-pointer text-sm text-muted">Paused clubs (<%= clubs_list.paused.size %>)</summary>
+        <ul class="mt-2 rows">
           <%= render partial: "clubs/club_line", collection: clubs_list.paused, as: :line %>
         </ul>
       </details>
     <% end %>
 
     <p class="mt-6">
-      <%= link_to "Create a club", new_club_path, class: "button outline inline-flex px-4 py-2", data: { turbo_frame: "_top" } %>
+      <%= link_to "Create a club", new_club_path, class: "button secondary", data: { turbo_frame: "_top" } %>
     </p>
   <% end %>
 </section>

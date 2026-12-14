@@ -18,7 +18,7 @@
   }
 %>
 <li id="<%= dom_id issue %>" class="ml-0">
-  <%= link_to club_issue_path(issue.club, issue), class: "frame group grid h-full content-start gap-2 p-2" do %>
+  <%= link_to club_issue_path(issue.club, issue), class: "card group grid h-full content-start gap-2 p-2" do %>
     <% if collage.any? %>
       <span class="grid aspect-square grid-cols-2 grid-rows-2 gap-1 overflow-hidden rounded" aria-hidden="true">
         <% collage.each_with_index do |photo, index| %>
@@ -26,16 +26,16 @@
         <% end %>
       </span>
     <% elsif glimpse %>
-      <div class="flex aspect-square flex-col justify-center overflow-hidden rounded bg-amber-50 p-3 text-sm">
+      <div class="flex aspect-square flex-col justify-center overflow-hidden rounded bg-ink/5 p-3 text-sm">
         <%= render "issues/glimpse", glimpse: glimpse, prompt: false, lines: "line-clamp-5" %>
       </div>
     <% else %>
-      <span class="flex aspect-square items-center justify-center rounded bg-amber-50 text-4xl" aria-hidden="true"><%= answers.zero? ? "🦗" : "✉️" %></span>
+      <span class="flex aspect-square items-center justify-center rounded bg-ink/5 text-4xl" aria-hidden="true"><%= answers.zero? ? "🦗" : "✉️" %></span>
     <% end %>
-    <span class="block px-1">
-      <span class="block font-semibold group-hover:underline"><%= issue.title %></span>
-      <span class="block text-xs secondary-color"><%= issue.deliver_at.in_time_zone(issue.club.timezone).strftime("%B %-d") %></span>
-      <span class="block text-xs secondary-color">
+    <span class="block px-1 pb-1">
+      <span class="go block font-serif text-lg font-semibold leading-snug group-hover:underline"><%= issue.title %></span>
+      <span class="meta block"><%= issue.deliver_at.in_time_zone(issue.club.timezone).strftime("%B %-d") %></span>
+      <span class="meta block">
         <% if answers.zero? %>
           Nobody wrote in this one
         <% else %>

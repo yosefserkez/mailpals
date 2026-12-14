@@ -1,18 +1,13 @@
-<div class="md:max-w-2xl md:mx-auto pt-15 overflow-auto">
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
-    <h1 class="text-2xl my-1"><%= @club.title %></h1>
-    <hr class="my-1">
+<%= render "mailer/masthead", title: @club.title %>
 
-    <p class="mt-5">Hello <%= @member.display_name %>,</p>
+<p>Hello <%= @member.display_name %>,</p>
 
-    <h2 class="text-xl mt-5">😴 Taking a nap</h2>
-    <p class="mt-5">Nobody has answered <%= @club.title %> in a while, so I've paused it. No more issues or reminders will land in your inbox.</p>
-    <p class="mt-5">All your old answers are safe. If you miss it, one click wakes it back up and new issues start on the usual schedule.</p>
+<h2>😴 Taking a nap</h2>
+<p>Nobody has answered <%= @club.title %> in a while, so I've paused it. No more issues or reminders will land in your inbox.</p>
+<p>All your old answers are safe. If you miss it, one click wakes it back up and new issues start on the usual schedule.</p>
 
-    <%= render "mailer/button", label: "Wake up #{@club.title}", url: club_wakeup_url(@wake_token) %>
+<%= render "mailer/button", label: "Wake up #{@club.title}", url: club_wakeup_url(@wake_token) %>
 
-    <p class="mt-5">Sweet dreams. 🌙</p>
+<p>Sweet dreams. 🌙</p>
 
-    <%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token), prompt: "Done with it for good?" %>
-  </div>
-</div>
+<%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token), prompt: "Done with it for good?" %>

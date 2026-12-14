@@ -1,0 +1,21 @@
+<%# locals: (title:, subtitle: nil, back: nil, back_label: nil, level: 1, actions: nil) %>
+<%# The top of a page that isn't a newsletter: an optional way back, the title in the
+    serif, and one muted line under it. actions (HTML, say a small link) sits on the
+    title's right. Every page has its own way back: the installed app on iOS has
+    no back button (AGENTS.md). DESIGN.md, "Components". %>
+<header class="mb-8 grid gap-2" data-page-header>
+  <% if back %>
+    <%= link_to back, class: "meta inline-flex items-center gap-1 justify-self-start hover:text-ink" do %>
+      <span aria-hidden="true">←</span> <%= back_label || "Back" %>
+    <% end %>
+  <% end %>
+  <div class="flex items-baseline justify-between gap-4">
+    <%= content_tag "h#{level}", title, class: "m-0 font-serif text-title font-semibold tracking-tight" %>
+    <% if actions %>
+      <div class="shrink-0"><%= actions %></div>
+    <% end %>
+  </div>
+  <% if subtitle %>
+    <p class="m-0 max-w-measure text-muted"><%= subtitle %></p>
+  <% end %>
+</header>

@@ -1,33 +1,12 @@
-<h1>Activity Log</h1>
+<% content_for :title, "Activity Log · MailPals" %>
+<%= component "page_header", title: "Activity Log", back: account_path, back_label: "Account settings" %>
 
-<div id="sessions">
+<div id="sessions" class="rows">
   <% @events.each do |event| %>
-    <div id="<%= dom_id event %>">
-      <p>
-        <strong>Browser:</strong>
-        <%= event.user_agent %>
-      </p>
-
-      <p>
-        <strong>Action:</strong>
-        <%= event.action %>
-      </p>
-
-      <p>
-        <strong>IP address:</strong>
-        <%= event.ip_address %>
-      </p>
-
-      <p>
-        <strong>When:</strong>
-        <%= event.created_at %>
-      </p>
+    <div id="<%= dom_id event %>" class="py-4">
+      <p class="m-0 font-semibold"><%= event.action.humanize %></p>
+      <p class="meta m-0 mt-1"><%= event.created_at.to_fs(:long) %> · <%= event.ip_address %></p>
+      <p class="meta m-0 mt-1 break-words"><%= event.user_agent %></p>
     </div>
   <% end %>
-</div>
-
-<br>
-
-<div>
-  <%= link_to "Back", root_path %>
 </div>

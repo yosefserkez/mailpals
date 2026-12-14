@@ -1,0 +1,17 @@
+<%# locals: (open: false) %>
+<%# A club admin's tools for this page, folded into one quiet line at the very bottom:
+    admins mostly read, like everyone else, and rarely need these. Dashed and marked
+    "For club admins" when open, so it's clear the rest of the club doesn't see them.
+    The block is the tools, as .menu-items. Only render it for someone who may use them.
+    DESIGN.md, "Admin tools". %>
+<details class="group mt-16 border-t border-dashed border-faint pt-3" data-admin-tools <%= "open" if open %>>
+  <summary class="meta inline-flex min-h-[2.75rem] cursor-pointer list-none items-center gap-1.5 hover:text-ink [&::-webkit-details-marker]:hidden">
+    <%= icon "shield", class: "h-3.5 w-3.5" %>
+    <span class="link">Admin tools</span>
+    <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span>
+  </summary>
+  <div class="mt-2 rounded-lg border border-dashed border-faint p-2">
+    <p class="kicker mb-1 mt-1 px-3">For club admins</p>
+    <div class="grid gap-0.5 text-sm"><%= yield %></div>
+  </div>
+</details>

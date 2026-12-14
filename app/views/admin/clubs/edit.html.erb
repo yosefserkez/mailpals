@@ -31,10 +31,6 @@
   </div>
   <div class="grid md:grid-cols-2 gap-4">
     <div>
-      <%= f.label :theme, class: "block text-sm font-medium mb-1" %>
-      <%= f.select :theme, Club::THEMES.map { |t| [ t.titleize, t ] }, {}, class: "input w-full" %>
-    </div>
-    <div>
       <%= f.label :timezone, class: "block text-sm font-medium mb-1" %>
       <%= f.time_zone_select :timezone, nil, {}, class: "input w-full" %>
     </div>

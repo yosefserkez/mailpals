@@ -51,7 +51,7 @@ class AccountPagesTest < ActionDispatch::IntegrationTest
     get authentications_events_path
     assert_response :success
     assert_select "h1", "Activity Log"
-    assert_select "#sessions p", /signed_in/
+    assert_select "#sessions p", /Signed in/
   end
 
   test "updates index" do

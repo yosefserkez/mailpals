@@ -1,18 +1,19 @@
 <%# locals: (entry:, date_format:, answer_url: nil) %>
 <%# One issue in the Sunday note: club, issue, day, then where it stands. %>
-<p style="margin: 0 0 10px; font-size: 16px; line-height: 1.5; color: #333333;">
+<% colors = MailerHelper::COLORS %>
+<p style="margin: 0 0 12px;">
   <strong><%= entry.issue.club.title %></strong>
   · <%= entry.issue.title %>
   · <%= email_date(entry.issue.deliver_at, entry.member.time_zone, date_format) %>
   <br>
-  <span style="color: #666666;">
+  <span style="color: <%= colors[:muted] %>;">
     <% if entry.opens_later %>
       opens <%= email_date(entry.issue.open_at, entry.member.time_zone, "%A") %>
     <% elsif entry.answered %>
       ✓ answered
     <% else %>
       <%= pluralize(entry.left, "question") %> to answer
-      <% if answer_url %>· <a href="<%= answer_url %>" style="color: #098b40;">Answer</a><% end %>
+      <% if answer_url %>· <a href="<%= answer_url %>" style="color: <%= colors[:action] %>;">Answer</a><% end %>
     <% end %>
   </span>
 </p>

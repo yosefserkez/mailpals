@@ -2,9 +2,270 @@
 @tailwind components;
 @tailwind utilities;
 
-/* The hidden attribute wins over display utilities like .flex, so Stimulus can toggle it. */
-[hidden] {
-  display: none !important;
+/* MailPals' design system. DESIGN.md explains every token and component here; read it
+   before you add a colour, a size or a new kind of box. */
+
+/* ── Tokens ────────────────────────────────────────────────────────────────────────────
+   RGB channels, so Tailwind can add opacity (bg-ink/5). Light mode is a sheet of good
+   paper on a warm desk; dark mode is the same page at night, never pure black or white.
+   Every text pair is 4.5:1 or better (DESIGN.md has the numbers). faint is for borders
+   and decoration only. Email can't read these: it uses MailerHelper::COLORS. */
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    --paper: 246 243 236;       /* #f6f3ec */
+    --sheet: 255 253 248;       /* #fffdf8 */
+    --ink: 31 28 24;            /* #1f1c18 */
+    --muted: 106 100 90;        /* #6a645a */
+    --faint: 140 133 121;       /* #8c8579 */
+    --rule: 227 221 209;        /* #e3ddd1 */
+    --accent: 184 38 47;        /* #b8262f */
+    --action: 11 122 59;        /* #0b7a3b */
+    --action-ink: 255 255 255;
+    --danger: 180 35 24;        /* #b42318 */
+    --warning: 146 84 6;        /* #925406 */
+    --highlight: 251 239 196;   /* #fbefc4 */
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: 20 19 17;        /* #141311 */
+      --sheet: 29 27 24;        /* #1d1b18 */
+      --ink: 235 230 221;       /* #ebe6dd */
+      --muted: 164 158 147;     /* #a49e93 */
+      --faint: 119 113 106;     /* #77716a */
+      --rule: 53 50 45;         /* #35322d */
+      --accent: 242 115 122;    /* #f2737a */
+      --action: 92 203 138;     /* #5ccb8a */
+      --action-ink: 15 26 19;
+      --danger: 248 135 124;    /* #f8877c */
+      --warning: 240 180 90;    /* #f0b45a */
+      --highlight: 59 51 34;    /* #3b3322 */
+    }
+  }
+
+  /* ── Base ──────────────────────────────────────────────────────────────────────────── */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  /* Headings: pages and mastheads speak in the serif; small UI headings in the sans.
+     Pick the tag for the outline (one h1 a page, no skipped levels) and the look with the
+     classes in DESIGN.md. */
+  h1 {
+    @apply font-serif text-title font-semibold tracking-tight;
+  }
+
+  h2 {
+    @apply font-serif text-xl font-semibold leading-snug;
+  }
+
+  h3 {
+    @apply text-base font-semibold;
+  }
+
+  h4,
+  h5 {
+    @apply text-sm font-semibold;
+  }
+
+  strong,
+  b {
+    @apply font-semibold;
+  }
+
+  hr {
+    @apply border-rule;
+  }
+
+  ::selection {
+    @apply bg-highlight text-ink;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ink;
+  }
+
+  /* Form controls. 16px text, so iOS doesn't zoom in on focus. */
+  [type='text'], [type='email'], [type='password'], [type='number'], [type='date'],
+  [type='datetime-local'], [type='time'], [type='search'], [type='tel'], [type='url'],
+  textarea, select {
+    @apply rounded-md border-faint bg-sheet text-base text-ink placeholder:text-muted;
+  }
+
+  [type='text']:focus, [type='email']:focus, [type='password']:focus, [type='number']:focus,
+  [type='date']:focus, [type='datetime-local']:focus, [type='time']:focus, [type='search']:focus,
+  [type='tel']:focus, [type='url']:focus, textarea:focus, select:focus {
+    @apply border-ink ring-1 ring-ink;
+  }
+
+  textarea {
+    @apply w-full;
+  }
+
+  [type='checkbox'], [type='radio'] {
+    @apply h-5 w-5 border-faint bg-sheet text-ink focus:ring-ink;
+  }
+
+  [type='checkbox'] {
+    @apply rounded;
+  }
+
+  label:has([type='checkbox']), label:has([type='radio']) {
+    @apply cursor-pointer;
+  }
+
+  /* The hidden attribute wins over display utilities like .flex, so Stimulus can toggle it. */
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* ── Components ──────────────────────────────────────────────────────────────────────────
+   A few named pieces, so the same thing looks the same everywhere. DESIGN.md, "Components". */
+@layer components {
+  /* Buttons. One .button per screen is the main thing to do. .secondary is the second
+     choice, .minimal a quiet text action, .danger a destructive one. At least 44px tall,
+     so a thumb finds it. (Not "outline": that's a Tailwind utility.) */
+  .button {
+    @apply inline-flex min-h-[2.75rem] cursor-pointer items-center justify-center gap-2 rounded-md
+           border border-transparent bg-action px-4 py-2 text-center font-sans text-base font-semibold
+           leading-tight text-action-ink no-underline transition-colors;
+  }
+  .button:hover {
+    @apply bg-action/90;
+  }
+  .button.secondary {
+    @apply border-ink/30 bg-transparent text-ink;
+  }
+  .button.secondary:hover {
+    @apply border-ink bg-ink/5;
+  }
+  .button.minimal {
+    @apply min-h-0 border-0 bg-transparent px-0 py-0 font-medium text-ink underline-offset-4;
+  }
+  .button.minimal:hover {
+    @apply bg-transparent underline;
+  }
+  .button.danger {
+    @apply bg-danger text-sheet;
+  }
+  .button.danger:hover {
+    @apply bg-danger/90;
+  }
+  .button.secondary.danger,
+  .button.minimal.danger {
+    @apply border-danger/40 bg-transparent text-danger;
+  }
+  .button.minimal.danger {
+    @apply border-0;
+  }
+  .button.secondary.danger:hover {
+    @apply border-danger bg-danger/5;
+  }
+  .button:disabled,
+  .button.disabled,
+  .button[aria-disabled='true'] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* A card: a sheet of paper on the desk. The one box we use. */
+  .card {
+    @apply rounded-lg border border-rule bg-sheet;
+  }
+
+  /* A small label over a group: "JUST OUT", "YOUR CLUBS", an issue's dateline. */
+  .kicker {
+    @apply font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+
+  /* Text people wrote: answers, comments, captions in the issue. */
+  .reading {
+    @apply font-serif text-reading text-ink;
+  }
+
+  /* Every link shows that it's a link without hover: phones have none (DESIGN.md,
+     "Links"). Three looks, by what the link is: */
+
+  /* 1. A link inside text or a meta line: always underlined. */
+  .link {
+    @apply underline decoration-faint decoration-1 underline-offset-[3px] hover:decoration-ink;
+  }
+
+  /* 2. A name or title that leads somewhere (a club's name, an issue's title): the words,
+     then a small chevron, like a signpost. No underline, so big titles stay calm. */
+  .go {
+    @apply hover:underline underline-offset-4;
+  }
+  .go::after {
+    content: "\203A"; /* › */
+    @apply ml-[0.25em] inline-block font-sans font-normal text-faint no-underline;
+  }
+
+  /* The masthead's club name: use with .go, for a smaller chevron and a hairline on hover. */
+  .go.title-link {
+    @apply decoration-faint decoration-2 underline-offset-[6px];
+  }
+  .go.title-link::after {
+    @apply text-[0.7em] align-[0.1em];
+  }
+
+  /* 3. A whole row or card that opens something ends with a chevron too: add .go-row,
+     and put the text in the link. */
+  .go-row {
+    @apply relative pr-6;
+  }
+  .go-row::after {
+    content: "\203A";
+    @apply absolute right-1 top-1/2 -translate-y-1/2 font-sans text-xl text-faint;
+  }
+
+  /* A meta line: who, when, how many. */
+  .meta {
+    @apply font-sans text-meta text-muted;
+  }
+
+  /* Form fields. */
+  .label {
+    @apply mb-1 block text-sm font-semibold text-ink;
+  }
+  .hint {
+    @apply mt-1 block text-sm text-muted;
+  }
+  .field-error {
+    @apply mt-1 block text-sm font-medium text-danger;
+  }
+  .input {
+    @apply block w-full;
+  }
+
+  /* A small pinned label: "📝 Draft", "2 of 5". */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-rule bg-sheet px-2 py-0.5 text-xs font-semibold text-muted tabular-nums;
+  }
+
+  /* A panel that opens over the page from a button: the account menu, "…" menus, the
+     draft mark. */
+  .menu {
+    @apply absolute right-0 z-40 mt-2 grid w-64 gap-1 rounded-lg border border-rule bg-sheet p-2 text-left text-sm text-ink shadow-lg shadow-ink/10;
+  }
+  .menu-item {
+    @apply block w-full rounded px-3 py-2 text-left text-sm text-ink hover:bg-ink/5;
+  }
+  .menu-item.danger {
+    @apply text-danger;
+  }
+
+  /* A row in a list of rows: clubs on home, members, account settings. */
+  .rows {
+    @apply divide-y divide-rule border-y border-rule;
+  }
 }
 
 /* Turbo page changes cross-fade (view-transition meta tag). Quick, and off for reduced motion. */
@@ -21,46 +282,33 @@
   }
 }
 
-/*
+body.modal-open {
+  overflow: hidden;
+}
 
-@layer components {
-  .btn-primary {
-    @apply py-2 px-4 bg-blue-200;
+/* A sent issue is a page in the club's scrapbook: on a wide screen, a sheet with a little
+   paper stack behind it, and a soft fade in as the page turns. On a phone it runs edge to
+   edge and the stack goes, so the words get the whole width. */
+.journal-page {
+  animation: page-turn 0.25s ease-out;
+}
+
+@media (min-width: 640px) {
+  .journal-page {
+    box-shadow: 0 1px 2px rgb(var(--ink) / 0.06), 5px 5px 0 -1px rgb(var(--sheet)), 5px 5px 0 0 rgb(var(--ink) / 0.12);
   }
 }
 
-*/
-
-textarea {
-  @apply w-full;
+@keyframes page-turn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 
-input[type="submit"] {
-  @apply py-2 px-4 bg-mailpals-green text-white opacity-90 hover:opacity-100 cursor-pointer;
+@media (prefers-reduced-motion: reduce) {
+  .journal-page { animation: none; }
 }
 
-h1 {
-  @apply text-2xl font-bold;
-}
-
-h2 {
-  @apply text-xl font-semibold;
-}
-
-h3 {
-  @apply text-lg font-medium;
-}
-
-h4 {
-  @apply text-base font-normal;
-}
-
-h5 {
-  @apply text-sm font-normal;
-}
-
-
-
+/* The confetti line on the landing page and old update posts. */
 .flashing-box {
   color: white;
   text-align: center;
@@ -74,51 +322,9 @@ h5 {
 }
 
 @keyframes scale-pulse {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.1);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-
-  0% {
-    color: #fffff5;
-    text-shadow: 2px 2px 4px #e02d38;
-  }
-
-  50% {
-    color: #e02d38;
-    text-shadow: 2px 2px 4px #fffff5;
-  }
-
-  100% {
-    color: #fffff5;
-    text-shadow: 2px 2px 4px #e02d38;
-  }
-}
-
-body.modal-open {
-  overflow: hidden;
-}
-/* A sent issue is a page in the club's scrapbook: a little paper stack behind it, and a
-   soft fade in as the page turns. */
-.journal-page {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 5px 5px 0 -1px var(--bg-color, #fff), 5px 5px 0 0 rgba(0, 0, 0, 0.12);
-  animation: page-turn 0.25s ease-out;
-}
-
-@keyframes page-turn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .journal-page { animation: none; }
+  0% { transform: scale(1); color: #fffff5; text-shadow: 2px 2px 4px #e02d38; }
+  50% { transform: scale(1.1); color: #e02d38; text-shadow: 2px 2px 4px #fffff5; }
+  100% { transform: scale(1); color: #fffff5; text-shadow: 2px 2px 4px #e02d38; }
 }
 
 /* "Stack" (User#photo_layout): an answer's row of photos becomes a column like the email.

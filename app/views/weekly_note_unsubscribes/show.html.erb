@@ -1,14 +1,19 @@
 <% content_for :title, "The Sunday note" %>
 <% hide_footer %>
-<div class="frame p-6 mt-12 space-y-4 text-center">
-  <% if @user.weekly_note_opted_out? %>
-    <h2 class="text-xl font-semibold">The Sunday note is off</h2>
-    <p class="subtitle"><%= @user.email %> won't get it anymore. Each club's reminders and newsletters still arrive as usual.</p>
-    <%= button_to "Turn it back on", weekly_note_unsubscribe_path(params[:token]), method: :delete, class: "button mx-auto" %>
-  <% else %>
-    <h2 class="text-xl font-semibold">Turn off the Sunday note?</h2>
-    <p class="subtitle">Once a week, MailPals sends <%= @user.email %> one email with what's open across your clubs. Without it, each club sends its own reminders instead.</p>
-    <%= button_to "Turn it off", weekly_note_unsubscribe_path(params[:token]), class: "button mx-auto" %>
+<% if @user.weekly_note_opted_out? %>
+  <%= component "message_page", title: "The Sunday note is off" do %>
+    <p class="m-0 text-muted"><%= @user.email %> won't get it anymore. Each club's reminders and newsletters still arrive as usual.</p>
+    <div class="flex items-center justify-between gap-4">
+      <%= link_to "Go to your clubs", clubs_path, class: "button minimal" %>
+      <%= button_to "Turn it back on", weekly_note_unsubscribe_path(params[:token]), method: :delete, class: "button secondary" %>
+    </div>
   <% end %>
-  <p><%= link_to "Go to your clubs", clubs_path, class: "underline text-sm" %></p>
-</div>
+<% else %>
+  <%= component "message_page", title: "Turn off the Sunday note?" do %>
+    <p class="m-0 text-muted">Once a week, MailPals sends <%= @user.email %> one email with what's open across your clubs. Without it, each club sends its own reminders instead.</p>
+    <div class="flex items-center justify-between gap-4">
+      <%= link_to "Go to your clubs", clubs_path, class: "button minimal" %>
+      <%= button_to "Turn it off", weekly_note_unsubscribe_path(params[:token]), class: "button" %>
+    </div>
+  <% end %>
+<% end %>

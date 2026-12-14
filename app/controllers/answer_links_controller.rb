@@ -35,7 +35,7 @@ class AnswerLinksController < ApplicationController
 
     AnalyticsEvent.record("answer_link_dead", member: @member, issue: @issue)
     @reason = link.reason
-    @issue = nil # the layout shows issue breadcrumbs only for a live link
+    @issue = nil # the page names its issue only for a live link
     render :unavailable, status: :unprocessable_entity
   end
 end

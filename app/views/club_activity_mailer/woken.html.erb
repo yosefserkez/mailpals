@@ -1,16 +1,11 @@
-<div class="md:max-w-2xl md:mx-auto pt-15 overflow-auto">
-  <div class="w-full md:max-w-[650px] md:mx-auto mb-8 overflow-visible">
-    <h1 class="text-2xl my-1"><%= @club.title %></h1>
-    <hr class="my-1">
+<%= render "mailer/masthead", title: @club.title %>
 
-    <p class="mt-5">Hello <%= @member.display_name %>,</p>
+<p>Hello <%= @member.display_name %>,</p>
 
-    <h2 class="text-xl mt-5">☀️ Rise and shine</h2>
-    <p class="mt-5"><%= @waker.display_name %> just woke <%= @club.title %> up from its nap. A new issue is open, and the next one goes out on the usual schedule.</p>
-    <p class="mt-5">Someone missed you all. Maybe answer first this time?</p>
+<h2>☀️ Rise and shine</h2>
+<p><%= @waker.display_name %> just woke <%= @club.title %> up from its nap. A new issue is open, and the next one goes out on the usual schedule.</p>
+<p>Someone missed you all. Maybe answer first this time?</p>
 
-    <%= render "mailer/button", label: "Go to #{@club.title}", url: club_issues_url(@club) %>
+<%= render "mailer/button", label: "Go to #{@club.title}", url: club_issues_url(@club) %>
 
-    <%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>
-  </div>
-</div>
+<%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>

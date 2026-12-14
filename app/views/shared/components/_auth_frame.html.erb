@@ -1,0 +1,11 @@
+<%# locals: (title:) %>
+<%# Signing in, signing up and resetting a password: the logo, a serif title and a narrow
+    column for the form, passed as a block. DESIGN.md, "Components". %>
+<% hide_footer %>
+<div class="mx-auto flex w-full max-w-sm flex-col justify-center py-8 sm:py-12">
+  <%= link_to root_path, class: "mx-auto" do %>
+    <%= image_tag "mailpals_logo_rect.png", alt: "MailPals", class: "h-16 w-auto" %>
+  <% end %>
+  <h1 class="mb-8 mt-6 text-center"><%= title %></h1>
+  <%= yield %>
+</div>

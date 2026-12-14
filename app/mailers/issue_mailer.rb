@@ -27,6 +27,7 @@ class IssueMailer < ApplicationMailer
     @answers = @issue.enabled_answers.where(member: @club.visible_members(@member))
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     @records = @club.show_stats? ? Scrapbook.new(@club, @member).records : []
+    set_summary
     set_next_issue
     mail to: @member.email, subject: "📬 #{@club.title}: #{@issue.title}"
   end
@@ -44,6 +45,13 @@ class IssueMailer < ApplicationMailer
     return if @next_issue.upcoming?
 
     @next_answer_url = answer_link_url(token: AnswerLink.token_for(@member, @next_issue))
+  end
+
+  # The newsletter's first line and the inbox preview: who's in it, and how many photos.
+  def set_summary
+    answered = @answers.answered
+    @contributors = answered.includes(:member).map { it.member.display_name }.uniq
+    @photo_count = ActiveStorage::Attachment.where(record_type: "Answer", record_id: answered.select(:id), name: "images").count
   end
 
   # Who already answered, as the recipient can see them. Names only, never a count.

@@ -3,23 +3,23 @@
     form and the Up next card on home both use it, so the two can't drift. %>
 <% if answer.issue_question.kind == "select" || answer.issue_question.kind == "radio" %>
   <% answer.issue_question.options.each do |option| %>
-    <p class="flex items-center">
-      <%= form.radio_button "answers[#{answer.issue_question_id}][content]", option, class: "mr-2 h-5 w-5" %>
-      <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "text-lg" %>
+    <p class="my-2 flex items-center gap-3">
+      <%= form.radio_button "answers[#{answer.issue_question_id}][content]", option %>
+      <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "font-serif text-lg" %>
     </p>
   <% end %>
 <% elsif answer.issue_question.kind == "checkbox" %>
   <% answer.issue_question.options.each do |option| %>
-    <p class="flex items-center">
-      <%= form.check_box "answers[#{answer.issue_question_id}][content][#{option}]", class: "mr-2 h-5 w-5" %>
-      <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "text-lg" %>
+    <p class="my-2 flex items-center gap-3">
+      <%= form.check_box "answers[#{answer.issue_question_id}][content][#{option}]" %>
+      <%= form.label "answers[#{answer.issue_question_id}][content][#{option}]", option, class: "font-serif text-lg" %>
     </p>
   <% end %>
 <% elsif answer.issue_question.kind == "image" %>
   <%= render "shared/photo_upload", answer: saved, draft: draft, drafting: drafting, paths: paths, removing: removing %>
 <% else %>
-  <%= form.text_area "answers[#{answer.issue_question_id}][content]", rows: 4, placeholder: "Write something here...", value: content, class: "w-full", autofocus: autofocus %>
+  <%= form.text_area "answers[#{answer.issue_question_id}][content]", rows: 5, placeholder: "Write something here…", value: content, class: "input font-serif text-reading", autofocus: autofocus %>
 <% end %>
 <% if (message = error || (answer.errors.full_messages.to_sentence if answer.errors.any?)) %>
-  <p id="answer_errors_<%= answer.issue_question_id %>" class="mt-2 text-sm text-red-600" role="alert"><%= message %></p>
+  <p id="answer_errors_<%= answer.issue_question_id %>" class="field-error" role="alert"><%= message %></p>
 <% end %>

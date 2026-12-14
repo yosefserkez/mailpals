@@ -1,10 +1,10 @@
 <% if @in_progress.empty? && @upcoming.empty? %>
-  <div class="frame my-4 py-8">
-    <p class="text-center text-gray-500">No open issues</p>
+  <div class="mb-10">
     <% if current_user.can_manage?(@club) && @club.inactive? %>
-      <p class="text-center text-gray-500 my-2">This club is paused. Activate it in
-        <%= link_to 'Club settings', edit_club_path(@club), class: "underline font-bold" %>.
-      </p>
+      <%= component "empty_state", title: "No open issues", hint: "This club is paused. Activate it in settings and a new issue opens today.",
+            action: link_to("Club settings", edit_club_path(@club), class: "button secondary") %>
+    <% else %>
+      <%= component "empty_state", title: "No open issues" %>
     <% end %>
   </div>
 <% end %>
@@ -20,7 +20,7 @@
 
   <% if @upcoming.any? %>
     <section aria-labelledby="next-up">
-      <h3 id="next-up" class="text-lg font-bold border-t text-left pt-4">Next up</h3>
+      <%= component "section_label", title: "Next up", id: "next-up" %>
       <div class="grid gap-4 md:grid-cols-2">
         <%= render @upcoming %>
       </div>
@@ -32,17 +32,17 @@
   <% end %>
 
   <% if @sent.any? %>
-    <section id="past-issues" aria-labelledby="past-issues-heading" class="border-t pt-4 space-y-4">
+    <section id="past-issues" aria-labelledby="past-issues-heading" class="border-t border-rule pt-8">
       <div class="flex justify-between items-baseline gap-4">
-        <h3 id="past-issues-heading" class="text-lg font-bold m-0">📖 Past issues</h3>
+        <h2 id="past-issues-heading" class="m-0">📖 Past issues</h2>
         <%= link_to (@oldest_first ? "Newest first" : "Oldest first"),
               club_issues_path(@club, order: (@oldest_first ? nil : "oldest"), anchor: "past-issues"),
-              class: "text-xs underline underline-offset-2 whitespace-nowrap" %>
+              class: "meta link whitespace-nowrap" %>
       </div>
 
       <% @sent.group_by { |issue| issue.deliver_at.in_time_zone(@club.timezone).year }.each do |year, issues| %>
         <div>
-          <h4 class="text-xs uppercase tracking-widest secondary-color mt-4 mb-1"><%= year %></h4>
+          <h4 class="kicker mb-2 mt-6"><%= year %></h4>
           <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
             <% issues.each do |issue| %>
               <%= render "issues/past_issue", issue: issue, scrapbook: @scrapbook %>

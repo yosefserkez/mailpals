@@ -3,14 +3,14 @@
     panel over the page, so nothing moves. The panel shows what the newsletter has now and
     discards the draft. answer_draft_controller.js shows and hides it. %>
 <details class="relative shrink-0 text-xs" data-draft-mark <%= "hidden" unless drafted %>>
-  <summary class="cursor-pointer list-none rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900 [&::-webkit-details-marker]:hidden">📝 Draft <span aria-hidden="true">▾</span></summary>
-  <div class="absolute right-0 z-10 mt-1 grid w-64 gap-2 rounded border border-gray-200 bg-[var(--bg-color)] p-3 text-sm font-normal shadow-lg">
+  <summary class="chip cursor-pointer list-none border-transparent bg-highlight text-ink [&::-webkit-details-marker]:hidden">📝 Draft <span aria-hidden="true">▾</span></summary>
+  <div class="menu z-10 mt-1 gap-2 p-3 font-normal">
     <% if saved_content.present? %>
-      <p class="text-xs text-[var(--secondary-color)]">Not saved yet. The newsletter has your saved version:</p>
-      <p class="max-h-32 overflow-y-auto whitespace-pre-line border-l-2 border-gray-300 pl-2" data-saved-version><%= saved_content %></p>
+      <p class="meta m-0">Not saved yet. The newsletter has your saved version:</p>
+      <p class="m-0 max-h-32 overflow-y-auto whitespace-pre-line border-l-2 border-rule pl-3 font-serif" data-saved-version><%= saved_content %></p>
     <% else %>
-      <p class="text-xs text-[var(--secondary-color)]">Not saved yet. Save to put this in the newsletter.</p>
+      <p class="meta m-0">Not saved yet. Save to put this in the newsletter.</p>
     <% end %>
-    <button type="button" class="justify-self-start underline" data-action="answer-draft#discardOne" data-answer-draft-question-param="<%= question_id %>">Discard this draft</button>
+    <button type="button" class="justify-self-start text-danger underline underline-offset-4" data-action="answer-draft#discardOne" data-answer-draft-question-param="<%= question_id %>">Discard this draft</button>
   </div>
 </details>

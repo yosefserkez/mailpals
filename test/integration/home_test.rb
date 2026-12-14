@@ -19,9 +19,14 @@ class HomeTest < ActionDispatch::IntegrationTest
         assert_select "summary", text: "B"
         assert_select "*", text: @bob.email
         assert_select "a[href=?]", account_path, text: "Account settings"
+        assert_select "a[href=?]", clubs_path, text: "Home"
+        assert_select "a[href=?]", new_club_path, text: /Create a club/
+        assert_select "a[href=?]", club_issues_path(@club), text: @club.title
         assert_select "form[action=?] button[data-turbo-confirm]", session_path(@bob.sessions.last), text: "Sign out"
         assert_select "button.danger", count: 0
       end
+      # The logo goes home, not to the front page.
+      assert_select "[data-site-header] a[href=?] img[alt=?]", clubs_path, "MailPals home"
       assert_select "footer", text: /Signed in as/, count: 0
       assert_select "footer button", count: 0
       assert_select "footer a[href=?]", "mailto:hi@mailpals.net", text: "hi@mailpals.net"

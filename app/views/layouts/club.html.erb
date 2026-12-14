@@ -1,63 +1,56 @@
 <%
+  # Home (clubs#index) and a club's own pages. A club page has its name as the page title
+  # and its tabs under it; each tab's page titles itself with page_header at level 2.
   active_page = current_active_page
-
   items = []
 
   if @club.present? && @club.persisted?
-    items << { name: 'Issues', path: club_issues_path(@club), active: active_page == 'issues#index', icon: 'newspaper' }
-    items << { name: 'Photos', path: club_photos_path(@club), active: active_page == 'clubs/photos#index', icon: 'image' }
-    items << { name: 'Answers', path: club_answers_path(@club), active: active_page == 'clubs/answers#index', icon: 'book-open' }
-    items << { name: 'Members', path: club_members_path(@club), active: active_page == 'members#index', icon: 'users' }
-    items << { name: 'Settings', path: edit_club_path(@club), active: active_page == 'clubs#edit', icon: 'settings' } if allowed_to?(:manage?, @club)
+    items << { name: "Issues", path: club_issues_path(@club), active: active_page == "issues#index", icon: "newspaper" }
+    items << { name: "Photos", path: club_photos_path(@club), active: active_page == "clubs/photos#index", icon: "image" }
+    items << { name: "Answers", path: club_answers_path(@club), active: active_page == "clubs/answers#index", icon: "book-open" }
+    items << { name: "Members", path: club_members_path(@club), active: active_page == "members#index", icon: "users" }
   end
-
-  items
 %>
 <% content_for :content do %>
-  <nav class="<%= @club.present? ? "mb-8" : "mb-4" %>">
-    <div class="grid md:flex md:justify-between w-full items-center">
-      <% if @club.present? %>
-        <h3 class=" flex items-center gap-2 mx-auto md:mx-0">
-          <%= link_to 'Clubs', clubs_path, class: 'button minimal' %>
-          <span class="text-[var(--secondary-color)]">/</span>
-          <strong class="italic <%= @club.persisted? ? '' : 'opacity-50' %>">
-            <%= @club.persisted? ? @club.title : 'New Club' %>
-          </strong>
-        </h3>
-      <% else %>
-        <%# Home: the logo says where you are, so the title is for screen readers only. %>
-        <h1 class="sr-only">Clubs</h1>
-      <% end %>
+  <%= render "shared/site_header" %>
+  <% unless @club.present? %>
+    <%# Home: the logo says where you are, so the title is for screen readers only. %>
+    <h1 class="sr-only">Clubs</h1>
+  <% end %>
 
-      <div class="relative order-first md:order-last pb-4 md:pb-0 flex justify-center md:justify-end gap-3 items-center text-xs">
-        <%= link_to root_path do %>
-          <%= image_tag 'mailpals_logo_rect.png', alt: 'MailPals Logo', class: @club.present? ? 'w-24' : 'w-16' %>
-        <% end %>
-        <% if current_user %>
-          <div class="absolute right-0 top-0 md:static">
-            <%= render "shared/account_menu" %>
-          </div>
-        <% end %>
-      </div>
-    </div>
-
+  <% if items.any? %>
+    <h1 class="mb-4 break-words"><%= @club.title %></h1>
     <%# On phones the tabs share the row evenly, icon over label, so all of them fit
-        without scrolling. From sm up they sit in one line with a divider between. %>
-    <ul class="flex justify-between sm:justify-start gap-x-2 sm:gap-x-4 mt-4 sm:mt-2 items-center">
-      <% items.each do |item| %>
-        <li class="ml-0 flex-1 sm:flex-none text-center sm:text-left">
-          <%= link_to item[:path], class: "button minimal whitespace-nowrap #{item[:active] ? 'font-black' : ''}", aria: { current: (item[:active] ? "page" : nil) } do %>
-            <span class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-xs sm:text-base">
-              <%= icon item[:icon], class: 'w-5 h-5 sm:w-4 sm:h-4' %>
+        without scrolling. From sm up they sit in one line. The page you're on is ink
+        with a rule under it; the rest are muted. %>
+    <nav class="mb-8 border-b border-rule" aria-label="<%= @club.title %>">
+      <ul class="m-0 flex list-none justify-between gap-x-2 p-0 sm:justify-start sm:gap-x-6">
+        <% items.each do |item| %>
+          <li class="ml-0 flex-1 text-center sm:flex-none sm:text-left">
+            <%= link_to item[:path],
+                  class: "-mb-px flex flex-col items-center gap-1 border-b-2 px-1 pb-2 pt-1 text-xs font-medium sm:flex-row sm:gap-2 sm:text-sm #{item[:active] ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}",
+                  aria: { current: (item[:active] ? "page" : nil) } do %>
+              <%= icon item[:icon], class: "h-5 w-5 sm:h-4 sm:w-4" %>
               <%= item[:name] %>
-            </span>
-          <% end %>
-        </li>
-        <span class="text-gray-500 last:hidden hidden sm:inline" aria-hidden="true">|</span>
-      <% end %>
-    </ul>
-  </nav>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+  <% end %>
   <%= yield %>
+
+  <%# The club's admin tools, folded at the bottom of every club page: out of the way of
+      reading (DESIGN.md, "Admin tools"). Every member sees the same tabs. %>
+  <% if @club.present? && @club.persisted? && allowed_to?(:manage?, @club) %>
+    <%= component "admin_tools" do %>
+      <%= link_to "Club settings", edit_club_path(@club), class: "menu-item" %>
+      <%= link_to "Invite people", club_members_path(@club, invite: 1, anchor: "invite"), class: "menu-item" %>
+      <% if (next_issue = @club.issues.unsent.order(:deliver_at).first) %>
+        <%= link_to "Edit the next issue's questions", edit_club_issue_path(@club, next_issue), class: "menu-item" %>
+      <% end %>
+    <% end %>
+  <% end %>
 <% end %>
 
 <%= render template: "layouts/application" %>

@@ -1,9 +1,8 @@
-<div style="font-size: 16px; line-height: 1.6; color: #1f2937;">
+<% colors = MailerHelper::COLORS %>
+<%= render "mailer/masthead", title: @broadcast.subject, kicker: "MailPals news" %>
+
+<div data-broadcast-body style="font-size: 16px; line-height: 1.6; color: <%= colors[:ink] %>;">
   <%= broadcast_email_body_html(@broadcast.body) %>
 </div>
 
-<hr style="margin-top: 32px; border: none; border-top: 1px solid #e5e7eb;">
-<p style="font-size: 12px; color: #6b7280;">
-  You get this email because you have a MailPals account.
-  <a href="<%= @unsubscribe_url %>" style="color: #6b7280;">Unsubscribe from MailPals news</a>.
-</p>
+<%= render "mailer/footer", unsubscribe_url: @unsubscribe_url, prompt: "You get this email because you have a MailPals account.", link_text: "unsubscribe from MailPals news" %>

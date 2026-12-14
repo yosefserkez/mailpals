@@ -18,7 +18,7 @@ class CommentMailerTest < ActionMailer::TestCase
     assert_equal [ "bob@example.com" ], message.to
 
     html = assert_premailer_rendered(message)
-    assert html.at_css("div.theme--base")
+    assert html.at_css("[data-masthead]")
     assert html.at_css("a[href*='/clubs/#{@club.id}/issues/#{@issue.id}?answer=#{@answer.id}']"), "expected conversation link"
     body = message.html_part.body.to_s
     assert_match "Great point", body

@@ -21,7 +21,6 @@ module ClubsHelper
   def club_options
     {
       title: create_option("title", :text_field, "options"),
-      theme: create_option("theme", :select, "options", options: Club::THEMES.map { |theme| [ theme.capitalize, theme ] }, additional_options: { data: { controller: "theme-switcher", theme_switcher_target: "themeSelect", action: "change->theme-switcher#change" } }),
       sections: create_option("sections", :collection_check_boxes, "options", options: section_options),
       show_stats: create_option("show_stats", :toggle_switch, "options"),
       delivery_frequency: create_option("delivery_frequency", :select, "options", options: format_select_options(Club.delivery_frequencies)),
@@ -96,11 +95,11 @@ module ClubsHelper
   def render_sub_options(form, sub_options)
     return unless sub_options.present?
 
-    content_tag :div, class: "ml-6" do
+    content_tag :div, class: "mb-2 ml-8" do
       sub_options.map do |sub|
-        content_tag :p, class: "flex flex-col gap-1" do
-          form.send(sub[:field_type], sub[:key], class: "", **sub[:options]) +
-            form.label(sub[:key], sub[:title], class: "subtitle italic")
+        content_tag :p, class: "m-0 grid max-w-[12rem] gap-1" do
+          form.label(sub[:key], sub[:title], class: "meta") +
+            form.send(sub[:field_type], sub[:key], class: "input", **sub[:options])
         end
       end.join.html_safe
     end

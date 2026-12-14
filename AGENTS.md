@@ -9,12 +9,15 @@ MailPals sends private group newsletters. A club picks questions, members answer
 - The app adds convenience (nudges, the badge, drafts, sharing). It never gates anything. A member who never installs it misses nothing.
 - Say no to feature sprawl. Before you add a setting, ask if a good default removes the need.
 - All copy that users see follows [COPY.md](COPY.md).
+- Everything users see follows [DESIGN.md](DESIGN.md): colour tokens, the two typefaces, the shared partials and the email rules. Read it before you build or restyle a page or an email.
 
 ## Stack
 
 Rails 8.1, Ruby 4.0.10 (`.ruby-version`), SQLite, Solid Queue, Hotwire (Turbo, Stimulus, importmap), Tailwind v3, Resend for mail, Kamal 2 on one Hetzner server.
 
 Stay on Tailwind v3. v4 output breaks the premailer email inlining.
+
+There are two Tailwind builds: the site (`config/tailwind.config.js` → `app/assets/builds/tailwind.css`) and email (`config/tailwind.mailer.config.js` → `lib/assets/builds/mailer.css`, `lib/tasks/mailer_css.rake`). `bin/rails tailwindcss:build` makes both; `bin/dev` watches both.
 
 ## Commands
 
@@ -49,7 +52,9 @@ A push to `main` deploys to production (`.github/workflows/deploy.yml`). The con
 A club's sent issues are its scrapbook. The plan is in `docs/plans/2026-12-13-1900-feat-club-scrapbook-plan.md`.
 
 - Answers to a sent issue are final. `Answer` refuses new and changed rows, and the answer pages send members back to the issue. In tests, `create_answer` writes history for a sent issue as if it came in before the send.
-- A sent issue's page turns to the older and newer one (`Issue#older_issue`, `#newer_issue`, `page_flip_controller.js`).
+- A sent issue's page turns to the older and newer one by title (`Issue#older_issue`, `#newer_issue`, `page_flip_controller.js`). No page count: the issue number says where you are.
+- "Made by" lists every active member; those who wrote in the issue come first, in bold (`IssuesHelper#made_by`, only members the viewer can see).
+- Replies (comments) are folded under each answer ("2 replies") and show who and what, never when. They open when a link points into them or after posting one.
 - `Scrapbook` is the one place for "what can this member see of the club's past": sent issues, the sections each had on, members they can see, real answers. Just out, the club page, Photos (`Clubs::PhotosController`), Answers (`Clubs::AnswersController`) and club records read from it.
 - Club records show on the club page and in the newsletter unless an owner or admin turns off `show_stats`.
 
@@ -68,9 +73,9 @@ Every pause records `paused_reason`: `owner`, `admin` or `inactivity`. Read it t
 The plan is in `docs/plans/2026-12-13-1500-feat-home-up-next-plan.md`. Home answers "what do I do now?" and "what just landed?", top to bottom: pending invites, Up next, Just out, one tip, the clubs list, Helpful bits.
 
 - **Up next:** one card for the next question the member hasn't really answered (`Answer.answered`) across their open issues, soonest `deliver_at` first, then the answer form's order (`UpNext`). Announcements only for club admins. The field is `answers/_field`, shared with the answer form, with the same drafts and photo uploads, so a draft started in either shows in the other. Save and next (`UpNextController#create`, `IssueQuestionPolicy#answer?`) saves that one answer through `AnswerSubmission` and swaps in the next card (Turbo Frame `up_next`, Turbo Stream on save). Skip for now reloads home with `skip[]` and lasts for that visit only. Without JavaScript both reload `/clubs`. It covers questions only, not replies to comments. Answering once for several clubs is deferred. The card's top line links the club and the issue, says when it goes out (`ClubsHelper#going_out`: "today at 6 pm", "Friday") and shows the place in that issue ("1 of 7", `UpNext#position_in`). The question is the heading. Save and next sits bottom right, by the thumb. Under it, a count of who in the club has answered, never names (`UpNext#answered_count`). The polish plan is in `docs/plans/2026-12-14-0400-feat-home-polish-plan.md`.
-- **Clubs list:** one line per club (`ClubsList`, `club_line_status`): clubs with an open issue first, soonest first, then the rest, then paused clubs folded away. Clubs going out today get their own heading. No sort menu. The count to answer links into Up next at that club's first question (`/clubs?question=`). There is no "⋯" menu: tapping a club opens it, and its tabs (Settings for admins) are there. "Create a club" is a button under the list.
+- **Clubs list:** one line per club (`ClubsList`, `club_line_status`): clubs with an open issue first, soonest first, then the rest, then paused clubs folded away. Clubs going out today get their own heading. No sort menu. The count to answer links into Up next at that club's first question (`/clubs?question=`). There is no "⋯" menu: tapping a club opens it, with its tabs; admins find Admin tools at the bottom. "Create a club" is a button under the list and in the corner menu.
 - **Just out:** a sideways shelf of newsletter covers (`JustOut#covers`, `clubs/_just_out`): the newest across the member's clubs, however old, then other clubs' latest from the last week, one per club, at most 4. Each cover has the issue's dateline like a magazine ("December 7, 2026", `ClubsHelper#issue_date`), a glimpse (one written answer quoted, picked at random, `Scrapbook#glimpses`, `issues/_glimpse`), a small row of up to 4 photos, and the answer count with "Read it" pinned to the bottom. Words come first: MailPals isn't about the photos. Photos are picked so everyone shows up: each person's first photo, people in a random order, then each one's second (`Scrapbook#cover_collages`). The next cover peeks in; CSS only. The club page shows that club's latest 3 (`JustOut.new(user, club:)`). Past issues on the club page are a wall of small covers, two across, each a collage of up to 4 photos picked the same way, or the glimpse when the issue has no photos (`issues/_past_issue`). It reads through `Scrapbook`, so only sent issues with real answers count. The plans are in `docs/plans/2026-12-14-1500-feat-just-out-shelf-plan.md` and `docs/plans/2026-12-14-2000-feat-cover-glimpse-plan.md`.
-- **Account menu:** a round initial in the top corner of every signed-in page (`shared/_account_menu`, a `<details>` closed by `menu_controller.js`). It holds the email, "Account settings" (`/account`) and Sign out. The footer is the logo and the contact email (hi@mailpals.net). Pages that hide the footer (`hide_footer`) keep just the email.
+- **Menu and the way home:** no breadcrumb. Every signed-in page has the logo (it links to `/clubs`, home, never the front page) and the menu in the top corner (`shared/_account_menu`, a `<details>` closed by `menu_controller.js`): Home, each of the member's clubs, "Create a club", then the email, "Account settings" (`/account`) and Sign out. On an issue, the club's name in the masthead (and the answer form's kicker) is the way up to the club. The footer is the logo and the contact email (hi@mailpals.net). Pages that hide the footer (`hide_footer`) keep just the email.
 
 ## The app (PWA)
 
@@ -105,13 +110,19 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 3. Internal links never use `target="_blank"`: that leaves the app.
 4. If members get an email for a new event, ask whether they also want a nudge. Send it through `PushNotification`.
 5. Copy for nudges follows COPY.md: emoji, club name, then a short line.
+6. It follows the DESIGN.md checklist: tokens only, light and dark, shared partials, visible links, admin actions folded at the end, 44px targets.
 
 ## Code conventions
 
 - Authorization uses `action_policy` (`app/policies`). Check every new controller action against a policy.
 - Mailers have HTML views. Premailer inlines the CSS and builds the text part. Every email to a member carries an unsubscribe link.
 - Put mail previews in `test/mailers/previews`.
-- Member emails end with `mailer/_footer` (the leave link, small and grey) and use `mailer/_button` for the one main action. No flexbox or grid in mail: Gmail drops `flex-direction`.
+- Views use the design tokens (`text-ink`, `bg-sheet`, `border-rule`, `text-muted`…) and component classes (`.button`, `.card`, `.kicker`…) from DESIGN.md, never raw greys, hex or `var(--…)` classes. Repeated page parts are partials in `app/views/shared/components/`, rendered with `component "name", …`.
+- Admin-only actions go in Admin tools (`component "admin_tools"`, a folded line at the bottom of a club or issue page) or an Admin panel (`component "admin_panel"`, folded at the end of a page), never by a title or in the reading. Admins mostly read. Settings is in Admin tools, not a tab.
+- Every link must look like a link without hover (`.link`, `.go`, `.go-row`, a button). See DESIGN.md, "Links".
+- There are no club themes. Light and dark follow the device (`prefers-color-scheme`).
+- Member emails start with `mailer/_masthead`, end with `mailer/_footer` (the leave link, small and grey) and use `mailer/_button` for the one main action. Colours and fonts come from `MailerHelper::COLORS`, `SERIF` and `SANS` as inline styles. No flexbox or grid in mail: Gmail drops `flex-direction`.
+- The newsletter keeps every answer, but "Read it on MailPals" comes before the first answer, above Gmail's 102 KB clip. Keep it under that size (DESIGN.md, "Email").
 - Times in member emails use `Member#time_zone` (the user's zone, else the club's) through `email_date` and `email_time`. A user's UTC means "not known yet".
 - Use `generates_token_for` for links that act without login. Bind the token to the state it acts on, so a state change voids it.
 - A GET request never changes state. Mail scanners open links.
@@ -125,6 +136,9 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 - Write the failing test first for behavior changes.
 
 ## Gotchas
+
+- Never link the site's stylesheet in mail. Premailer copies Tailwind's preflight `--tw-*` variables onto every element, and a newsletter grows past Gmail's clip.
+- `outline` is a Tailwind utility. Don't name a CSS variant after a utility.
 
 - `bin/rails db:migrate` also rewrites `db/cable_schema.rb`, `db/cache_schema.rb` and `db/queue_schema.rb`. Restore them with `git checkout` unless you changed those databases.
 - Stage files by name. Never use `git add -A`.

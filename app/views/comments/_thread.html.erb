@@ -1,0 +1,29 @@
+<%# locals: (answer:, open: nil) %>
+<%# Under an answer: a quiet "Reply" and, when there are any, "2 replies", folded away.
+    Replies are a side conversation, not the newsletter, so they stay closed until asked
+    for and show only who said what: no times, no counts of likes. They open by themselves
+    when a link points into them (?comment= from a comment email, ?comment_on= from an
+    email's Reply) and right after you post one. DESIGN.md, "The newsletter". %>
+<% comments = answer.comments.sort_by(&:created_at) %>
+<% here = answer.id.to_s %>
+<% open = (params[:answer] == here && params[:comment].present?) || params[:comment_on] == here if open.nil? %>
+<div id="comment-thread-<%= answer.id %>" class="meta mt-2 grid grid-cols-[auto_1fr] items-start gap-x-3" data-comment-thread>
+  <%= render "shared/modal",
+        modal_id: "new-comment-modal-#{answer.id}",
+        button_classes: "link -my-2 py-2 hover:text-ink",
+        button_text: "Reply",
+        title: "Reply to #{answer.member.display_name}",
+        subtitle: answer.issue_question.prompt,
+        content: render("comments/form", comment: Comment.new, answer: answer),
+        open_on_connect: params[:comment_on] == answer.id.to_s %>
+  <% if comments.any? %>
+    <details class="group min-w-0" <%= "open" if open %> data-comment-replies>
+      <summary class="w-fit cursor-pointer list-none py-0 hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true">·</span>
+        <span class="underline-offset-4 group-hover:underline"><%= pluralize(comments.size, "reply") %></span>
+        <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span>
+      </summary>
+      <div id="comments-<%= answer.id %>" class="mt-3 grid gap-2 border-l-2 border-rule pl-3"><% comments.each do |comment| %><%= render comment %><% end %></div>
+    </details>
+  <% end %>
+</div>

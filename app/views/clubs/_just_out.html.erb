@@ -8,7 +8,7 @@
 <% if just_out.any? %>
   <% covers = just_out.covers %>
   <section id="just-out" class="mb-6" aria-labelledby="just-out-heading">
-    <h2 id="just-out-heading" class="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--secondary-color)]">Just out</h2>
+    <%= component "section_label", title: "Just out", id: "just-out-heading" %>
     <ul class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]" data-just-out-shelf>
       <% covers.each_with_index do |issue, index| %>
         <%
@@ -16,17 +16,17 @@
           summary = just_out.summary(issue)
         %>
         <li class="ml-0 flex shrink-0 snap-start <%= covers.one? ? "w-full" : "w-[85%] max-w-sm" %>">
-          <article class="frame flex w-full flex-col gap-4 p-4" data-photo-gallery <%= "data-just-out-latest" if index.zero? %> data-just-out-cover>
+          <article class="card flex w-full flex-col gap-4 p-4" data-photo-gallery <%= "data-just-out-latest" if index.zero? %> data-just-out-cover>
             <header class="min-w-0">
               <% unless just_out.club %>
-                <p class="break-words text-sm">
-                  <%= link_to club.title, club_issues_path(club), class: "font-bold underline" %>
+                <p class="kicker m-0 break-words">
+                  <%= link_to club.title, club_issues_path(club), class: "go hover:text-ink" %>
                 </p>
               <% end %>
-              <h3 class="m-0 text-xl font-bold">
-                <%= link_to issue.title, club_issue_path(club, issue) %>
+              <h3 class="m-0 font-serif text-2xl font-semibold tracking-tight">
+                <%= link_to issue.title, club_issue_path(club, issue), class: "go" %>
               </h3>
-              <p class="text-sm text-[var(--secondary-color)]"><%= issue_date(issue) %></p>
+              <p class="meta m-0"><%= issue_date(issue) %></p>
             </header>
 
             <%= render "issues/glimpse", glimpse: summary.glimpse if summary.glimpse %>
@@ -45,8 +45,8 @@
             <% end %>
 
             <div class="mt-auto flex items-center justify-between gap-3">
-              <p class="m-0 min-w-0 text-sm"><%= pluralize(summary.answers, "answer") %> from <%= first_names(summary.names) %>.</p>
-              <%= link_to "Read it", club_issue_path(club, issue), class: "button outline shrink-0 px-5 py-2.5" %>
+              <p class="m-0 min-w-0 font-serif text-sm"><%= pluralize(summary.answers, "answer") %> from <%= first_names(summary.names) %>.</p>
+              <%= link_to "Read it", club_issue_path(club, issue), class: "button secondary shrink-0" %>
             </div>
           </article>
         </li>
