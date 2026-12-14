@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -201,6 +201,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["club_id"], name: "index_issues_on_club_id"
+  end
+
+  create_table "link_previews", force: :cascade do |t|
+    t.string "url", null: false
+    t.string "status", default: "pending", null: false
+    t.string "title"
+    t.string "description"
+    t.string "site_name"
+    t.string "image_url"
+    t.datetime "fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["url"], name: "index_link_previews_on_url", unique: true
   end
 
   create_table "members", force: :cascade do |t|

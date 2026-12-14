@@ -18,8 +18,22 @@ URL with tracking parameters. The issue page and the email are hard to read.
   address. Email can't run players, so the rest are labelled links.
 - Nothing is fetched from other sites: the labels and players come from the URL.
 
-## Next
+## Previews (second PR)
 
-Fetch titles and cover art (oEmbed, Open Graph) in a job when an answer is saved, so the
-email can show "Sinnerman · Nina Simone" with its artwork for every provider. That needs a
-table, a safe fetcher (no private addresses, a timeout, a size cap) and a refresh rule.
+- `LinkPreview` keeps one row per URL: title, description, site name, picture URL, and a
+  status (pending, ready, failed). Saving an answer whose words changed queues
+  `LinkPreviewJob` for each new link (at most 10 per answer).
+- `LinkPreview::Fetcher` reads Open Graph and Twitter card tags, then `<title>`. YouTube
+  goes through its oEmbed endpoint. Apple's banner art is swapped for the square cover.
+- Safe fetching: `ssrf_filter` allows public addresses only, checks each redirect (at most
+  4) and pins the connection to the checked address. 5-second timeouts, 512 KB cap, HTML
+  or JSON only, https pictures only.
+- A good preview is fetched again after 30 days, a failed one after a day, and only when
+  the link is saved again. The job never retries.
+- Issue page: a link alone on its line with a preview and no player becomes a card. Email:
+  every link alone on its line with a preview becomes a card (players included), a table
+  with the cover on the left, or a video's thumbnail on top.
+- Pictures load from the other site. The web card sends no referrer. Mail clients such as
+  Gmail proxy them.
+- `bin/rails link_previews:backfill DAYS=30` queues previews for recent answers.
+- Replies and the archive keep labels only.

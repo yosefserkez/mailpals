@@ -1,0 +1,23 @@
+<%# locals: (url:, preview:, wide:) %>
+<%# A link preview in mail (LinkPreview). Tables and inline styles only: no flexbox, and
+    no border colours (premailer garbles them), so the card is a sheet-coloured block.
+    wide: a video's 16:9 thumbnail on top; otherwise a small square picture on the left. %>
+<% colors = MailerHelper::COLORS %>
+<% link = { target: "_blank", rel: "noopener" } %>
+<% title_style = "color: #{colors[:ink]}; text-decoration: none; font-family: #{MailerHelper::SANS}; font-size: 15px; font-weight: 600; line-height: 1.35;" %>
+<% meta_style = "margin: 2px 0 0; font-family: #{MailerHelper::SANS}; font-size: 13px; line-height: 1.4; color: #{colors[:muted]};" %>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="<%= colors[:paper] %>" style="margin: 4px 0 16px; background-color: <%= colors[:paper] %>; border-radius: 8px;">
+  <% if wide && preview.image_url.present? %>
+    <tr><td style="padding: 0;"><%= link_to image_tag(preview.image_url, alt: "", width: 560, style: "display: block; width: 100%; max-width: 560px; height: auto; border-radius: 8px 8px 0 0;"), url, **link %></td></tr>
+  <% end %>
+  <tr>
+    <% if !wide && preview.image_url.present? %>
+      <td width="80" valign="top" style="padding: 12px 0 12px 12px; width: 80px;"><%= link_to image_tag(preview.image_url, alt: "", width: 80, height: 80, style: "display: block; width: 80px; height: 80px; border-radius: 4px;"), url, **link %></td>
+    <% end %>
+    <td valign="middle" style="padding: 12px;">
+      <%= link_to preview.title, url, **link, style: title_style %>
+      <% if preview.description.present? %><p style="<%= meta_style %>"><%= preview.description.truncate(110) %></p><% end %>
+      <p style="<%= meta_style %>"><%= link_to "#{preview.site} ›", url, **link, style: "color: #{colors[:muted]}; text-decoration: underline;" %></p>
+    </td>
+  </tr>
+</table>
