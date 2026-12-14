@@ -123,7 +123,7 @@ class IssueMailerTest < ActionMailer::TestCase
     body = message.html_part.body.to_s
     assert_match "Bob answered this", body
     assert_match "Alice answered too", body
-    assert_match @question.prompt, body
+    assert_match @question.reload.prompt, body
 
     text = message.text_part.body.to_s
     assert_match "Bob Member: Bob answered this", text
