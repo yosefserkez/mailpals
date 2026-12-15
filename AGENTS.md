@@ -37,6 +37,24 @@ If your shell's Ruby is not 4.0.10, Bundler fails with `GemNotFound`. Prefix com
 
 A push to `main` deploys to production (`.github/workflows/deploy.yml`). The container runs `bin/rails db:prepare` on boot, so migrations run on deploy. Merge only what is ready to ship.
 
+### Connect to production
+
+Both ways need a server SSH key on your machine: `~/.ssh/id_ed25519_gmail` or `~/.ssh/id_ed25519` (`ssh.keys` in `config/deploy.yml`). If login fails, ask the owner. Don't change keys on the server.
+
+```sh
+bin/kamal app logs --since 1h              # logs; add --grep "\[mail\]" to filter
+bin/kamal app exec --reuse 'bin/rails runner "puts User.count"'
+
+# A longer script, from a local file. Nothing is copied to the server.
+ssh -i ~/.ssh/id_ed25519_gmail root@5.78.82.33 'docker exec -i $(docker ps -q -f label=service=mailpals -f label=role=web) bin/rails runner -' < script.rb
+```
+
+- Always pass `--reuse` to `app exec`: it runs in the live container.
+- `bin/kamal console`, `shell`, `dbc` and `logs` are interactive or follow forever. They are for people, not agents.
+- Only read. Ask the owner before you change data, send mail, retry jobs, restart or deploy by hand.
+- Print counts and ids, not members' answers, emails or secrets.
+- Health check: `https://mailpals.net/up`. In a runner script, look at `SolidErrors::Error`, `SolidQueue::FailedExecution`, `SentEmail` by `provider`, and `MailProviders::Monitor.counts`. Admins see the same at `/admin/errors`, `/jobs` and `/admin/system`.
+
 ## Domain
 
 - `Club` has members, issues and a schedule (`delivery_frequency`, `delivery_day`, `delivery_time`, `timezone`).
