@@ -95,13 +95,9 @@ builder:
   #   - GITHUB_TOKEN
   #   - RAILS_MASTER_KEY
 
-# Keys to try, in order. A missing file is skipped. Locally the server key is
-# id_ed25519_gmail (the `mailpals` alias in ~/.ssh/config); the deploy workflow writes
-# its key to id_ed25519.
-ssh:
-  keys:
-    - ~/.ssh/id_ed25519_gmail
-    - ~/.ssh/id_ed25519
+# Use a different ssh user than root
+# ssh:
+#   user: app
 
 # Use accessory services (secrets come from .kamal/secrets).
 # accessories:
