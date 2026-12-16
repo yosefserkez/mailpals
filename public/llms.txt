@@ -1,0 +1,22 @@
+# MailPals
+
+> Private group email newsletters for friends, families and teams. A club gets a few questions, members answer when they have a minute, and everyone gets one email with all the answers. Free and open source (MIT).
+
+- Schedule: daily, weekly, every two weeks, monthly, quarterly or yearly, on the day and at the time of day the club picks.
+- Questions: MailPals suggests some for each issue. Whoever runs the club can swap them or write their own.
+- Photos: up to five per person in each issue, with captions.
+- Size: up to 25 people in a club.
+- Joining: by email invitation or invite link. Members set a password once. After that, the link in a question email opens the answer form without signing in.
+- App: none needed. The website can be added to a phone's home screen for nudges. It is not in an app store.
+- Privacy: only a club's members can open its pages. No public feed, followers or likes.
+
+## Pages
+
+- [Home](https://mailpals.net/): what MailPals is, a sample issue and common questions
+- [Letterloop alternatives](https://mailpals.net/guides/letterloop-alternatives): MailPals, Letterloop, TogetherLetters and Letter Club compared, with sources
+- [40 questions for a family newsletter](https://mailpals.net/guides/family-newsletter-questions)
+- [How to start a group newsletter with friends](https://mailpals.net/guides/start-a-group-newsletter)
+
+## Source
+
+- [Code and README](https://github.com/yosefserkez/mailpals)

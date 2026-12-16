@@ -27,6 +27,9 @@ module Mailpals
     config.mission_control.jobs.base_controller_class = "AdminController"
     # AdminController handles auth; Mission Control 1.x otherwise adds closed HTTP basic auth.
     config.mission_control.jobs.http_basic_auth_enabled = false
+    # Nothing is for search engines unless its controller says so (SearchIndexable). A default
+    # header, so it also covers photos (Active Storage), engines and any new page.
+    config.action_dispatch.default_headers = config.action_dispatch.default_headers.merge("X-Robots-Tag" => "noindex")
     # Solid Errors' pages (/admin/errors) sit behind the same admin login.
     config.solid_errors.base_controller_class = "AdminController"
   end

@@ -5,7 +5,9 @@
 <p align="center"><strong>A letter your people write together.</strong><br>
 Private group newsletters for friends, families and teams.</p>
 
-<p align="center"><a href="https://mailpals.net">mailpals.net</a></p>
+<p align="center"><a href="https://mailpals.net">mailpals.net</a> · <a href="https://mailpals.net/guides">Guides</a> · <a href="#getting-started">Run it yourself</a></p>
+
+MailPals is a free, open source web app for private group email newsletters. Your friends or family answer a few questions, and everyone gets one email with all the answers. Use it at [mailpals.net](https://mailpals.net), or run your own copy: it's a Rails app with SQLite, under the MIT license. Looking at other tools? See [how it compares with Letterloop, TogetherLetters and Letter Club](https://mailpals.net/guides/letterloop-alternatives).
 
 ![MailPals on a phone: the front page, home with the next question to answer, and an issue](docs/screenshots/overview-light.png)
 

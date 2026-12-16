@@ -1,0 +1,15 @@
+<% content_for :title, "Guides to group newsletters | MailPals" %>
+<% content_for :description, "Short guides to running a private newsletter with friends or family: what to ask, how to start, and how the tools compare." %>
+<%= component "page_header", title: "Guides", back: root_path, back_label: "MailPals",
+      subtitle: "How to run a newsletter that your friends or family write together." %>
+
+<ul class="rows m-0 list-none p-0">
+  <% @guides.each do |guide| %>
+    <li class="ml-0">
+      <%= link_to guide_path(guide), class: "go-row group block py-5" do %>
+        <h2 class="m-0 underline-offset-4 group-hover:underline"><%= guide.title %></h2>
+        <p class="m-0 mt-2 max-w-measure text-muted"><%= guide.description %></p>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

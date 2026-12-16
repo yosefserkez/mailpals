@@ -10,6 +10,7 @@
       opens a new tab. %>
   <p class="meta m-0">
     <%= mail_to "hi@mailpals.net", class: "link" %> ·
+    <%= link_to "Guides", guides_path, class: "link" %> ·
     <%= link_to "Source on GitHub", "https://github.com/yosefserkez/mailpals", class: "link", target: "_blank", rel: "noopener" %>
   </p>
   <% unless @hide_footer || current_user.present? %>

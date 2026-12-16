@@ -1,1 +1,7 @@
-# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
+# Search engines and AI assistants are welcome on the public pages listed in the sitemap.
+# Everything else answers with "X-Robots-Tag: noindex". It isn't disallowed here, because
+# a crawler has to open a page to see that header.
+User-agent: *
+Allow: /
+
+Sitemap: https://mailpals.net/sitemap.xml

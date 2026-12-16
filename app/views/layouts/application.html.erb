@@ -15,11 +15,8 @@
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
 
-  <% if content_for?(:head) %>
-    <%= yield :head %>
-  <% else %>
-    <%= render "shared/meta_tags" %>
-  <% end %>
+  <%= render "shared/meta_tags" %>
+  <%= yield :head %>
 
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.png" type="image/png">

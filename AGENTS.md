@@ -123,6 +123,16 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 5. Copy for nudges follows COPY.md: the club name, then a short line. No emoji anywhere: the picture is a doodle (`PushNotification` sends its tile as `icon`).
 6. It follows the DESIGN.md checklist: tokens only, light and dark, shared partials, visible links, admin actions folded at the end, 44px targets.
 
+## Search and AI assistants
+
+The plan is in `docs/plans/2026-12-16-1500-feat-search-and-ai-discovery-plan.md`.
+
+- Every response carries `X-Robots-Tag: noindex` (`config/application.rb`), photos and engines included. Only a controller that includes `SearchIndexable` can be indexed: the front page and the guides. Never include it on a page with anything from a club, or on a token or invite link.
+- Don't `Disallow` private pages in `robots.txt`. A crawler that can't open a page never sees its noindex.
+- `Guide` lists the public guides. The sitemap, `/guides` and the front page read it. Add a new one to `public/llms.txt` too.
+- Titles and descriptions are `content_for :title` and `:description`; `shared/_meta_tags` makes the rest. Structured data (`SeoHelper`) says only what the page shows.
+- Facts about other products on `/guides/letterloop-alternatives` come from their own pages, linked there. When you change one, check the source again and move the date. When you change a MailPals limit or price, check the guides, the front page and `llms.txt`.
+
 ## Code conventions
 
 - Authorization uses `action_policy` (`app/policies`). Check every new controller action against a policy.

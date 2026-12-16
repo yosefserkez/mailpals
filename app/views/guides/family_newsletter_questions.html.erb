@@ -1,0 +1,28 @@
+<%= render "guides/header", guide: @guide,
+      intro: "Pick two or three for each issue. Mix one that's easy to answer in a sentence with one that asks for a story. These all come from the questions MailPals suggests to clubs." %>
+
+<div class="grid gap-10">
+  <% GuidesHelper::FAMILY_QUESTIONS.each do |heading, questions| %>
+    <section>
+      <h2 class="mb-3 mt-0"><%= heading %></h2>
+      <ul class="rows m-0 list-none p-0">
+        <% questions.each do |question| %>
+          <li class="reading ml-0 py-3"><%= question %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section>
+    <h2 class="mb-3 mt-0">How to get good answers</h2>
+    <ul class="m-0 grid list-disc gap-2 pl-5">
+      <li>Ask about one thing. "What did you eat on Sunday?" gets more answers than "How is everyone?"</li>
+      <li>Ask for a photo when someone isn't a writer. A picture with one line under it is a full answer.</li>
+      <li>Let people skip. They can read this issue and write in the next one.</li>
+      <li>Help the youngest and the oldest. Type while they talk.</li>
+      <li>Keep a list of the questions you've used, so you don't ask the same one twice.</li>
+    </ul>
+  </section>
+
+  <p class="m-0">New to this? Read <%= link_to "how to start a group newsletter with friends", guide_path("start-a-group-newsletter"), class: "link" %>. It works the same way for a family.</p>
+</div>

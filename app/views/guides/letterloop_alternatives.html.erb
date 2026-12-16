@@ -1,0 +1,89 @@
+<%# Facts about other products come only from their own public pages, listed under
+    "Sources". When you change one, open the source again and move CHECKED_ON. Facts about
+    MailPals come from the code: InviteLimits, Answer::MAX_IMAGES, Club.delivery_frequencies. %>
+<% checked_on = Date.new(2026, 12, 16) %>
+<% sources = {
+     letterloop: [ [ "Plans, pricing and free issues", "https://help.letterloop.co/en/articles/21-plans-pricing-and-free-issues" ],
+                   [ "Pricing", "https://www.letterloop.co/pricing" ],
+                   [ "Front page", "https://www.letterloop.co/" ],
+                   [ "FAQs", "https://www.letterloop.co/faqs" ],
+                   [ "Schedule", "https://help.letterloop.co/en/articles/16-set-the-schedule-reply-window-and-delivery-date" ],
+                   [ "Photos", "https://help.letterloop.co/en/articles/22-add-photos-to-a-reply" ],
+                   [ "Video", "https://help.letterloop.co/en/articles/75-add-video-to-a-reply" ] ],
+     together: [ [ "Front page", "https://www.togetherletters.com/" ], [ "Pricing", "https://www.togetherletters.com/pricing" ] ],
+     letter_club: [ [ "Front page", "https://letterclub.org/" ], [ "FAQ", "https://letterclub.org/pages/faq" ] ],
+     mailpals: [ [ "Front page", root_url ], [ "Source code", SeoHelper::SOURCE_URL ] ]
+   } %>
+<% rows = [
+     [ "Price", "Free", "First two issues free. Then $5 a month, $50 a year or $199 once, before tax. One person pays for everyone", "Free for up to 10 people. Then $5 a month for every 50 people", "Free" ],
+     [ "Group size", "Up to #{InviteLimits::MAX_MEMBERS_PER_CLUB}", "The pricing page says unlimited. The front page says up to 50", "Up to 10 free, unlimited when paid", "Up to 7. Contact them for more" ],
+     [ "How often", "Daily, weekly, every two weeks, monthly, quarterly or yearly", "From every two weeks to once a year", "Every two weeks, monthly or quarterly. Weekly when paid", "Weekly, every two weeks or monthly" ],
+     [ "What people write", "Answers to questions. Use the suggested ones or your own", "Answers to questions. Use the suggested ones or your own", "A short update", "A contribution to the club's prompt" ],
+     [ "Photos and video", "Up to #{Answer::MAX_IMAGES} photos per person in each issue. Video as a link", "Photos and video", "Not stated", "Not stated" ],
+     [ "Phone app", "No app store app. Add the website to your home screen", "iPhone and Android apps", "None needed", "Not stated" ],
+     [ "How people join", "Email invitation or invite link. They set a password once", "Whoever runs it adds them by email", "Email invitation, one click, no password", "Invite link" ],
+     [ "Open source", "Yes, MIT license", "Not stated", "Not stated", "Not stated" ]
+   ] %>
+<%= render "guides/header", guide: @guide,
+      intro: "All four send a private newsletter that your group writes together. They differ in price, group size and how much they do besides email. We make MailPals, so we link a source for every other product." %>
+
+<div class="grid grid-cols-[minmax(0,1fr)] gap-10 [&_h2]:mb-3 [&_h2]:mt-0 [&_p]:max-w-measure [&_p+p]:mt-3 [&_p+blockquote]:mt-3">
+  <section aria-labelledby="compare">
+    <h2 id="compare">Side by side</h2>
+    <p class="meta">Checked on <time datetime="<%= checked_on.iso8601 %>"><%= checked_on.strftime("%B %-d, %Y") %></time>. "Not stated" means we didn't find it on the pages listed under Sources.</p>
+    <div class="scroll-row mt-3 overflow-x-auto" tabindex="0" role="region" aria-labelledby="compare">
+      <table class="w-full min-w-[40rem] border-collapse text-left text-sm [overflow-wrap:normal]">
+        <thead>
+          <tr class="border-b border-rule">
+            <td class="py-3 pr-3"></td>
+            <% %w[MailPals Letterloop TogetherLetters].push("Letter Club").each do |name| %>
+              <th scope="col" class="py-3 pr-3 align-bottom font-semibold"><%= name %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each do |label, *cells| %>
+            <tr class="border-b border-rule align-top">
+              <th scope="row" class="py-3 pr-3 font-semibold"><%= label %></th>
+              <% cells.each do |cell| %><td class="py-3 pr-3"><%= cell %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>MailPals or Letterloop?</h2>
+    <p>These two are the most alike. Both send your group questions, collect the answers and email everyone the result.</p>
+    <p><strong>Choose Letterloop</strong> if you want an app from the App Store or Google Play, video uploads, or a group of more than <%= InviteLimits::MAX_MEMBERS_PER_CLUB %> people. You pay after two issues, and one subscription covers every Letterloop you own.</p>
+    <p><strong>Choose MailPals</strong> if you want it free, every week, or open source. You can <%= link_to "read the code", SeoHelper::SOURCE_URL, class: "link", rel: "noopener", target: "_blank" %> or run your own copy.</p>
+  </section>
+
+  <section>
+    <h2>When TogetherLetters fits</h2>
+    <p>Choose it if your group would rather write a short update than answer questions, or if you have a large group and don't mind paying. People join with one click and no password. On the free plan, you have to write something to get the newsletter.</p>
+  </section>
+
+  <section>
+    <h2>When Letter Club fits</h2>
+    <p>Choose it for a small club with one topic, such as books, recipes or family news. It's free, and a club has up to 7 members.</p>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <dl class="m-0 grid gap-4 text-sm">
+      <% { mailpals: "MailPals", letterloop: "Letterloop", together: "TogetherLetters", letter_club: "Letter Club" }.each do |key, name| %>
+        <div>
+          <dt class="font-semibold"><%= name %></dt>
+          <dd class="m-0 flex flex-wrap gap-x-4 gap-y-1">
+            <% sources.fetch(key).each do |label, url| %>
+              <%= link_to label, url, class: "link", rel: "noopener", target: ("_blank" unless key == :mailpals && url == root_url) %>
+            <% end %>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+    <p class="meta mb-0 mt-4">Did something change? Tell us at <%= mail_to "hi@mailpals.net", class: "link" %> and we'll fix it.</p>
+  </section>
+</div>

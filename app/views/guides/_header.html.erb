@@ -1,0 +1,7 @@
+<%# locals: (guide:, intro:) %>
+<%# The top of a guide, and what search engines read about it. %>
+<% content_for :title, guide.title.include?("MailPals") ? guide.title : "#{guide.title} | MailPals" %>
+<% content_for :description, guide.description %>
+<% content_for :head, structured_data(*guide_structured_data(guide)) %>
+<%= component "page_header", title: guide.title, back: guides_path, back_label: "Guides" %>
+<p class="reading -mt-2 mb-10 max-w-measure"><%= intro %></p>

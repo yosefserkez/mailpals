@@ -1,0 +1,48 @@
+<%= render "guides/header", guide: @guide,
+      intro: "In a group newsletter, everyone answers the same few questions and gets one email with all the answers. You need a few people, a date and something to ask." %>
+
+<div class="grid gap-10 [&_h2]:mb-3 [&_h2]:mt-0 [&_p]:max-w-measure [&_p+p]:mt-3 [&_p+blockquote]:mt-3">
+  <section>
+    <h2>1. Ask a few people first</h2>
+    <p>Start with the people who always reply. You can add others later. Send a message before the invitation, so nobody wonders what it is:</p>
+    <blockquote class="reading m-0 border-l-2 border-rule pl-4">I want to try a newsletter that we write together. Every two weeks you get a few questions by email. Answer the ones you like, and we all get one email with everyone's answers. Are you in?</blockquote>
+  </section>
+
+  <section>
+    <h2>2. Choose how often</h2>
+    <p>Every two weeks is a good start. Weekly suits a group with a lot going on. Monthly suits people who have busy lives and long stories. Pick a fixed day, so people learn when to expect it.</p>
+  </section>
+
+  <section>
+    <h2>3. Pick two or three questions</h2>
+    <p>Make one easy ("What song have you had on repeat lately?") and one that asks for a story ("What's the best mistake you've made in the kitchen?"). For more ideas, see <%= link_to "40 questions for a family newsletter", guide_path("family-newsletter-questions"), class: "link" %>. Most of them work for friends too.</p>
+  </section>
+
+  <section>
+    <h2>4. Choose how to send it</h2>
+    <p><strong>By hand.</strong> Email the questions, collect the replies in a document, and send it to everyone on the day. This costs nothing and works for one or two issues. You do the reminders and the copying.</p>
+    <p><strong>With a tool.</strong> A group newsletter service sends the questions, collects the answers and puts the email together. <%= link_to "Compare four of them", guide_path("letterloop-alternatives"), class: "link" %>.</p>
+  </section>
+
+  <section>
+    <h2>5. Keep it going</h2>
+    <ul class="m-0 grid list-disc gap-2 pl-5">
+      <li>Send each issue on its date, even when only two people wrote in.</li>
+      <li>Write your own answers early. People find it easier to go second.</li>
+      <li>Let people skip an issue without explaining.</li>
+      <li>Take turns choosing the questions.</li>
+      <li>When answers dry up, send it less often or take a break.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How to do it on MailPals</h2>
+    <ol class="m-0 grid list-decimal gap-2 pl-5">
+      <li><%= link_to "Sign up", sign_up_path, class: "link" %> and confirm your email address.</li>
+      <li>Create a club. Give it a name, and pick how often it goes out, the day and the time of day.</li>
+      <li>Invite people by email, or share the club's invite link. A club holds up to <%= InviteLimits::MAX_MEMBERS_PER_CLUB %> people.</li>
+      <li>Look over the suggested questions for the first issue. Keep them, swap them or write your own.</li>
+      <li>MailPals reminds people who haven't answered, and sends the newsletter on the day.</li>
+    </ol>
+  </section>
+</div>

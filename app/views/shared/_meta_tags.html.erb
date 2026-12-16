@@ -1,11 +1,22 @@
-<%# The search and link-preview card for every page that doesn't bring its own (the front
-    page does, in content_for :head). A shared invite link (/join/...) shows it too. %>
-<% description = "A newsletter written by your people. Your club answers a few good questions, then everyone gets one email with all the answers. Free and private." %>
+<%# The search and link-preview card for every page. A public page sets its own
+    content_for :title and :description; the rest share this one. A shared invite link
+    (/join/...) shows it too. Only indexed pages (SearchIndexable) get a canonical URL. %>
+<% description = content_for(:description) || "A newsletter written by your people. Your club answers a few good questions, then everyone gets one email with all the answers. Free and private." %>
+<% share_title = (@search_indexed && content_for(:title)) || "MailPals: a newsletter written by your people" %>
 <meta name="description" content="<%= description %>">
+<% if @search_indexed %>
+  <link rel="canonical" href="<%= canonical_url %>">
+  <meta property="og:url" content="<%= canonical_url %>">
+<% end %>
 <meta property="og:site_name" content="MailPals">
-<meta property="og:type" content="website">
-<meta property="og:title" content="MailPals: a newsletter written by your people">
+<meta property="og:type" content="<%= @guide ? "article" : "website" %>">
+<meta property="og:title" content="<%= share_title %>">
 <meta property="og:description" content="<%= description %>">
-<meta property="og:image" content="<%= image_url("mailpals_logo.png") %>">
-<meta property="og:image:alt" content="MailPals">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="<%= image_url("share.png") %>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MailPals: a letter your people write together">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= share_title %>">
+<meta name="twitter:description" content="<%= description %>">
+<meta name="twitter:image" content="<%= image_url("share.png") %>">

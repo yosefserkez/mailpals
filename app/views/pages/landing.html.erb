@@ -6,13 +6,8 @@
     with light and dark. Plan: docs/plans/2026-12-14-2300-feat-landing-redesign-plan.md. %>
 <% hide_footer %>
 <% content_for :title, "MailPals: a newsletter written by your people" %>
-<% content_for :head do %>
-  <meta name="description" content="Every week or two, MailPals asks your friends or family a few good questions. Everyone answers when they have a minute, and one email lands with all the answers. Free and private. It all comes by email, with an app on your home screen if you like.">
-  <meta property="og:title" content="MailPals: a newsletter written by your people">
-  <meta property="og:description" content="A few good questions, everyone's answers, one email. Private group newsletters for friends, families and teams.">
-  <meta property="og:image" content="<%= image_url("mailpals_logo.png") %>">
-  <meta property="og:type" content="website">
-<% end %>
+<% content_for :description, "Every week or two, MailPals asks your friends or family a few good questions. Everyone answers when they have a minute, and one email lands with all the answers. Free, private and open source." %>
+<% content_for :head, structured_data(*site_structured_data, faq_structured_data(landing_faqs)) %>
 <% start_path = current_user ? clubs_path : sign_up_path %>
 <% start_label = current_user ? "Go to your clubs" : "Start a club" %>
 
@@ -94,7 +89,7 @@
     <ol class="m-0 grid list-none gap-8 p-0">
       <% [
         [ "questions", "Pick a few questions", "Start a club, invite your people and choose how often it goes out. MailPals suggests questions for each issue. Keep them, swap them or write your own." ],
-        [ "draft", "Everyone writes back", "Each person gets an email with a link and writes a few lines, maybe with a photo. No account to set up, no app to install. A sentence counts." ],
+        [ "draft", "Everyone writes back", "Each person gets an email with a link and writes a few lines, maybe with a photo. The link opens the form, with no signing in and no app to install. A sentence counts." ],
         [ "letter", "One letter lands", "On the day, every inbox gets the same newsletter with everyone's answers. Read it over coffee. Reply to someone. Better yet, call them." ]
       ].each_with_index do |(name, title, text), index| %>
         <li class="ml-0 grid grid-cols-[auto_1fr] gap-x-4">
@@ -131,6 +126,7 @@
         Another one <span aria-hidden="true">→</span>
       </button>
     </figure>
+    <p class="m-0"><%= link_to "More questions for a family newsletter", guide_path("family-newsletter-questions"), class: "go text-sm" %></p>
   </section>
 
   <%# 4. Who it's for, and what it isn't. %>
@@ -183,18 +179,7 @@
   <section class="grid gap-4" aria-labelledby="landing-faq">
     <h2 id="landing-faq" class="m-0 font-serif text-title font-semibold tracking-tight">Questions about questions</h2>
     <div class="rows">
-      <% [
-        [ "Does everyone need an account or an app?",
-          "No. Invitations, questions and the newsletter all come by email, and answering takes a link. If you like, add MailPals to your phone's home screen for gentle nudges. It's the website, installed: no app store. Nobody has to." ],
-        [ "Who picks the questions?",
-          "MailPals suggests a few for each issue, from what happened this week to life stories and big ideas. Whoever runs the club can keep them, swap them or write their own." ],
-        [ "How often does it go out?",
-          "You choose: every week, every two weeks, every month, or less. Each issue goes out on the day and time you pick, in your time zone." ],
-        [ "What does it cost?",
-          "Nothing. MailPals is free." ],
-        [ "How do I reply to someone's answer?",
-          "Leave a reply under it on the issue page. Or better, call them. Starting conversations is the whole point." ]
-      ].each do |question, answer| %>
+      <% landing_faqs.each do |question, answer| %>
         <details class="group py-4">
           <summary class="flex min-h-[2.75rem] cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
             <%= question %>
@@ -236,5 +221,13 @@
         </div>
       </dl>
     </div>
+    <nav class="grid gap-2" aria-labelledby="landing-guides">
+      <h2 id="landing-guides" class="m-0 font-sans text-base font-semibold">Guides</h2>
+      <ul class="m-0 grid list-none gap-2 p-0 text-sm">
+        <% Guide.all.each do |guide| %>
+          <li class="ml-0"><%= link_to guide.title, guide_path(guide), class: "link" %></li>
+        <% end %>
+      </ul>
+    </nav>
   </footer>
 </div>

@@ -12,6 +12,11 @@ Rails.application.routes.draw do
 
   root "pages#landing"
 
+  # The public pages for people who search. Guide lists them; the sitemap reads it.
+  get "guides", to: "guides#index", format: false
+  get "guides/:slug", to: "guides#show", as: :guide, format: false
+  get "sitemap.xml", to: "sitemaps#show", as: :sitemap, format: false, defaults: { format: "xml" }
+
   get  "sign_in", to: "sessions#new"
   post "sign_in", to: "sessions#create"
   get  "sign_up", to: "registrations#new"
