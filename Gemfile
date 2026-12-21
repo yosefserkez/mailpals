@@ -95,4 +95,4 @@ gem "redcarpet"
 
 gem "web-push", "~> 3.1"
 
-gem "solid_errors", "~> 0.10"
+gem "solid_errors", "~> 0.11"

@@ -126,7 +126,7 @@ GEM
       logger (~> 1.5)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.3)
-    crass (1.0.9)
+    crass (1.0.10)
     css_parser (3.6.0)
       addressable
       base64
@@ -187,7 +187,7 @@ GEM
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
     jmespath (1.7.0)
-    json (3.2.0)
+    json (3.3.1)
     jwt (3.4.0)
       base64
     kamal (2.12.0)
@@ -435,7 +435,7 @@ GEM
       activejob (>= 7.2)
       activerecord (>= 7.2)
       railties (>= 7.2)
-    solid_errors (0.10.0)
+    solid_errors (0.11.0)
       actionpack (>= 7.1)
       actionview (>= 7.1)
       activerecord (>= 7.1)
@@ -495,7 +495,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.2)
+    uri (1.1.4)
     useragent (0.16.11)
     web-console (4.3.0)
       actionview (>= 8.0.0)
@@ -561,7 +561,7 @@ DEPENDENCIES
   selenium-webdriver
   solid_cable
   solid_cache
-  solid_errors (~> 0.10)
+  solid_errors (~> 0.11)
   solid_queue
   sqlite3 (>= 2.1)
   ssrf_filter (~> 1.6)
