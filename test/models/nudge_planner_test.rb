@@ -28,6 +28,12 @@ class NudgePlannerTest < ActiveSupport::TestCase
     current_issue_for(club).tap { |issue| issue.update_columns(open_at: 2.days.ago, deliver_at: deliver_in.from_now) }
   end
 
+  test "one answer is enough: no more nudges for that issue" do
+    create_answer(@member, @cards.last).update_columns(updated_at: 1.day.ago)
+    assert_nil plan
+    assert_not_empty UpNext.new(@bob).cards
+  end
+
   test "nudges one question: the first in Up next, as the question itself" do
     nudge = plan
     assert_equal @cards.first, nudge.issue_question

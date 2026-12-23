@@ -137,7 +137,7 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "the final reminder says when it goes out, and doesn't call itself the last reminder" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue, final: true))
-    assert_equal "Mail Club: last day to answer", message.subject
+    assert_equal "Mail Club: goes out tomorrow", message.subject
     assert_match "goes out tomorrow", message.html_part.body.to_s
     assert_no_match(/last reminder/i, message.html_part.body.to_s)
   end

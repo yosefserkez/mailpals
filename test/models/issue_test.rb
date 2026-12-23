@@ -80,7 +80,7 @@ class IssueTest < ActiveSupport::TestCase
     User.update_all(weekly_note_opted_out_at: 1.day.ago) # earlier reminders are for them only
 
     perform_enqueued_jobs { IssueReminderJob.perform_now(@issue.id, 1.day) }
-    assert_equal [ "last day to answer" ], ActionMailer::Base.deliveries.map { |m| m.subject.split(": ").last }.uniq
+    assert_equal [ "goes out tomorrow" ], ActionMailer::Base.deliveries.map { |m| m.subject.split(": ").last }.uniq
 
     ActionMailer::Base.deliveries.clear
     perform_enqueued_jobs { IssueReminderJob.perform_now(@issue.id, 3.days) }

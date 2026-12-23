@@ -17,7 +17,7 @@ class IssueMailer < ApplicationMailer
     @answer_url = answer_link_url(token: token)
     @skip_url = skip_link_url(token: token)
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
-    hook = final ? "#{@club.title}: last day to answer" : "#{@club.title}: new questions are open"
+    hook = final ? "#{@club.title}: goes out tomorrow" : "#{@club.title}: new questions are open"
     mail to: @member.email, from: club_from(@club), subject: hook
   end
 
