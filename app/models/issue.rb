@@ -188,7 +188,7 @@ class Issue < ApplicationRecord
 
   # The 1-day reminder fits whenever an earlier one does, so it is always the last one sent.
   def send_reminder_emails(interval = nil)
-    return unless in_progress? && club.active?
+    return unless in_progress? && club.active? && !club.alone?
 
     final = interval.present? && interval <= 1.day
     due = interval.present? ? deliver_at - interval : Time.current

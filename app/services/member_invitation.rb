@@ -22,6 +22,7 @@ class MemberInvitation
     user = User.find_or_initialize_by(email: email.to_s.strip.downcase) do |new_user|
       new_user.name = display_name.presence
       new_user.password = SecureRandom.base58
+      new_user.signup_source = SignupSource::INVITATION
     end
     member = @club.members.build(user: user, role: role, display_name: display_name.presence,
                                  invited_by: @inviter, activated_at: nil)

@@ -68,6 +68,8 @@ Every pause records `paused_reason`: `owner`, `admin` or `inactivity`. Read it t
 - Any admin save that leaves a club inactive is an admin suspension (`Club#suspend_by_admin`). It voids old wake links.
 - A newsletter goes out before its issue is marked sent, so a failed job can run again. An empty issue is marked sent first, because the pause deletes unsent issues and the notice links to the next one.
 
+A club of one (`Club#alone?`) stays quiet: no reminders, Sunday-note lines, nudges or crickets until a second person joins. Its owner can still answer, and it still naps after 3 empty issues.
+
 ### Spam prevention
 
 The plan is in `docs/plans/2026-12-15-0000-feat-spam-prevention-plan.md`. Every limit is a default an admin can lift; never break an existing club to enforce one.
@@ -122,6 +124,10 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 4. Every member event goes out through `Notifier` (`app/notifications`): a `Notification` subclass gives the user, `deliverable?`, the `email` and the `push`, and its `policy` picks the channel. `:push_or_email` (the default): members we reach by push (`User#reachable_by_push?`: push on, a device, the app opened in the last 30 days) get the push and no email, and the email goes if no device takes it. A notification with no push (reminders, the Sunday note) sends nothing to them: NudgePlanner's nudges cover it. `:both`: the newsletter, email always plus a push. Account mail (`UserMailer`, invitations) and broadcasts stay plain mailers. Never call a member mailer or `PushNotification` from a call site: use `Notifier.deliver_later(SomeNotification, *args)`, which decides when the job runs. Tests run `NotificationJob` inline (`notify_inline` in `test_helper.rb`).
 5. Copy for nudges follows COPY.md: the club name, then a short line. No emoji anywhere: the picture is a doodle (`PushNotification` sends its tile as `icon`).
 6. It follows the DESIGN.md checklist: tokens only, light and dark, shared partials, visible links, admin actions folded at the end, 44px targets.
+
+## Growth
+
+`Admin::Growth` (top of `/admin`) counts what matters: active clubs (2 or more people wrote in an issue in the last 60 days) and new clubs once a second person joins, by where the owner came from. `SignupSource` keeps that from a visitor's first page: another site's host, `utm_source` or `ref`, and our page with no codes or tokens. Put `?ref=name` on links we post. First-party only, never a full referrer.
 
 ## Search and AI assistants
 

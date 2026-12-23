@@ -12,7 +12,7 @@ class RegistrationsController < ApplicationController
 
   def create
     # Unverified until the user follows the emailed link, so nobody can claim an address they don't own.
-    @user = User.new(user_params.merge(verified: false))
+    @user = User.new(user_params.merge(verified: false, **SignupSource.load(session[:came_from]).to_user))
 
     if DisposableEmail.match?(@user.email)
       flash.now[:alert] = "Please use your everyday email address. Throwaway inboxes can't start or join clubs."

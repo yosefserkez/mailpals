@@ -71,6 +71,7 @@
     <div><dt class="text-gray-500">Verified</dt><dd><%= @user.verified? ? "Yes" : "No" %></dd></div>
     <div><dt class="text-gray-500">Email confirmed</dt><dd><%= @user.email_confirmed_at&.strftime("%Y-%m-%d %H:%M") || "No" %></dd></div>
     <div><dt class="text-gray-500">Sign-in provider</dt><dd><%= @user.provider.presence || "Password" %></dd></div>
+    <div><dt class="text-gray-500">Came from</dt><dd><%= [ @user.signup_source, @user.signup_page ].compact.join(" · ").presence || "-" %></dd></div>
     <div><dt class="text-gray-500">Marketing email</dt><dd><%= @user.marketing_opted_out? ? "Opted out #{@user.marketing_opted_out_at.strftime("%Y-%m-%d")}" : "Subscribed" %></dd></div>
   </dl>
 </section>

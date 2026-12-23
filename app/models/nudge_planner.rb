@@ -51,7 +51,7 @@ class NudgePlanner
   # Up next's questions that may be nudged at all.
   def candidates
     UpNext.new(user).cards.select do |card|
-      next false if declined_ids.include?(card.question.id)
+      next false if declined_ids.include?(card.question.id) || club_of_one?(card)
 
       count = times_nudged(card)
       next false if count >= MAX_PER_QUESTION
@@ -71,6 +71,10 @@ class NudgePlanner
   end
 
   private
+
+  def club_of_one?(card)
+    (@clubs_of_one ||= {}).fetch(card.issue.club_id) { |id| @clubs_of_one[id] = card.issue.club.alone? }
+  end
 
   def ready?(card)
     zone = ActiveSupport::TimeZone[card.member.time_zone] || Time.zone
