@@ -5,8 +5,10 @@ class ClubsController < ApplicationController
 
   before_action :set_session, only: :join_by_code
   before_action :set_club, only: %i[ show edit update destroy ]
-  before_action :require_verified_email, only: %i[ new create join ]
-  before_action :require_verified_email, only: :join_by_code, if: :current_user
+  # One declaration: a second one for the same method would replace this. Signed out, an
+  # invite link shows the club and asks for an email address, so it skips the check.
+  before_action :require_verified_email, only: %i[ new create join_by_code join ],
+                                         unless: -> { action_name == "join_by_code" && current_user.nil? }
   before_action :set_club_by_invite_code, only: %i[ join_by_code join ]
 
   throttle only: :create, to: 5, within: 1.hour, per: :user

@@ -20,6 +20,7 @@ class JoinRequestsTest < ActionDispatch::IntegrationTest
   end
 
   test "name and email, one email, a password, and they're in" do
+    get join_by_code_path(@club.invite_code)
     ask("gran@example.com", name: "Gran")
     assert_select "h1", "Check your email"
     member = @club.members.joins(:user).find_by!(users: { email: "gran@example.com" })
