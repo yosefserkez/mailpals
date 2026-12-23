@@ -45,6 +45,11 @@ class NudgePlannerTest < ActiveSupport::TestCase
     assert_match %r{\Ahttp://example.com/nudges/.+/decline\z}, push.dig("data", "decline_url")
   end
 
+  test "never nudges about an issue the member sits out" do
+    IssueSkip.sit_out!(@member, @issue)
+    assert_nil plan
+  end
+
   test "a section question reads as the section, then its prompt" do
     photo = @issue.issue_questions.find_by!(section: "photo_wall")
     (@cards - [ photo ]).each { |question| Nudge.create!(user: @bob, member: @member, issue_question: question, sent_at: 3.days.ago, declined_at: 3.days.ago) }

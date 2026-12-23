@@ -4,6 +4,7 @@
 # It goes out Sunday at 18:00 in the member's zone, at most once in 6 days, and only
 # when an open issue still waits for a real answer. It stands in for the earlier
 # reminders (Issue#send_reminder_emails keeps just the last-day one for these members).
+# An issue the member sits out (IssueSkip) isn't in it until it has gone out.
 class WeeklyNote
   SEND_DAY = 0 # Sunday
   SEND_HOUR = 18
@@ -70,6 +71,7 @@ class WeeklyNote
   def entries
     @entries ||= begin
       issues = Issue.unsent.where(club_id: members.keys).where("issues.deliver_at > ?", now)
+                    .where.not(id: IssueSkip.for_user(user).select(:issue_id))
                     .includes(:club).order(:deliver_at, :id).to_a
       waiting = user.issues_awaiting_answer.pluck(:id).to_set
       left = UpNext.new(user).cards.group_by { |card| card.issue.id }.transform_values(&:size)

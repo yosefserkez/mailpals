@@ -1,0 +1,15 @@
+<%# locals: (issue:, member:, path:) %>
+<%# Under the answer form: a way to say "not this time" to this issue, or back in again
+    (IssueSkip). Its own form, so it never sends the answers. Nothing to offer once the
+    member has answered. %>
+<% if issue.sat_out_by?(member) %>
+  <div class="mt-10 border-t border-rule pt-6" data-sat-out>
+    <p class="meta m-0">You're sitting this one out, and the newsletter still comes to you. Save an answer and you're back in.</p>
+    <%= button_to "Changed my mind", path, method: :delete, class: "button minimal min-h-[2.75rem]" %>
+  </div>
+<% elsif !issue.sent? && !issue.answered_by?(member) %>
+  <div class="mt-10 border-t border-rule pt-6" data-sit-out>
+    <p class="meta m-0">Not this time? No more reminders for this one, and the newsletter still comes to you.</p>
+    <%= button_to "Sit this one out", path, class: "button minimal min-h-[2.75rem]" %>
+  </div>
+<% end %>

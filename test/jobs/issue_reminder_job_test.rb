@@ -15,6 +15,14 @@ class IssueReminderJobTest < ActiveJob::TestCase
     assert_enqueued_emails 1
   end
 
+  test "skips a member who sits this one out" do
+    IssueSkip.sit_out!(@bob_member, @issue)
+    assert_enqueued_email_with IssueMailer, :reply_reminder, args: [ @club.membership(users(:alice)), @issue, { final: true } ] do
+      IssueReminderJob.perform_now(@issue.id, 1.day)
+    end
+    assert_enqueued_emails 1
+  end
+
   test "does nothing when the issue is not in progress" do
     @issue.update_column(:sent_at, Time.current)
     assert_no_enqueued_emails do

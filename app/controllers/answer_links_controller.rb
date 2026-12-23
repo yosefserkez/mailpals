@@ -2,6 +2,7 @@
 # AnswerLink) is the only credential, and it reaches only that member's answers to that
 # issue. GET only shows the form: mail scanners open links.
 class AnswerLinksController < ApplicationController
+  include AnswerLinkAccess
   skip_before_action :authenticate
   before_action :resolve_link
   layout "issue"
@@ -22,20 +23,5 @@ class AnswerLinksController < ApplicationController
     flash.now[:alert] = "Your answers weren't saved. Fix the one marked below and save again."
     @sqa = @issue.sections_questions_answers(@member)
     render :show, status: :unprocessable_entity
-  end
-
-  private
-
-  def resolve_link
-    link = AnswerLink.resolve(params[:token])
-    @member = link.member
-    @issue = link.issue
-    @club = @member&.club
-    return if link.valid?
-
-    AnalyticsEvent.record("answer_link_dead", member: @member, issue: @issue)
-    @reason = link.reason
-    @issue = nil # the page names its issue only for a live link
-    render :unavailable, status: :unprocessable_entity
   end
 end

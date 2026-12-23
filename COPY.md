@@ -11,6 +11,7 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 - **Dry humor, in small doses.** One light joke per email is enough. The joke sits next to the facts and never replaces them.
 - **Self-deprecating, never at the reader's expense.** Laugh at MailPals ("Turns out switching servers without shutting down the old one does that. Lesson learned! 😅"), not at the members.
 - **No guilt.** Nobody owes the club an answer. "It happens. Life is busy."
+  Never say that people are waiting for an answer. Ask one question at a time, say "One line is plenty.", and let people pass: "Not this time? Sit this one out."
 - **Nostalgic, not techy.** Letters, inboxes, pen pals, naps, picking up the phone. Avoid "engagement", "users", "optimize" and "content".
 
 ## Examples from the product
@@ -21,6 +22,8 @@ MailPals sounds like a friend who runs the group newsletter. It is warm, a littl
 | Last call | "Nobody answered either. The crickets are getting comfortable." |
 | Club paused | "Nobody has answered in a while, so I've paused it. No more issues or reminders will land in your inbox." / "Sweet dreams." |
 | Encouragement | "One answer from anyone keeps the club going. Even a short one counts." |
+| Reminder | "Here's a question to start with:" / "One line is plenty." / "And a few more, if you're in the mood." |
+| Sitting one out | "Done. You're sitting this one out." / "The newsletter still comes to you." / "Changed my mind" |
 | Feature note | "Now you can reply to someone's response and then reply to that. (Don't forget to pick up the phone and call sometime too!)" |
 | Fixed links | "No more broken dreams... err, links!" |
 | Help | "Have questions or need help? Just reply to this email." |

@@ -25,6 +25,11 @@ class IssuePolicy < ApplicationPolicy
     record.club.can_manage?(user)
   end
 
+  # Saying "not this time" to an issue, for yourself (IssueSkip).
+  def sit_out?
+    !record.sent? && record.club.active? && record.club.is_member?(user)
+  end
+
   # Scoping
   # See https://actionpolicy.evilmartians.io/#/scoping
   #

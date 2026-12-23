@@ -142,7 +142,14 @@ export default class extends Controller {
       if (el.type === "radio") el.checked = value === el.value
       else if (el.type === "checkbox") el.checked = value === true
       else if (!["file", "hidden", "submit", "button"].includes(el.type)) el.value = value ?? ""
+      // Never leave restored words out of sight under "More, if you're in the mood".
+      if (el.type === "radio" || el.type === "checkbox" ? el.checked : value) this.unfold(el)
     }
     this.save()
+  }
+
+  unfold(field) {
+    const fold = field.closest("details[data-answer-fold]")
+    if (fold) fold.open = true
   }
 }

@@ -7,8 +7,10 @@ class WeeklyNoteMailer < ApplicationMailer
 
     log_recipient user
     @zone = @note.zone
-    @answer_urls = (@note.this_week + @note.still_open).reject { |entry| entry.answered || entry.opens_later }
-                                                       .to_h { |entry| [ entry.issue.id, answer_link_url(token: AnswerLink.token_for(entry.member, entry.issue)) ] }
+    tokens = (@note.this_week + @note.still_open).reject { |entry| entry.answered || entry.opens_later }
+                                                 .to_h { |entry| [ entry.issue.id, AnswerLink.token_for(entry.member, entry.issue) ] }
+    @answer_urls = tokens.transform_values { |token| answer_link_url(token: token) }
+    @skip_urls = tokens.transform_values { |token| skip_link_url(token: token) }
     @button_url = @answer_urls[@note.first_waiting.issue.id]
     # No click or handoff token: mail apps POST here on their own (RFC 8058).
     @unsubscribe_url = weekly_note_unsubscribe_url(user.generate_token_for(:weekly_note_unsubscribe), e: nil, h: nil)

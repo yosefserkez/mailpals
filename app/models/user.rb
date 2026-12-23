@@ -84,12 +84,13 @@ class User < ApplicationRecord
          .order(:deliver_at)
   end
 
-  # Open issues that still wait for a real answer from the user.
+  # Open issues that still wait for a real answer from the user, without the ones they
+  # sit out (IssueSkip).
   def issues_awaiting_answer
     answered_issue_ids = IssueQuestion.joins(:answers)
                                       .merge(Answer.answered.where(member_id: members.active.select(:id)))
                                       .select(:issue_id)
-    open_issues.where.not(id: answered_issue_ids)
+    open_issues.where.not(id: answered_issue_ids).where.not(id: IssueSkip.for_user(self).select(:issue_id))
   end
 
   def membership(club)

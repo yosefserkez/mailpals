@@ -34,6 +34,15 @@ class WeeklyNoteTest < ActiveSupport::TestCase
     assert_not note.worth_sending?
   end
 
+  test "an issue the member sits out isn't listed, and doesn't count as answered" do
+    IssueSkip.sit_out!(@pat_book, @book_issue)
+
+    note = WeeklyNote.new(@pat)
+    assert_empty note.this_week
+    assert_empty note.still_open
+    assert_not note.worth_sending?
+  end
+
   test "issues going out after this week are still open, unanswered only" do
     @book_issue.update_columns(deliver_at: 10.days.from_now)
     family = create_club(owner: create_user, title: "Family")

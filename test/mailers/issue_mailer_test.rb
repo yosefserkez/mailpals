@@ -42,9 +42,48 @@ class IssueMailerTest < ActionMailer::TestCase
     assert_unsubscribe_link message, @bob_member
   end
 
-  test "reply_reminder lists every question of the issue" do
-    body = deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s
-    @issue.questions.each { |q| assert_includes body, ERB::Util.html_escape(q.prompt) }
+  test "reply_reminder asks the first question only, and mentions the rest in one line" do
+    @issue.questions.each_with_index { |question, i| question.update_column(:prompt, "Prompt number #{i}?") }
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+
+    assert_match "Prompt number 0?", html.at_css("body").text
+    assert_no_match(/Prompt number [1-9]/, html.at_css("body").text)
+    assert_match "One line is plenty.", html.text
+    assert_equal "And a few more, if you're in the mood.", html.at_css("[data-more-questions]").text.strip
+    assert_equal 1, html.css("[data-email-button]").size
+  end
+
+  test "reply_reminder with one question doesn't mention more" do
+    @issue.issue_questions.where.not(id: @question.id).destroy_all
+    html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
+    assert_match @question.prompt, html.text
+    assert_nil html.at_css("[data-more-questions]")
+  end
+
+  test "reply_reminder offers to sit this one out, first and last" do
+    [ false, true ].each do |final|
+      message = deliver(IssueMailer.reply_reminder(@bob_member, @issue, final: final))
+      link = Nokogiri::HTML(message.html_part.body.to_s).at_css("a[href^='http://example.com/skip/']")
+      assert_equal "Sit this one out", link.text
+      resolved = AnswerLink.resolve(URI(link["href"]).path.delete_prefix("/skip/"))
+      assert_equal [ @bob_member, @issue ], [ resolved.member, resolved.issue ]
+      assert_match "/skip/", message.text_part.body.to_s
+    end
+  end
+
+  test "a reminder already queued sends nothing once the member sits out" do
+    mail = IssueMailer.reply_reminder(@bob_member, @issue)
+    IssueSkip.sit_out!(@bob_member, @issue)
+    assert_no_emails { mail.deliver_now }
+  end
+
+  test "deliver_issue doesn't bring up a next issue the member sits out" do
+    next_issue.update_columns(open_at: 1.hour.ago)
+    IssueSkip.sit_out!(@bob_member, next_issue)
+
+    message = deliver(IssueMailer.deliver_issue(@bob_member, @issue))
+    assert_nil Nokogiri::HTML(message.html_part.body.to_s).at_css("[data-next-issue]")
+    assert_no_match "Answer now", message.text_part.body.to_s
   end
 
   test "reply_reminder names who answered, with no count and no non-answerers" do
@@ -87,17 +126,20 @@ class IssueMailerTest < ActionMailer::TestCase
 
   test "reply_reminder leaves admin-only sections out for plain members" do
     admin_section = Club.admin_only_sections.first || skip("no admin-only sections")
-    @issue.update!(sections: (@issue.sections + [ admin_section.to_s ]).uniq)
     title = I18n.t("clubs.sections.#{admin_section}.title")
+
+    @issue.issue_questions.where.not(section: [ admin_section.to_s, "photo_wall" ]).destroy_all
+    @issue.update!(sections: [ admin_section.to_s, "photo_wall" ])
 
     assert_no_match title, deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s
     assert_match title, deliver(IssueMailer.reply_reminder(@alice_member, @issue)).html_part.body.to_s
   end
 
-  test "the final reminder says it is the last one" do
+  test "the final reminder says when it goes out, and doesn't call itself the last reminder" do
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue, final: true))
     assert_equal "Mail Club: last day to answer", message.subject
-    assert_match "last reminder", message.html_part.body.to_s
+    assert_match "goes out tomorrow", message.html_part.body.to_s
+    assert_no_match(/last reminder/i, message.html_part.body.to_s)
   end
 
   test "a newsletter with a custom title keeps it in the subject" do

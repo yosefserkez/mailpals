@@ -49,6 +49,8 @@
   </div>
   <% if issue.waiting_for_reply?(membership) %>
     <%= link_to "Answer now", club_issue_new_reply_path(issue.club, issue), class: "button #{'secondary' unless issue.in_progress?}" %>
+  <% elsif !issue.sent? && issue.sat_out_by?(membership) %>
+    <p class="meta m-0">You're sitting this one out. <%= link_to "Changed your mind?", club_issue_skip_path(issue.club, issue), class: "link" %></p>
   <% elsif issue.answered_by?(membership) && !issue.sent? %>
     <%= link_to "Edit answer", club_issue_edit_reply_path(issue.club, issue), class: "button secondary" %>
   <% elsif issue.sent? %>

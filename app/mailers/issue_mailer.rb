@@ -1,17 +1,21 @@
 class IssueMailer < ApplicationMailer
   helper IssuesHelper
 
+  # A reminder waits in the queue, so the last check is here, as it's built: nothing goes
+  # to a member who answered, or sat this one out, in the meantime.
   def reply_reminder(member, issue, final: false)
     @member = member
     @issue = issue
     @club = issue.club
-    return unless deliverable? && still_unanswered?
+    return unless deliverable? && @issue.waiting_for_reply?(@member)
 
     log_recipient @member.user
     @final = final
     @sections = @issue.sections_questions_answers(@member)
     @answered_names = answered_names
-    @answer_url = answer_link_url(token: AnswerLink.token_for(@member, @issue))
+    token = AnswerLink.token_for(@member, @issue)
+    @answer_url = answer_link_url(token: token)
+    @skip_url = skip_link_url(token: token)
     @unsubscribe_token = @member.generate_token_for(:club_unsubscribe)
     hook = final ? "#{@club.title}: last day to answer" : "#{@club.title}: new questions are open"
     mail to: @member.email, from: club_from(@club), subject: hook
@@ -35,10 +39,11 @@ class IssueMailer < ApplicationMailer
   private
 
   # The next issue's questions end the newsletter. When it is already open (the default
-  # schedule opens it at this delivery), its answer link follows them.
+  # schedule opens it at this delivery), its answer link follows them. A member who already
+  # sits it out hears nothing about it.
   def set_next_issue
     @next_issue = @club.issues.unsent.where.not(id: @issue.id).order(:deliver_at).first
-    return unless @next_issue
+    return @next_issue = nil if @next_issue.nil? || @next_issue.sat_out_by?(@member)
 
     @next_sections = @next_issue.sections_questions_answers(@member)
     @next_opens_on = @next_issue.open_at.in_time_zone(@member.time_zone).strftime("%A, %B %-d")
@@ -75,10 +80,5 @@ class IssueMailer < ApplicationMailer
   # The job can run after the club was paused or the member left or never accepted.
   def deliverable?
     @club.active? && @member.active? && @member.club_id == @club.id
-  end
-
-  # A reminder waits in the queue. Skip it if the member answered in the meantime.
-  def still_unanswered?
-    @issue.in_progress? && !@issue.answered_by?(@member)
   end
 end

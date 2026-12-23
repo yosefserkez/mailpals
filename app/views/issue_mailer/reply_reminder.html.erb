@@ -1,24 +1,37 @@
+<%# One question and one button. The other prompts are a single quiet line: a list of seven
+    reads like homework. Then the way to sit this one out (IssueSkip). %>
+<% colors = MailerHelper::COLORS %>
+<% first = @sections.first %>
+<% lead = first ? [ first.merge(questions: first[:questions].first(1)) ] : [] %>
+<% first_prompt = lead.first&.dig(:questions, 0, :question)&.prompt %>
 <%# The inbox preview: what the subject doesn't say. The first question, then when. %>
-<% first_prompt = @sections.flat_map { |section| section[:questions] }.first&.dig(:question)&.prompt %>
-<% content_for :preheader, (@final ? "It goes out tomorrow. #{@answered_names.any? ? "#{@answered_names.to_sentence} already answered." : "Even a short answer counts."}" : "#{first_prompt.to_s.squish.truncate(90)} Answer by #{email_date(@issue.deliver_at - 1.minute, @member.time_zone, "%A")}.").strip %>
+<% content_for :preheader, (@final ? "It goes out tomorrow. One line is plenty." : "#{first_prompt.to_s.squish.truncate(90)} Answer by #{email_date(@issue.deliver_at - 1.minute, @member.time_zone, "%A")}.").strip %>
 <%= render "mailer/masthead", title: @club.title, kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @member.time_zone)}" %>
 
 <p>Hello <%= @member.display_name %>,</p>
 
 <% if @final %>
-  <p>This is the last reminder for this issue of <%= @club.title %>. It goes out tomorrow. Here are the questions:</p>
+  <p><%= @club.title %> goes out tomorrow. If you'd like to be in it, here's an easy way to start:</p>
 <% else %>
-  <p>The new issue of <%= @club.title %> is open. Here are the questions:</p>
+  <p>The new issue of <%= @club.title %> is open. Here's a question to start with:</p>
 <% end %>
 
-<%= render "issue_mailer/questions", sections: @sections %>
+<%= render "issue_mailer/questions", sections: lead %>
 
-<% if @answered_names.any? %>
-  <p data-answered><%= @answered_names.to_sentence %> already answered. Your answer goes in the same email.</p>
-<% end %>
-
-<p>Answer by <strong data-deadline><%= email_time(@issue.deliver_at - 1.minute, @member.time_zone) %></strong>. Even a short answer counts.</p>
+<p>One line is plenty.</p>
 
 <%= render "mailer/button", label: "Answer now", url: @answer_url %>
+
+<% if @sections.sum { |section| section[:questions].size } > 1 %>
+  <p style="color: <%= colors[:muted] %>;" data-more-questions>And a few more, if you're in the mood.</p>
+<% end %>
+
+<% if @answered_names.any? %>
+  <p data-answered><%= @answered_names.to_sentence %> already answered. Yours would go in the same email.</p>
+<% end %>
+
+<p>Answers are open until <strong data-deadline><%= email_time(@issue.deliver_at - 1.minute, @member.time_zone) %></strong>.</p>
+
+<p style="color: <%= colors[:muted] %>;" data-sit-out>Not this time? <a href="<%= @skip_url %>" style="color: <%= colors[:ink] %>;">Sit this one out</a>. The newsletter still comes to you.</p>
 
 <%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(@unsubscribe_token) %>

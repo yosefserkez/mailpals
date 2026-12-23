@@ -1,4 +1,4 @@
-<%# locals: (entry:, date_format:, answer_url: nil) %>
+<%# locals: (entry:, date_format:, answer_url: nil, skip_url: nil) %>
 <%# One issue in the Sunday note: club, issue, day, then where it stands. %>
 <% colors = MailerHelper::COLORS %>
 <p style="margin: 0 0 12px;">
@@ -14,6 +14,7 @@
     <% else %>
       <%= pluralize(entry.left, "question") %> to answer
       <% if answer_url %>· <a href="<%= answer_url %>" style="color: <%= colors[:action] %>;">Answer</a><% end %>
+      <% if skip_url %>· <a href="<%= skip_url %>" style="color: <%= colors[:muted] %>;">Sit this one out</a><% end %>
     <% end %>
   </span>
 </p>

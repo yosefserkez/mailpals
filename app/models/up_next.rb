@@ -1,7 +1,8 @@
 # The questions a member still has to answer, across every open issue of their active
 # clubs, as a deck of cards at the top of home. Soonest delivery first, then each issue's
 # own question order (the answer form's). A question with a real answer (Answer.answered)
-# is done. Announcements are only for club admins.
+# is done. Announcements are only for club admins. Issues the member sits out (IssueSkip)
+# stay out.
 #
 # The deck is a circle: the current card on top, then the ones after it, then round to the
 # ones before (#deck). up_next_controller.js turns it; without JavaScript only the top card
@@ -148,7 +149,7 @@ class UpNext
 
   def build_cards
     @questions_by_issue = {}
-    issues = user.open_issues.includes(:issue_questions).to_a
+    issues = user.open_issues.where.not(id: IssueSkip.for_user(user).select(:issue_id)).includes(:issue_questions).to_a
     members = user.members.active.where(club_id: issues.map(&:club_id)).index_by(&:club_id)
     answered = Answer.answered
                      .where(member_id: members.values.map(&:id), issue_question_id: issues.flat_map { |issue| issue.issue_questions.map(&:id) })
