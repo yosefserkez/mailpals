@@ -1,10 +1,12 @@
 class ClubsController < ApplicationController
   layout "club"
-  skip_before_action :authenticate, only: %i[random_question]
+  skip_before_action :authenticate, only: %i[random_question join_by_code]
   # verify_authorized except: :random_question
 
+  before_action :set_session, only: :join_by_code
   before_action :set_club, only: %i[ show edit update destroy ]
-  before_action :require_verified_email, only: %i[ new create join_by_code join ]
+  before_action :require_verified_email, only: %i[ new create join ]
+  before_action :require_verified_email, only: :join_by_code, if: :current_user
   before_action :set_club_by_invite_code, only: %i[ join_by_code join ]
 
   throttle only: :create, to: 5, within: 1.hour, per: :user
@@ -27,7 +29,7 @@ class ClubsController < ApplicationController
 
   # GET /clubs/new
   def new
-    @club = Club.new
+    @club = Club.new(schedule_like(params[:like]))
   end
 
   def random_question
@@ -94,8 +96,11 @@ class ClubsController < ApplicationController
   end
 
   # GET /join/:invite_code shows a confirmation page. Joining changes state, so it is a POST.
+  # Signed out, it asks for a name and an email address instead (JoinRequestsController),
+  # and someone who signs in from there comes back here.
   def join_by_code
-    render :join, layout: "application"
+    session[:redirect_path] = request.fullpath unless current_user
+    render current_user ? :join : "join_requests/new", layout: "application"
   end
 
   # POST /join/:invite_code. Joining by link is an explicit action, so the member is active at once.
@@ -119,6 +124,14 @@ class ClubsController < ApplicationController
   end
 
   private
+
+  # "Start your own" from home's tip: the schedule and sections of a club they're in.
+  def schedule_like(club_id)
+    club = current_user.members.active.find_by(club_id: club_id)&.club if club_id.present?
+    return {} unless club
+
+    club.slice(:delivery_frequency, :delivery_day, :delivery_time, :default_number_questions, :sections)
+  end
 
   # Everyone can start ClubLimits::STARTER clubs; a proven club earns more (ClubLimits).
   # At the limit, "Start a club" explains how to get more instead of showing the form.
