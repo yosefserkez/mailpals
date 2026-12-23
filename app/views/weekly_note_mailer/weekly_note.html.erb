@@ -1,6 +1,6 @@
-<%# The inbox preview names the clubs waiting on you, soonest first. %>
-<% waiting = (@note.this_week + @note.still_open).reject { |entry| entry.answered || entry.opens_later }.map { |entry| entry.issue.club.title }.uniq %>
-<% content_for :preheader, waiting.any? ? "#{waiting.first(3).to_sentence} #{waiting.size == 1 ? "is" : "are"} waiting on your answers." : "What went out and what's coming up in your clubs." %>
+<%# The inbox preview names the clubs with open questions, soonest first. %>
+<% open_clubs = (@note.this_week + @note.still_open).reject { |entry| entry.answered || entry.opens_later }.map { |entry| entry.issue.club.title }.uniq %>
+<% content_for :preheader, open_clubs.any? ? "Questions are open in #{open_clubs.first(3).to_sentence}." : "What went out and what's coming up in your clubs." %>
 <%= render "mailer/masthead", title: "Your week", doodle: "calendar" %>
 
 <p>Hello <%= @user.name.presence || "there" %>,</p>
@@ -10,7 +10,7 @@
   <div data-this-week>
     <h3><%= email_doodle "letter" %>Going out this week</h3>
     <% @note.this_week.each do |entry| %>
-      <%= render "weekly_note_mailer/entry", entry: entry, date_format: "%A", answer_url: @answer_urls[entry.issue.id] %>
+      <%= render "weekly_note_mailer/entry", entry: entry, date_format: "%A", answer_url: @answer_urls[entry.issue.id], skip_url: @skip_urls[entry.issue.id] %>
     <% end %>
   </div>
 <% end %>
@@ -19,7 +19,7 @@
   <div data-still-open>
     <h3><%= email_doodle "draft" %>Still open</h3>
     <% @note.still_open.each do |entry| %>
-      <%= render "weekly_note_mailer/entry", entry: entry, date_format: "%A, %B %-d", answer_url: @answer_urls[entry.issue.id] %>
+      <%= render "weekly_note_mailer/entry", entry: entry, date_format: "%A, %B %-d", answer_url: @answer_urls[entry.issue.id], skip_url: @skip_urls[entry.issue.id] %>
     <% end %>
   </div>
 <% end %>
@@ -37,7 +37,7 @@
   </div>
 <% end %>
 
-<p>Even a short answer counts.</p>
+<p>One line is plenty.</p>
 
 <%= render "mailer/button", label: "Answer now", url: @button_url %>
 

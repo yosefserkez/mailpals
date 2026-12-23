@@ -1,0 +1,31 @@
+<%# locals: (form:, section:, question:, answer:, saved:, heading:, draft: nil, drafting: false, paths: {}) %>
+<%# One question on the answer form: its heading, draft mark and field. answer is what the
+    member sent after a failed save, else the saved one. The questions section holds
+    several prompts under one heading (heading: true on its first). Every other section is
+    one question, so its draft mark sits on the heading's row. %>
+<% shared_heading = section == "questions" %>
+<% content = @submission ? answer.content : (draft&.content || saved.content) %>
+<% form.object = answer %>
+<% mark = drafting ? render("answers/draft_mark", question_id: question.id, drafted: draft.present?, saved_content: saved.content) : "" %>
+<% if shared_heading && heading %>
+  <div class="mt-12 first:mt-0">
+    <p class="kicker m-0"><%= t("#{section}.title", scope: [:clubs, :sections]) %></p>
+    <p class="hint mt-1"><%= t("#{section}.description", scope: [:clubs, :sections]) %></p>
+  </div>
+<% end %>
+<div class="mt-8" data-draft-question="<%= question.id %>">
+  <% if shared_heading %>
+    <div class="mb-3 flex items-start justify-between gap-3">
+      <h2 class="m-0 font-serif text-question font-semibold tracking-tight"><%= question.prompt %></h2>
+      <%= mark %>
+    </div>
+  <% else %>
+    <div class="flex items-start justify-between gap-3">
+      <h2 class="m-0 font-serif text-question font-semibold tracking-tight"><%= t("#{section}.title", scope: [:clubs, :sections]) %></h2>
+      <%= mark %>
+    </div>
+    <p class="hint mb-3"><%= t("#{section}.description", scope: [:clubs, :sections]) %></p>
+  <% end %>
+  <%= render "answers/field", form: form, answer: answer, saved: saved, draft: draft, drafting: drafting, paths: paths, content: content,
+             removing: @submission ? @submission.photo_ids_to_delete : draft&.removed_image_ids.to_a %>
+</div>

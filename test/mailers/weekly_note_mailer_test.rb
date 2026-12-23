@@ -56,6 +56,24 @@ class WeeklyNoteMailerTest < ActionMailer::TestCase
     assert_equal [ @family_issue ], resolved
   end
 
+  test "each open issue can be sat out, and one that is drops from the note" do
+    html = Nokogiri::HTML(deliver(WeeklyNoteMailer.weekly_note(@pat)).html_part.body.to_s)
+    skips = html.css("a[href^='http://example.com/skip/']")
+    assert_equal [ "Sit this one out" ], skips.map(&:text).uniq
+    assert_equal [ @book_issue, @family_issue ], skips.map { |a| AnswerLink.resolve(URI(a["href"]).path.delete_prefix("/skip/")).issue }
+
+    IssueSkip.sit_out!(@pat_book, @book_issue)
+    html = Nokogiri::HTML(deliver(WeeklyNoteMailer.weekly_note(@pat)).html_part.body.to_s)
+    assert_no_match "Book Club", html.text
+    assert_match "Family", html.at_css("[data-still-open]").text
+  end
+
+  test "never says that a club waits for answers" do
+    message = deliver(WeeklyNoteMailer.weekly_note(@pat))
+    assert_no_match(/waiting on|waiting for/i, message.html_part.body.to_s)
+    assert_equal "Questions are open in Book Club and Family.", assert_preheader(message)
+  end
+
   test "carries a way to turn it off, in the footer and for mail apps" do
     message = deliver(WeeklyNoteMailer.weekly_note(@pat))
     html = Nokogiri::HTML(message.html_part.body.to_s)

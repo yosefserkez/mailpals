@@ -2,6 +2,7 @@ class Issue < ApplicationRecord
   belongs_to :club
   has_many :issue_questions, dependent: :destroy
   has_many :answers, through: :issue_questions
+  has_many :issue_skips, dependent: :delete_all
 
   accepts_nested_attributes_for :issue_questions, allow_destroy: true, reject_if: :all_blank
 
@@ -109,7 +110,12 @@ class Issue < ApplicationRecord
   end
 
   def waiting_for_reply?(member)
-    in_progress? && !answered_by?(member)
+    in_progress? && !answered_by?(member) && !sat_out_by?(member)
+  end
+
+  # The member said "not this time" to this issue (IssueSkip). Only for that member's eyes.
+  def sat_out_by?(member)
+    issue_skips.exists?(member: member)
   end
 
   # A saved blank form does not count. Reminders and the "Answer now" button use this.
@@ -193,7 +199,7 @@ class Issue < ApplicationRecord
     final = interval.present? && interval <= 1.day
     due = interval.present? ? deliver_at - interval : Time.current
     club.members.active.includes(:user).each do |member|
-      next if answered_by?(member)
+      next unless waiting_for_reply?(member)
       next if covered_by_weekly_note?(member.user, interval, final)
 
       # Members we reach by push get NudgePlanner's paced nudges instead (ReminderNotification).

@@ -15,6 +15,7 @@ class Member < ApplicationRecord
 
   has_many :answers, dependent: :destroy
   has_many :nudges, dependent: :delete_all
+  has_many :issue_skips, dependent: :delete_all
   has_many :answer_drafts, dependent: :destroy
   has_many :comments, dependent: :destroy
   has_many :hidden_member_relations, class_name: "HiddenMember", foreign_key: "hider_id", dependent: :destroy

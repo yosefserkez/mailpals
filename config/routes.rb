@@ -68,6 +68,11 @@ Rails.application.routes.draw do
   post   "answer/:token/photos", to: "answer_photos#create", as: :answer_link_photos
   delete "answer/:token/photos/:id", to: "answer_photos#destroy", as: :answer_link_photo
 
+  # Sit out one issue ("not this time"), with the same token as the answer link.
+  get    "skip/:token", to: "issue_skips#show", as: :skip_link
+  post   "skip/:token", to: "issue_skips#create"
+  delete "skip/:token", to: "issue_skips#destroy"
+
   resources :clubs do
     get "random_question", on: :member
     resources :members do
@@ -85,6 +90,9 @@ Rails.application.routes.draw do
       post "reply", to: "answers#create", as: :reply
       get "reply", to: "answers#new", as: :new_reply
       get "reply/edit", to: "answers#edit", as: :edit_reply
+      get    "reply/skip", to: "issue_skips#show", as: :skip
+      post   "reply/skip", to: "issue_skips#create"
+      delete "reply/skip", to: "issue_skips#destroy"
       patch  "reply/draft", to: "answer_drafts#update", as: :reply_draft
       delete "reply/draft", to: "answer_drafts#destroy"
       post   "reply/photos", to: "answer_photos#create", as: :reply_photos

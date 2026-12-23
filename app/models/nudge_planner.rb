@@ -48,10 +48,12 @@ class NudgePlanner
     end&.first
   end
 
-  # Up next's questions that may be nudged at all.
+  # Up next's questions that may be nudged at all. One answer is enough: an issue the
+  # member has written in gets no more nudges, though home still offers the rest.
   def candidates
     UpNext.new(user).cards.select do |card|
       next false if declined_ids.include?(card.question.id) || club_of_one?(card)
+      next false unless awaiting_ids.include?(card.issue.id)
 
       count = times_nudged(card)
       next false if count >= MAX_PER_QUESTION
@@ -117,6 +119,10 @@ class NudgePlanner
 
   def declined_ids
     @declined_ids ||= user.nudges.where.not(declined_at: nil).pluck(:issue_question_id).to_set
+  end
+
+  def awaiting_ids
+    @awaiting_ids ||= user.issues_awaiting_answer.pluck(:id).to_set
   end
 
   def member_ids

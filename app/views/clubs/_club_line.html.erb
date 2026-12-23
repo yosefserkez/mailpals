@@ -1,7 +1,8 @@
 <%# locals: (line:) %>
 <%# One club on home: the name and a grey line saying where it stands open the club, where
     its tabs are. On the right, the count still to answer opens it in Up next; once it's
-    all answered, a prize ribbon says so. The right slot is the same width on every line,
+    all answered, a prize ribbon says so. An issue they sit out (IssueSkip) says that, and
+    leads to the way back in. The right slot is the same width on every line,
     even an empty one, so the chevrons and the right edges line up down the list. %>
 <li id="<%= dom_id line.club %>" class="ml-0 flex items-center gap-3" data-club-line>
   <%= link_to club_issues_path(line.club), class: "go-row block min-w-0 flex-1 py-3", data: { turbo_frame: "_top" } do %>
@@ -10,7 +11,9 @@
   <% end %>
   <div class="club-line-status">
     <% if line.open %>
-      <% if line.left.zero? %>
+      <% if line.sat_out %>
+        <%= link_to "Sitting out", club_issue_skip_path(line.club, line.issue), class: "link py-3 text-sm text-muted", data: { turbo_frame: "_top" } %>
+      <% elsif line.left.zero? %>
         <span class="inline-flex items-center gap-1 py-1.5 text-sm font-semibold text-success" data-answered>
           <%= doodle "answered", class: "-my-2.5 h-9 w-9 text-ink" %> Answered
         </span>

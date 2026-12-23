@@ -28,6 +28,12 @@ class NudgePlannerTest < ActiveSupport::TestCase
     current_issue_for(club).tap { |issue| issue.update_columns(open_at: 2.days.ago, deliver_at: deliver_in.from_now) }
   end
 
+  test "one answer is enough: no more nudges for that issue" do
+    create_answer(@member, @cards.last).update_columns(updated_at: 1.day.ago)
+    assert_nil plan
+    assert_not_empty UpNext.new(@bob).cards
+  end
+
   test "nudges one question: the first in Up next, as the question itself" do
     nudge = plan
     assert_equal @cards.first, nudge.issue_question
@@ -43,6 +49,11 @@ class NudgePlannerTest < ActiveSupport::TestCase
     assert_equal [ "Answer", "Not this one" ], push["actions"].map { |action| action["title"] }
     assert push["actions"].all? { |action| action["navigate"] == url }, "every action still opens the question where buttons can't post"
     assert_match %r{\Ahttp://example.com/nudges/.+/decline\z}, push.dig("data", "decline_url")
+  end
+
+  test "never nudges about an issue the member sits out" do
+    IssueSkip.sit_out!(@member, @issue)
+    assert_nil plan
   end
 
   test "a section question reads as the section, then its prompt" do

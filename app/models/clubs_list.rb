@@ -3,8 +3,11 @@
 # clubs by their next issue, then paused clubs (folded away at the end).
 class ClubsList
   # issue is the open issue, else the next one. left counts the open issue's questions
-  # still to answer (nil when no issue is open), and question is the first of them.
-  Line = Data.define(:club, :member, :issue, :open, :left, :question)
+  # still to answer (nil when no issue is open), and question is the first of them. sat_out
+  # is true when the member sits the open issue out (IssueSkip).
+  Line = Data.define(:club, :member, :issue, :open, :left, :question, :sat_out) do
+    def initialize(sat_out: false, **) = super
+  end
 
   def initialize(user, up_next)
     @user = user
@@ -53,10 +56,12 @@ class ClubsList
     next_issues = Issue.unsent.where(club_id: clubs.map(&:id)).where("deliver_at > ?", Time.current)
                        .order(:deliver_at).group_by(&:club_id).transform_values(&:first)
     by_club = memberships.index_by(&:club_id)
+    sat_out = IssueSkip.for_user(@user).where(issue_id: open_issues.values.map(&:id)).pluck(:issue_id)
     clubs.map do |club|
       member = by_club[club.id]
       if (issue = open_issues[club.id])
-        Line.new(club: club, member: member, issue: issue, open: true, left: @up_next.left_in(issue), question: @up_next.first_in(issue))
+        Line.new(club: club, member: member, issue: issue, open: true, left: @up_next.left_in(issue),
+                 question: @up_next.first_in(issue), sat_out: issue.id.in?(sat_out))
       else
         Line.new(club: club, member: member, issue: next_issues[club.id], open: false, left: nil, question: nil)
       end

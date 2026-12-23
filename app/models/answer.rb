@@ -25,6 +25,9 @@ class Answer < ApplicationRecord
     attachable.variant :display, resize_to_limit: [ 1600, 1600 ], preprocessed: true
   end
 
+  # A real answer always wins over "not this time" (IssueSkip). A blank row doesn't.
+  after_save :end_sit_out, unless: :unanswered?
+
   validates :member_id, presence: true
   validates :issue_question_id, presence: true
   validates :member_id, uniqueness: { scope: :issue_question_id }
@@ -105,6 +108,10 @@ class Answer < ApplicationRecord
     if issue_question&.issue&.sent?
       errors.add(:base, "This issue already went out, so you can't change your answer.")
     end
+  end
+
+  def end_sit_out
+    IssueSkip.undo!(member, issue)
   end
 
   def request_link_previews

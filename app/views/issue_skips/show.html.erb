@@ -1,0 +1,25 @@
+<%# "Not this time" for one issue, from an email link or signed in: it asks, or says it's
+    done and offers the way back. Opening it changes nothing. %>
+<% content_for :title, "Not this time · #{@issue.club.title}" %>
+<% if @issue.sat_out_by?(@member) %>
+  <%= component "message_page", title: "Done. You're sitting this one out." do %>
+    <p class="m-0 text-muted">The newsletter still comes to you. Nobody else sees this.</p>
+    <div class="flex items-center justify-between gap-4">
+      <%= link_to(current_user ? "Go to your clubs" : "Go to MailPals", current_user ? clubs_path : root_path, class: "button minimal") %>
+      <%= button_to "Changed my mind", @skip_path, method: :delete, class: "button secondary" %>
+    </div>
+  <% end %>
+<% elsif @issue.answered_by?(@member) %>
+  <%= component "message_page", title: "You already answered this one" do %>
+    <p class="m-0 text-muted">There's nothing left to do. Your answer goes out <%= going_out(@issue.deliver_at) %>.</p>
+    <div class="flex justify-end"><%= link_to "See your answer", @answer_path, class: "button secondary" %></div>
+  <% end %>
+<% else %>
+  <%= component "message_page", title: "Not this time?" do %>
+    <p class="m-0 text-muted">No more reminders for <%= @issue.title %> of <cite><%= @issue.club.title %></cite>. The newsletter still comes to you, and nobody else sees this.</p>
+    <div class="flex items-center justify-between gap-4">
+      <%= link_to "Answer instead", @answer_path, class: "button minimal" %>
+      <%= button_to "Sit this one out", @skip_path, class: "button" %>
+    </div>
+  <% end %>
+<% end %>
