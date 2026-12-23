@@ -25,10 +25,7 @@ class ApplicationMailer < ActionMailer::Base
   # The name drops < > " \ , ; first: Resend refuses a From whose name holds a <, even
   # quoted ("Trail Fam <3"), and the rest trip up other address parsers.
   def club_from(club)
-    name = club.title.to_s.gsub(/[<>"\\,;]/, "").squish
-    return "MailPals <#{FROM_ADDRESS}>" if name.blank?
-
-    email_address_with_name(FROM_ADDRESS, "#{name} via MailPals")
+    from_name(club.title)
   end
 
   # Every link in an email carries a click token (?e=...). ApplicationController
@@ -45,6 +42,18 @@ class ApplicationMailer < ActionMailer::Base
   end
 
   private
+
+  def from_name(name)
+    name = plain(name)
+    return "MailPals <#{FROM_ADDRESS}>" if name.blank?
+
+    email_address_with_name(FROM_ADDRESS, "#{name} via MailPals")
+  end
+
+  # A name fit for a header: one line, none of the characters address parsers trip on.
+  def plain(name)
+    name.to_s.gsub(/[[:cntrl:]]/, " ").gsub(/[<>"\\,;]/, "").squish
+  end
 
   def tag_sent_email
     headers[MAILER_HEADER] = self.class.name

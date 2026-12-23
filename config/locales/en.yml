@@ -33,11 +33,26 @@ en:
     attributes:
       answer:
         images: "Photos"
+      club:
+        honoree_name: "Their name"
+        honoree_email: "Their email address"
+  activemodel:
+    attributes:
+      group_letter:
+        honoree_name: "Their name"
+        honoree_email: "Their email address"
+        goes_out_on: "The day"
   clubs:
     options:
       title:
         title: "Name"
         description: "The name of your MailPals club."
+      honoree_name:
+        title: "Who it's for"
+        description: "The name you all call them."
+      honoree_email:
+        title: "Their email address"
+        description: "We email them the letter once, on the day, if at least 2 of you wrote. Replies go to the owner of this group. Leave it empty and the owner gets a copy to pass on."
       sections:
         title: "Sections"
         description: "Pick the sections for each issue."

@@ -74,6 +74,7 @@ class Issue < ApplicationRecord
   end
 
   def generate_questions(count = club.default_number_questions)
+    return if club.one_off? # GroupLetter adds questions that fit the occasion.
     return unless sections.include?("questions")
 
     if club.question_pack
@@ -148,6 +149,7 @@ class Issue < ApplicationRecord
     newsletter: "Issue sent.",
     quiet: "Nobody answered, so members got a short note instead of an empty newsletter.",
     silent: "Nobody answered. No email went out this time.",
+    unwritten: "Nobody wrote, so no letter went out.",
     paused: "Nobody answered in a while, so the club is taking a nap.",
     sent: "Issue marked as sent."
   }.freeze
@@ -157,10 +159,12 @@ class Issue < ApplicationRecord
   end
 
   # Returns what went out: :newsletter, :quiet (a nobody-answered note), :silent (nothing,
-  # mid-countdown), :paused (the club went to sleep), or :sent when emails were skipped.
+  # mid-countdown), :paused (the club went to sleep), :unwritten (a group letter nobody
+  # wrote in), or :sent when emails were skipped.
   def deliver(send_emails = true, notify_club = true)
     return if sent? || club.inactive?
     remove_all_jobs_for_issue
+    return deliver_letter(notify_club) if send_emails && club.one_off?
 
     if send_emails && !empty?
       send_delivery_emails
@@ -176,6 +180,18 @@ class Issue < ApplicationRecord
 
     club.handle_quiet_issue(self)
   end
+
+  # A group letter: the newsletter to members, then the letter to the person it's for or a
+  # word to the owner (LetterJob). No crickets, no countdown. Marked sent last, so a failed
+  # job can run again; the letter itself still goes once (HonoreeLetter).
+  def deliver_letter(notify_club)
+    unwritten = empty?
+    send_delivery_emails unless unwritten
+    LetterJob.perform_later(self)
+    mark_sent(notify_club)
+    unwritten ? :unwritten : :newsletter
+  end
+  private :deliver_letter
 
   def mark_sent(notify_club)
     update!(sent_at: Time.current)

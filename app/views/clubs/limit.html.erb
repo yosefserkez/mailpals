@@ -5,7 +5,7 @@
 
 <div class="grid max-w-measure gap-4" data-club-limit>
   <p class="m-0">
-    You've started <%= pluralize(@club_allowance, "club") %>, the most for now.
+    You've started <%= pluralize(@club_allowance, "club") %>, the most for now. Group letters count too.
   </p>
   <% if @club_allowance < ClubLimits::PROVEN && !current_user.club_limit %>
     <p class="m-0 text-muted">

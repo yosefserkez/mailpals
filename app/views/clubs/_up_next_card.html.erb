@@ -29,6 +29,7 @@
     <div class="meta min-w-0">
       <p class="break-words"><%= link_to club.title, club_issues_path(club), class: "go font-semibold text-ink", data: { turbo_frame: "_top" } %> · <%= link_to issue.title, club_issue_path(club, issue), class: "go", title: "See the whole issue", data: { turbo_frame: "_top" } %></p>
       <p>Goes out <%= going_out(issue.deliver_at) %></p>
+      <% if club.one_off? %><p><%= letter_audience(club) %></p><% end %>
     </div>
     <% if saved && top %>
       <p class="shrink-0 py-1 text-sm font-bold text-success animate-fade-out" role="status">✓ Saved</p>

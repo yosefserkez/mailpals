@@ -1,0 +1,5 @@
+<% content_for :preheader, "So no letter went out today. It happens." %>
+<%= render "mailer/masthead", title: "No letter this time", kicker: @club.title, doodle: "crickets" %>
+<p>Nobody wrote to <%= @honoree_name %> in time, so no letter went out. We didn't email <%= @honoree_name %> or the group.</p>
+<p>It happens. Life is busy. A phone call today would still make a fine letter.</p>
+<%= render "mailer/footer", unsubscribe_url: unsubscribe_club_url(token: @unsubscribe_token) %>

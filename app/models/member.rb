@@ -35,6 +35,7 @@ class Member < ApplicationRecord
   validate :within_inviter_limit, on: :create, if: :invited_by
   validate :within_pending_limit, on: :create, unless: :active?
   validate :within_member_limit, on: :create
+  validate :not_the_honoree, on: :create
   validate :within_unproven_pending_limit, on: :create, if: -> { invited_by && !active? }
 
   before_create :set_defaults
@@ -117,6 +118,15 @@ class Member < ApplicationRecord
   def set_defaults
     self.role ||= :member
     self.display_name ||= user.name
+  end
+
+  # The person a group letter is for never joins the group that writes it. Someone who
+  # tries the invite link themselves isn't told why: it may be a surprise.
+  def not_the_honoree
+    return unless club&.one_off? && club.honoree_email.present? && user&.email == club.honoree_email
+
+    errors.add(:base, invited_by ? "The letter is for #{club.honoree_name}, so they can't be in the group that writes it." :
+                                   "You can't join this one. Ask whoever sent you the link.")
   end
 
   def inviter_verified

@@ -1,4 +1,4 @@
-<% if @in_progress.empty? && @upcoming.empty? %>
+<% if @in_progress.empty? && @upcoming.empty? && !@club.letter_sent? %>
   <div class="mb-10">
     <% if current_user.can_manage?(@club) && @club.inactive? %>
       <%= component "empty_state", title: "No open issues", hint: "This club is paused. Activate it in settings and a new issue opens today.",

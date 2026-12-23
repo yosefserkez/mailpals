@@ -7,5 +7,5 @@
     link nobody is signed in, so it's just the name. %>
   <p class="kicker m-0"><%= current_user ? link_to(issue.club.title, club_issues_path(issue.club), class: "go hover:text-ink", data: { club_link: true }) : issue.club.title %> · <span class="text-accent"><%= issue.title %></span></p>
   <h1 class="mb-0 mt-2">Answering as <%= member.display_name %></h1>
-  <p class="m-0 mt-2 text-muted">Goes out <%= going_out(issue.deliver_at) %>. Everyone gets one email with all the answers. One line is plenty.</p>
+  <p class="m-0 mt-2 text-muted">Goes out <%= going_out(issue.deliver_at) %>. <%= issue.club.one_off? ? letter_audience(issue.club) : "Everyone gets one email with all the answers." %> One line is plenty.</p>
 </header>

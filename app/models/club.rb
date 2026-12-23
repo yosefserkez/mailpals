@@ -20,6 +20,19 @@ class Club < ApplicationRecord
   validates :timezone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }
   validates :paused_reason, inclusion: { in: PAUSE_REASONS }, allow_nil: true
 
+  # A group letter (GroupLetter): a club that runs once, for the honoree. It has one issue
+  # and no schedule. HonoreeLetter mails it to honoree_email, a stranger's address someone
+  # typed in, so both fields are checked here whichever form they come from.
+  HONOREE_NAME_LENGTH = 40
+  normalizes :honoree_name, with: ->(name) { name.gsub(/[[:cntrl:]\u202A-\u202E\u2066-\u2069]/, " ").squish }
+  normalizes :honoree_email, with: ->(email) { email.strip.downcase.presence }
+  validates :honoree_name, presence: true, length: { maximum: HONOREE_NAME_LENGTH }, safe_text: true,
+                           if: -> { one_off? && (new_record? || will_save_change_to_honoree_name?) }
+  validates :honoree_email, format: { with: URI::MailTo::EMAIL_REGEXP, message: "doesn't look right" }, length: { maximum: 254 },
+                            allow_nil: true, if: :will_save_change_to_honoree_email?
+  validate :honoree_stays_out_of_the_club, if: -> { one_off? && will_save_change_to_honoree_email? }
+  validate :honoree_is_final, on: :update, if: -> { will_save_change_to_honoree_name? || will_save_change_to_honoree_email? }
+
   after_initialize :set_defaults, if: :new_record?
   after_initialize :generate_invite_code, if: :new_record?
 
@@ -177,6 +190,26 @@ class Club < ApplicationRecord
     member&.admin? || member&.owner?
   end
 
+  def letter_sent?
+    one_off? && issues.where.not(sent_at: nil).exists?
+  end
+
+  def honoree_a_member?
+    honoree_email.present? && members.any? { |member| member.user&.email == honoree_email }
+  end
+
+  # The letter is out and the group wants more: a normal club from here on, with its next
+  # issue open. The honoree isn't added. False when there's no sent letter.
+  def keep_going!
+    with_lock do
+      return false unless letter_sent?
+
+      update!(one_off: false, show_stats: true)
+      generate_issues
+    end
+    true
+  end
+
   def active_sections
     sections.map(&:to_sym)
   end
@@ -278,7 +311,8 @@ class Club < ApplicationRecord
   end
 
   def generate_issues
-    return unless active
+    # GroupLetter makes a letter's only issue.
+    return if !active || one_off?
 
     current_issue = issues.unsent.order(deliver_at: :asc).first
     next_issue = issues.unsent.order(deliver_at: :asc).second
@@ -375,6 +409,8 @@ class Club < ApplicationRecord
   end
 
   def recalculate_issue_dates
+    return if one_off? # The letter goes out on its day, whatever the schedule says.
+
     issues = self.issues.unsent.order(deliver_at: :asc)
     issues.each_with_index do |issue, index|
       if index == 0
@@ -426,10 +462,30 @@ class Club < ApplicationRecord
   end
 
   def handle_active_change
-    if active?
+    if one_off?
+      reschedule_missed_letter if active?
+    elsif active?
       generate_issues
     else
       issues.unsent.destroy_all
     end
+  end
+
+  # A pause holds a letter back and keeps what people wrote (Issue#deliver skips a paused
+  # club). If its day passed meanwhile, it goes out the next morning, which leaves the
+  # owner time to look it over.
+  def reschedule_missed_letter
+    issue = issues.unsent.first
+    return if issue.nil? || issue.deliver_at.future?
+
+    issue.update!(deliver_at: Time.current.in_time_zone(timezone).beginning_of_day.advance(days: 1).change(hour: GroupLetter::HOUR))
+  end
+
+  def honoree_stays_out_of_the_club
+    errors.add(:honoree_email, "belongs to someone who's already in the group") if honoree_a_member?
+  end
+
+  def honoree_is_final
+    errors.add(:base, "This letter already went out, so you can't change who it's for.") if honoree_sent_at || letter_sent?
   end
 end

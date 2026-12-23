@@ -8,7 +8,7 @@
     }) do |form| %>
   <%= form_guard_fields if club.new_record? %>
   <%= hidden_field_tag :questions, club.question_pack.slug, id: nil if club.question_pack %>
-  <% club_options.each do |key, option| %>
+  <% (club.one_off? ? letter_options(club) : club_options).each do |key, option| %>
     <div class="py-6 first:pt-0">
       <h3 class="m-0"><%= option[:title] %></h3>
       <p class="hint mb-3"><%= option[:description] %></p>
@@ -46,7 +46,7 @@
 
   <div class="flex items-center justify-between gap-4 py-6">
     <% if club.persisted? %>
-      <% unless club.suspended_by_admin? %>
+      <% unless club.suspended_by_admin? || (club.active? && club.letter_sent?) %>
       <%= button_tag @club.active? ? "Pause Club" : "Activate Club", 
           type: "button", 
           class: "button #{@club.active? ? 'secondary danger' : ''}",
@@ -94,7 +94,9 @@
               form: { data: { turbo: false } },
               params: { club: { active: !club.active } }
             ) do %>
-    <% if @club.active? %>
+    <% if club.one_off? %>
+      <p class="m-0"><%= club.active? ? "Pause this letter? It won't go out while it's paused. What people wrote is kept." : "Activate this letter? It goes out on its day, or tomorrow morning if that day has passed." %></p>
+    <% elsif @club.active? %>
       <p class="m-0">Pause this club?</p>
       <p class="m-0 text-muted">Unsent issues get deleted, and no new issues go out while it's paused.</p>
     <% else %>

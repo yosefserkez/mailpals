@@ -13,6 +13,16 @@ class Admin::GrowthTest < ActiveSupport::TestCase
     assert_equal 1, Admin::Growth.new.active_clubs_weekly.last.last
   end
 
+  test "a group letter counts as a letter, not a club, until it keeps going" do
+    club = create_letter
+    add_member(club)
+    write_in(club, club.members, sent_at: 5.days.ago)
+    assert_equal [ 0, 0, 1 ], [ Admin::Growth.new.active_clubs, Admin::Growth.new.new_clubs_weekly.sum(&:last), Admin::Growth.new.letters_sent ]
+
+    assert club.keep_going!
+    assert_equal [ 1, 1, 0 ], [ Admin::Growth.new.active_clubs, Admin::Growth.new.new_clubs_weekly.sum(&:last), Admin::Growth.new.letters_sent ]
+  end
+
   test "blank answers don't make a club active" do
     club = club_of(2)
     write_in(club, club.members, sent_at: 5.days.ago, content: "")

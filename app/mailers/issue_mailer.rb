@@ -1,5 +1,6 @@
 class IssueMailer < ApplicationMailer
   helper IssuesHelper
+  helper LettersHelper
 
   # A reminder waits in the queue, so the last check is here, as it's built: nothing goes
   # to a member who answered, or sat this one out, in the meantime.
@@ -56,6 +57,8 @@ class IssueMailer < ApplicationMailer
   # its first question, so each newsletter reads as its own in a pile of them. The inbox
   # preview is who wrote in (set_summary). A custom title stands in for the number.
   def newsletter_subject
+    return "#{@club.title}: here's what everyone wrote" if @club.one_off?
+
     number = @issue.title[/\A\s*Issue\s+(#\d+)\s*\z/i, 1]
     name = number ? "#{@club.title} #{number}" : "#{@club.title}: #{@issue.title}"
     prompt = @issue.issue_questions.where(section: "questions").order(:id).first&.prompt.to_s.squish

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_140000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -144,6 +144,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
     t.datetime "paused_at"
     t.boolean "show_stats", default: true, null: false
     t.integer "member_limit"
+    t.boolean "one_off", default: false, null: false
+    t.string "honoree_name"
+    t.string "honoree_email"
+    t.datetime "honoree_sent_at"
   end
 
   create_table "comments", force: :cascade do |t|

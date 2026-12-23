@@ -1,6 +1,7 @@
 # The numbers that say whether MailPals grows. Sign-ups and club counts mislead: many
 # clubs hold one person who was only looking. So a club counts once a second person joins,
-# and it's active while people write in it.
+# and it's active while people write in it. A group letter (clubs.one_off) runs once, so it
+# counts only as a letter until its owner keeps it going.
 class Admin::Growth
   ACTIVE_WITHIN = 60.days # covers a club that goes out once a month
   PEOPLE = 2
@@ -14,6 +15,11 @@ class Admin::Growth
 
   def active_clubs
     active_at(@now)
+  end
+
+  # Group letters that went out in the last WEEKS weeks with PEOPLE or more writers.
+  def letters_sent
+    lively_issues(one_off: true).count { |_, sent_at| sent_at >= weeks.first.beginning_of_day }
   end
 
   # [[week start, active clubs at the end of that week], ...], oldest first.
@@ -53,8 +59,9 @@ class Admin::Growth
   end
 
   # [[club id, sent at], ...] for issues that PEOPLE or more people really wrote in.
-  def lively_issues
-    @lively_issues ||= Answer.answered.joins(issue_question: :issue)
+  def lively_issues(one_off: false)
+    (@lively_issues ||= {})[one_off] ||= Answer.answered.joins(issue_question: { issue: :club })
+                             .where(clubs: { one_off: one_off })
                              .where(issues: { sent_at: (weeks.first.beginning_of_day - ACTIVE_WITHIN)..@now })
                              .group("issues.id", "issues.club_id", "issues.sent_at")
                              .having("COUNT(DISTINCT answers.member_id) >= ?", PEOPLE)
@@ -63,7 +70,7 @@ class Admin::Growth
 
   # { club id => when its second person joined }
   def real_clubs
-    @real_clubs ||= Member.active.order(:activated_at).pluck(:club_id, :activated_at)
+    @real_clubs ||= Member.active.joins(:club).where(clubs: { one_off: false }).order(:activated_at).pluck(:club_id, :activated_at)
                           .group_by(&:first).transform_values { |rows| rows.dig(PEOPLE - 1, 1) }.compact
   end
 

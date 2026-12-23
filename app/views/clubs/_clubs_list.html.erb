@@ -13,7 +13,8 @@
   <% end %>
   <% if clubs_list.lines.empty? && clubs_list.paused.empty? %>
     <%= component "empty_state", title: "No clubs yet", hint: "Start one and invite a few friends. MailPals suggests the first questions.",
-          action: link_to("Create a club", new_club_path, class: "button", data: { turbo_frame: "_top" }) %>
+          action: safe_join([ link_to("Create a club", new_club_path, class: "button", data: { turbo_frame: "_top" }),
+                              link_to("Write a group letter", new_letter_path, class: "button minimal", data: { turbo_frame: "_top" }) ], " ") %>
   <% else %>
     <% if clubs_list.later.any? %>
       <ul class="rows">
@@ -30,8 +31,9 @@
       </details>
     <% end %>
 
-    <p class="mt-6">
+    <p class="mt-6 flex flex-wrap items-center gap-3">
       <%= link_to "Create a club", new_club_path, class: "button secondary", data: { turbo_frame: "_top" } %>
+      <%= link_to "Write a group letter", new_letter_path, class: "button minimal", data: { turbo_frame: "_top" } %>
     </p>
   <% end %>
 </section>

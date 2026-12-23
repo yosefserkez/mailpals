@@ -1,0 +1,32 @@
+<%# Starting a group letter (GroupLetter): who it's for, why, when, and where to send it. %>
+<% content_for :title, "Write a group letter · MailPals" %>
+<%= component "page_header", title: "Write a group letter", back: clubs_path, back_label: "Home",
+      subtitle: "Everyone writes to one person, and it goes out once, on the day. Invite the others next." %>
+
+<%= form_with model: @letter, url: letters_path, class: "grid max-w-measure gap-6" do |form| %>
+  <%= form_guard_fields %>
+  <% if @letter.errors[:base].any? %>
+    <%= component "notice", message: @letter.errors[:base].to_sentence, tone: :danger %>
+  <% end %>
+  <%= component "field", form: form, name: :honoree_name, label: "Who is it for?", hint: "The name you all call them, like Ruth or Grandma.",
+        options: { required: true, maxlength: Club::HONOREE_NAME_LENGTH, autocomplete: "off" } %>
+  <div class="grid">
+    <%= form.label :occasion, "What's the occasion?", class: "label" %>
+    <%= form.select :occasion, GroupLetter::OCCASIONS.map { |key, occasion| [ occasion.label, key ] }, {}, class: "input" %>
+    <span class="hint">We'll suggest two questions to match. You can change them.</span>
+  </div>
+  <%= component "field", form: form, name: :goes_out_on, type: :date_field, label: "What day should it arrive?",
+        hint: "#{GroupLetter::DAYS_AHEAD.min} to #{GroupLetter::DAYS_AHEAD.max} days from now. It goes out at 8 in the morning#{", #{@letter.timezone}" if current_user.timezone_known?}.",
+        options: { required: true, min: @letter.days.min, max: @letter.days.max } %>
+  <% unless current_user.timezone_known? %>
+    <div class="grid">
+      <%= form.label :timezone, "Time zone", class: "label" %>
+      <%= form.time_zone_select :timezone, ActiveSupport::TimeZone.all.sort, {}, { class: "input" } %>
+    </div>
+  <% end %>
+  <%= component "field", form: form, name: :honoree_email, type: :email_field, label: "Their email address (if you like)",
+        hint: "We email them the letter once, on the day, if at least #{HonoreeLetter::MIN_WRITERS} of you wrote. Their replies go to #{current_user.email}. Leave it empty and you get a copy to pass on.",
+        options: { autocomplete: "off", required: false } %>
+  <p class="m-0 text-muted">Everything people write goes to the person it's for, and the group reads it too.</p>
+  <%= component "submit_button", form: form, text: "Start the letter", cancel_path: clubs_path %>
+<% end %>

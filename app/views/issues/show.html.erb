@@ -62,7 +62,16 @@
     <%= render "issues/page_flip", issue: @issue, older: older, newer: newer, position: :bottom %>
   <% end %>
 
-  <% if @issue.club.upcoming_issue.present? %>
+  <% if @issue.club.one_off? %>
+    <% if @issue.sent? %>
+      <%= render "issues/letter_afterword", issue: @issue if allowed_to?(:keep_going?, @issue.club) %>
+    <% else %>
+      <p class="mb-8 mt-10 text-center text-muted" data-next-issue>
+        <cite class="font-serif italic text-ink"><%= @issue.club.title %></cite> goes out on
+        <strong class="mt-1 block whitespace-nowrap text-ink"><%= issue_date(@issue) %></strong>
+      </p>
+    <% end %>
+  <% elsif @issue.club.upcoming_issue.present? %>
     <%# The date gets a line of its own, so it never breaks across two lines after a long
         club name. %>
     <p class="mb-8 mt-10 text-center text-muted" data-next-issue>

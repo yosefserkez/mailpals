@@ -44,7 +44,9 @@
   </div>
 <% end %>
 
+<% unless @club.one_off? %>
 <p style="margin: 24px 0 0; font-size: 15px;" data-scrapbook-link><%= email_doodle "scrapbook", size: 22 %><a href="<%= club_issues_url(@club, anchor: "past-issues") %>" style="color: <%= colors[:ink] %>;">Flip back through past issues and photos</a></p>
+<% end %>
 
 <% if @next_issue %>
   <div style="margin-top: 36px;" data-next-issue>

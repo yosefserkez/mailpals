@@ -12,6 +12,9 @@
       title: issue.sent? ? "Deliver again" : "Deliver now",
       confirm_button: link_to(issue.sent? ? "Deliver again" : "Deliver now", club_issue_deliver_path(issue.club, issue), class: "button", data: { turbo_method: :post }) do %>
   <p class="m-0"><%= issue.sent? ? "Send this issue to every member again, right now?" : "Send this issue to every member now?" %></p>
+  <% if issue.club.one_off? && !issue.sent? && issue.club.honoree_email.present? %>
+    <p class="m-0"><%= issue.club.honoree_name %> gets the letter now too, once at least <%= HonoreeLetter::MIN_WRITERS %> people wrote. It goes out only once.</p>
+  <% end %>
 <% end if allowed_to?(:update?, issue) %>
 <%= render "shared/modal",
       modal_id: "delete-issue-modal-#{issue.id}",

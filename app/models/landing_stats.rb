@@ -3,7 +3,9 @@
 #
 # An active club is one a visitor would call alive: it isn't paused, it has at least two
 # active members, and it sent a newsletter with at least one real answer in the last
-# ACTIVE_WINDOW. That leaves out test clubs, solo clubs and abandoned ones.
+# ACTIVE_WINDOW. That leaves out test clubs, solo clubs and abandoned ones. A group letter
+# (clubs.one_off) isn't a club that's going, so it doesn't count as one until its owner
+# keeps it going. What it sent and the answers in it are real, so those do count.
 class LandingStats < Data.define(:active_clubs, :newsletters_sent, :answers_written)
   ACTIVE_WINDOW = 90.days
   CACHE_TTL = 5.minutes
@@ -25,7 +27,7 @@ class LandingStats < Data.define(:active_clubs, :newsletters_sent, :answers_writ
       .select("issues.club_id")
     with_two_members = Member.active.group(:club_id).having("COUNT(*) >= 2").select(:club_id)
 
-    Club.active.where(id: lively).where(id: with_two_members).count
+    Club.active.where(one_off: false).where(id: lively).where(id: with_two_members).count
   end
 
   # Issues that went out as a newsletter: sent, with at least one real answer.

@@ -13,8 +13,9 @@ class IssuePolicy < ApplicationPolicy
     record.club.is_member?(user)
   end
 
+  # A group letter is its one issue: delete the club instead.
   def destroy?
-    record.club.is_owner?(user)
+    record.club.is_owner?(user) && !record.club.one_off?
   end
 
   def edit?

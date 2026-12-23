@@ -18,6 +18,19 @@ module ClubsHelper
     options
   end
 
+  # A group letter has no schedule, and once it's out only its name can change.
+  def letter_options(club)
+    options = { title: club_options[:title].merge(description: "What the group sees at the top.") }
+    return options if club.letter_sent?
+
+    options.merge(
+      honoree_name: create_option("honoree_name", :text_field, "options"),
+      honoree_email: create_option("honoree_email", :email_field, "options"),
+      sections: create_option("sections", :collection_check_boxes, "options",
+                              options: section_options.transform_values { |option| option.except(:sub_options) })
+    )
+  end
+
   def club_options
     {
       title: create_option("title", :text_field, "options"),
@@ -35,6 +48,7 @@ module ClubsHelper
   # The count to answer sits on the right of the line, not here.
   def club_line_status(line)
     return "Paused" unless line.club.active?
+    return (line.club.letter_sent? ? "The letter went out" : "Going out soon") if line.club.one_off? && !line.issue
     return "No issue yet" unless line.issue
 
     if line.open

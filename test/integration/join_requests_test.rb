@@ -115,4 +115,10 @@ class JoinRequestsTest < ActionDispatch::IntegrationTest
   def ask(email, name: "Someone")
     post join_request_path(@club.invite_code), params: { name: name, email: email }
   end
+
+  test "a group letter's page says who reads it" do
+    club = create_letter(honoree_name: "Ruth")
+    get join_by_code_path(invite_code: club.invite_code)
+    assert_select "p", text: /goes to Ruth, and the group reads it too/
+  end
 end

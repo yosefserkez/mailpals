@@ -1,0 +1,12 @@
+<%# locals: (issue:) %>
+<%# After a group letter goes out, for its owner only: whether it reached the person it's
+    for (LettersHelper#letter_status), and the way to turn the group into a club. %>
+<section class="card mb-8 grid justify-items-start gap-4 p-6" aria-labelledby="letter-afterword" data-letter-afterword>
+  <p class="m-0"><%= letter_status(HonoreeLetter.new(issue)) %></p>
+  <h2 id="letter-afterword" class="m-0">Want to hear from each other again?</h2>
+  <p class="m-0 max-w-measure text-muted">
+    Keep the group going as a club: new questions, and a newsletter every two weeks or as often as you like.
+    <%= issue.club.honoree_name %> isn't added, but you can invite them.
+  </p>
+  <%= button_to "Keep it going as a club", keep_going_club_path(issue.club), method: :post, class: "button", form_class: "m-0" %>
+</section>

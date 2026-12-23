@@ -1,10 +1,12 @@
 class ClubsController < ApplicationController
+  include ClubAllowance
+
   layout "club"
   skip_before_action :authenticate, only: %i[random_question join_by_code]
   # verify_authorized except: :random_question
 
   before_action :set_session, only: :join_by_code
-  before_action :set_club, only: %i[ show edit update destroy ]
+  before_action :set_club, only: %i[ show edit update destroy keep_going ]
   # One declaration: a second one for the same method would replace this. Signed out, an
   # invite link shows the club and asks for an email address, so it skips the check.
   before_action :require_verified_email, only: %i[ new create join_by_code join ],
@@ -86,10 +88,20 @@ class ClubsController < ApplicationController
         format.html { render :edit, status: :unprocessable_entity }
         format.turbo_stream {
           render turbo_stream: [
+            turbo_stream.update("flash", partial: "shared/toast"),
             turbo_stream.replace("club_form", partial: "form", locals: { club: @club })
           ], status: :unprocessable_entity
         }
       end
+    end
+  end
+
+  # POST /clubs/1/keep_going. The owner turns a group letter that went out into a club.
+  def keep_going
+    if @club.keep_going!
+      redirect_to edit_club_path(@club), notice: "It's a club now, and the next issue is open. Give it a new name and pick how often it goes out."
+    else
+      redirect_to club_path(@club), alert: "You can do this once the letter is out."
     end
   end
 
@@ -137,15 +149,6 @@ class ClubsController < ApplicationController
     club.slice(:delivery_frequency, :delivery_day, :delivery_time, :default_number_questions, :sections).symbolize_keys
   end
 
-  # Everyone can start ClubLimits::STARTER clubs; a proven club earns more (ClubLimits).
-  # At the limit, "Start a club" explains how to get more instead of showing the form.
-  def check_club_allowance
-    return if current_user.can_create_club?
-
-    @club_allowance = ClubLimits.allowance(current_user)
-    render :limit, status: (action_name == "create" ? :unprocessable_entity : :ok)
-  end
-
   # Only an admin can lift an admin suspension.
   def keep_admin_suspension
     return true unless @club.active? && @club.paused_reason_was == "admin"
@@ -166,6 +169,8 @@ class ClubsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def club_params
+      return params.require(:club).permit(:title, :active, :honoree_name, :honoree_email, sections: []) if @club&.one_off?
+
       params.require(:club).permit(:title, :description, :active, :default_number_questions, :delivery_time, :delivery_frequency, :delivery_day, :timezone, :show_stats, sections: [])
     end
 end

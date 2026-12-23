@@ -1,0 +1,29 @@
+<%# locals: (sections:) %>
+<%# What everyone wrote, for someone without an account: no Reply links and no link cards.
+    A web address in an answer shows in full, as plain text, so nobody taps a label that
+    hides where it goes. Photos are signed links to resized copies, like the newsletter's
+    (answers/_answer): they open without signing in. %>
+<% colors = MailerHelper::COLORS %>
+<% name_style = "margin: 0 0 4px; font-family: #{MailerHelper::SANS}; font-size: 14px; font-weight: 600; color: #{colors[:ink]};" %>
+<% sections.each do |section| %>
+  <% section[:questions].each do |qa| %>
+    <% answers = qa[:answers].reject(&:unanswered?) %>
+    <% next if answers.empty? %>
+    <h2 style="margin: 36px 0 16px; font-family: <%= MailerHelper::SERIF %>; font-size: 22px; font-weight: 600; line-height: 1.3; color: <%= colors[:ink] %>;"><%= section[:key] == "questions" ? qa[:question].prompt : t("clubs.sections.#{section[:key]}.title") %></h2>
+    <% answers.each do |answer| %>
+      <% name = answer.member.display_name.presence || "A friend" %>
+      <div style="margin: 0 0 28px;">
+        <p style="<%= name_style %>"><%= name %></p>
+        <% if answer.content.present? %>
+          <div style="font-family: <%= MailerHelper::SERIF %>; font-size: 17px; line-height: 1.6; color: <%= colors[:ink] %>;"><%= simple_format(h(answer.content), {}, sanitize: false) %></div>
+        <% end %>
+        <% answer.ordered_images.each do |image| %>
+          <%= image_tag Answer.display_image(image), alt: "Photo from #{name}", style: "display: block; max-width: 100%; height: auto; margin: 0 0 6px;" %>
+          <% if (caption = answer.caption_for(image)) %>
+            <p style="margin: 0 0 16px; font-family: <%= MailerHelper::SERIF %>; font-size: 16px; line-height: 1.5; color: <%= colors[:ink] %>;"><%= caption %></p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

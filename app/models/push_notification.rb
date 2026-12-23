@@ -41,7 +41,7 @@ class PushNotification
       user: member.user,
       title: issue.club.title,
       doodle: "letter",
-      body: "#{issue.title} is here. See what everyone said.",
+      body: "#{issue.club.one_off? ? "The letter" : issue.title} is here. See what everyone said.",
       kind: :issue,
       issue: issue,
       tag: "issue-#{issue.id}"
