@@ -331,11 +331,12 @@ class MembersTest < ActionDispatch::IntegrationTest
       get edit_identity_password_reset_path(sid: sid)
       assert_response :success
       patch identity_password_reset_path, params: { sid: sid, password: "evepass123", password_confirmation: "evepass123" }
-      assert_redirected_to sign_in_path
+      assert_redirected_to clubs_path
     end
     assert eve.reload.verified?
 
-    sign_in_as eve, password: "evepass123"
+    # The link proved the address, so she's signed in. Joining is still her call.
+    assert_not eve.member_of?(@club)
     get clubs_path
     assert_select "form[action=?]", accept_invitation_path(@club)
 

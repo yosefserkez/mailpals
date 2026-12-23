@@ -1,7 +1,9 @@
 class User < ApplicationRecord
   UNSET_TIMEZONE = "UTC"
   # One-time cards at the top of home. "Got it" leaves them in Account settings (accounts/_app).
-  TIPS = %w[install nudges].freeze
+  TIPS = %w[install nudges start_club].freeze
+  # Written in this many issues: they know how a club works and may want their own.
+  START_CLUB_AFTER = 3
   # How an issue page shows an answer's photos: a sideways row, or stacked like the email.
   PHOTO_LAYOUTS = %w[row stacked].freeze
 
@@ -174,6 +176,22 @@ class User < ApplicationRecord
 
   def proven_clubs?
     Club.where(id: members.active.where(role: [ :owner, :admin ]).select(:club_id)).any?(&:proven?)
+  end
+
+  # Joins the clubs they asked to join from an invite link (JoinRequest): pending, and
+  # nobody invited them. Only while the emailed link lasts. Returns those clubs.
+  def accept_join_requests!
+    requests = members.pending.where(invited_by_id: nil, created_at: 7.days.ago..).includes(:club).to_a
+    requests.each(&:accept_invitation)
+    requests.map(&:club)
+  end
+
+  # For home's "Got another group?" tip.
+  def ready_to_start_a_club?
+    return false if owned_clubs.exists?
+
+    Answer.answered.where(member_id: members.active.select(:id)).joins(:issue_question)
+          .distinct.count("issue_questions.issue_id") >= START_CLUB_AFTER
   end
 
   def can_create_club?

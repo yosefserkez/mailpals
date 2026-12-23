@@ -20,6 +20,8 @@ class Identity::PasswordResetsController < ApplicationController
 
   def update
     if @user.update(user_params.merge(verified: true))
+      return welcome_in if @invited
+
       redirect_to sign_in_path, notice: "Password reset. Sign in with your new password."
     else
       render :edit, status: :unprocessable_entity
@@ -30,9 +32,28 @@ class Identity::PasswordResetsController < ApplicationController
 
   def set_user
     # Invitation emails carry a longer-lived :invitation token for the same set-password form.
-    @user = User.find_by_token_for(:password_reset, params[:sid]) || User.find_by_token_for!(:invitation, params[:sid])
+    @user = User.find_by_token_for(:password_reset, params[:sid])
+    return if @user
+
+    @user = User.find_by_token_for!(:invitation, params[:sid])
+    @invited = true
   rescue StandardError
     redirect_to new_identity_password_reset_path, alert: "That password reset link doesn't work. Request a new one below."
+  end
+
+  # They came from an invitation or an invite link and just proved the address is theirs,
+  # so asking them to sign in as well would only lose them. A club they asked to join
+  # takes them in; one that invited them waits on home for a yes or a no.
+  def welcome_in
+    joined = @user.accept_join_requests!
+    session_record = @user.sessions.create!
+    cookies.signed.permanent[:session_token] = { value: session_record.id, httponly: true }
+    session.delete(:redirect_path)
+    if joined.one?
+      redirect_to club_path(joined.first), notice: "You joined the club."
+    else
+      redirect_to clubs_path, notice: "Welcome to MailPals."
+    end
   end
 
   def user_params

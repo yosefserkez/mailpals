@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   post "sign_up", to: "registrations#create"
   get "join/:invite_code", to: "clubs#join_by_code", as: :join_by_code
   post "join/:invite_code", to: "clubs#join"
+  post "join/:invite_code/request", to: "join_requests#create", as: :join_request
   resources :sessions, only: [ :index, :destroy ]
   resource  :account, only: :show
   resource  :up_next, only: :create, controller: "up_next"

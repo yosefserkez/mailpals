@@ -1,0 +1,5 @@
+<% content_for :title, "Check your email · MailPals" %>
+<%= component "message_page", title: "Check your email" do %>
+  <p class="m-0">A link to join <%= @club.title %> is on its way to <strong><%= @join_request.email %></strong>. Open it and you're in.</p>
+  <p class="m-0 text-muted">Nothing after a few minutes? Look in your spam folder. If you're already in this club, <%= link_to "sign in", sign_in_path, class: "link" %>.</p>
+<% end %>

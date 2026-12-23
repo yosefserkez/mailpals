@@ -7,8 +7,23 @@
   # (User#dismissed_tips); Account settings keeps both (accounts/_app).
   install = !current_user.tip_dismissed?("install") && !current_user.uses_app? && !app_handoff
   nudges = PushSubscription.enabled? && !current_user.tip_dismissed?("nudges")
+  # Someone who has written in a few issues and has no club of their own gets this one
+  # instead. The server knows it applies, so it needs no script.
+  start_club = !current_user.tip_dismissed?("start_club") && current_user.ready_to_start_a_club?
 %>
-<% if install || nudges %>
+<% if start_club %>
+  <% known = current_user.members.active.joins(:club).merge(Club.active).order(:activated_at).last %>
+  <section id="tip" class="card mb-6 p-4" aria-label="Tip" data-tip="start_club">
+    <div class="grid gap-2">
+      <p class="m-0 font-serif text-lg font-semibold"><%= doodle "letter" %> Got another group?</p>
+      <p>Family, old roommates, the cousins. Start a club for them too. It takes two minutes.</p>
+      <div class="flex items-center gap-3">
+        <%= link_to "Start a club", new_club_path(like: known&.club_id), class: "button" %>
+        <%= button_to "Got it", tip_dismissal_path("start_club"), class: "button minimal" %>
+      </div>
+    </div>
+  </section>
+<% elsif install || nudges %>
   <section id="tip" class="card mb-6 p-4" aria-label="Tip" data-tip-holder hidden>
     <% if install %>
       <div data-tip="install">

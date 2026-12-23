@@ -15,6 +15,19 @@ class UserMailer < ApplicationMailer
     mail to: @user.email, subject: "Verify your email"
   end
 
+  # Someone asked to join from an invite link (JoinRequest).
+  def join_link
+    @member = params[:member]
+    @user = @member.user
+    @club = params[:club]
+    @owner = params[:inviter]
+    @signed_id = @user.generate_token_for(:invitation)
+
+    log_recipient @user
+    # Fixed subject, like the invitation's: club titles are user text.
+    mail(to: @user.email, subject: "Your link to join the club")
+  end
+
   def invitation_instructions
     @user = params[:member].user
     @club = params[:club]
