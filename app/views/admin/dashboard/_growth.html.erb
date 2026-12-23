@@ -1,0 +1,25 @@
+<%# locals: (growth:) %>
+<section class="mb-10" data-growth>
+  <h2 class="text-xl font-semibold mb-1">Growth</h2>
+  <p class="text-sm text-gray-500 mb-4">
+    <strong data-active-clubs><%= growth.active_clubs %></strong> active clubs: at least <%= Admin::Growth::PEOPLE %> people wrote in an issue in the last <%= Admin::Growth::ACTIVE_WITHIN.in_days.to_i %> days.
+  </p>
+
+  <div class="grid lg:grid-cols-2 gap-4">
+    <%= render "admin/shared/bar_chart", title: "Active clubs, by week", points: growth.active_clubs_weekly %>
+    <%= render "admin/shared/bar_chart", title: "New clubs (a second person joined), by week", points: growth.new_clubs_weekly %>
+    <% { "New clubs by where the owner came from" => growth.new_clubs_by_source, "Sign-ups by source" => growth.signups_by_source }.each do |title, counts| %>
+      <figure class="bg-white border border-gray-200 rounded p-4">
+        <figcaption class="text-sm font-medium mb-2"><%= title %>, last <%= Admin::Growth::WEEKS %> weeks</figcaption>
+        <table class="w-full text-sm">
+          <% counts.each do |source, count| %>
+            <tr class="border-t border-gray-100"><td class="py-1"><%= source %></td><td class="py-1 text-right"><%= count %></td></tr>
+          <% end %>
+          <% if counts.empty? %>
+            <tr><td class="py-1 text-gray-400">None yet.</td></tr>
+          <% end %>
+        </table>
+      </figure>
+    <% end %>
+  </div>
+</section>

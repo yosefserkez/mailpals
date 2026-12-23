@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   # allow_browser versions: :modern
   before_action :set_current_request_details
+  before_action :remember_signup_source, if: -> { request.get? && request.format.html? }
   before_action :record_email_click, if: -> { params[:e].present? && request.get? && request.format.html? }
   before_action :capture_app_handoff, if: -> { params[:h].present? && request.get? && request.format.html? }
   before_action :authenticate
@@ -40,6 +41,14 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  # The first page a signed-out visitor opens says where they came from (SignupSource).
+  # RegistrationsController saves it on the user.
+  def remember_signup_source
+    return if session[:came_from] || cookies.signed[:session_token]
+
+    session[:came_from] = SignupSource.from(request).to_session
+  end
 
   # An email link with a handoff token (see AppHandoff). Keep it in the session cookie
   # for the page to use, and drop it from the address bar. Nothing is stored on the

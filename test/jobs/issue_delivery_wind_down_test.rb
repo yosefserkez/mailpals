@@ -47,8 +47,7 @@ class IssueDeliveryWindDownTest < ActiveJob::TestCase
   end
 
   test "daily club: first notice, silence, last call on day 14, nap on day 15" do
-    club = create_club(owner: @owner_user, delivery_frequency: 1)
-    add_member(club, users(:bob))
+    club = club_every(1)
 
     sent = (1..15).map { |day| [ day, deliver_next(club) ] }.to_h
 
@@ -60,18 +59,18 @@ class IssueDeliveryWindDownTest < ActiveJob::TestCase
   end
 
   test "daily club's first notice counts 14 issues left" do
-    club = create_club(owner: @owner_user, delivery_frequency: 1)
+    club = club_every(1)
     deliver_next(club)
-    assert_equal [ 14 ], last_issues_left
+    assert_equal [ 14, 14 ], last_issues_left
   end
 
   test "daily club whose quiet run crosses a DST change still pauses on day 15" do
     travel_to Time.zone.parse("2027-03-01 12:00 UTC")
-    club = create_club(owner: @owner_user, delivery_frequency: 1)
+    club = club_every(1)
     assert_equal "Eastern Time (US & Canada)", club.timezone
     sent = (1..15).map { deliver_next(club) }
-    assert_equal [ "ClubActivityMailer#quiet_issue" ], sent[13]
-    assert_equal [ "ClubActivityMailer#napping" ], sent[14]
+    assert_equal [ "ClubActivityMailer#quiet_issue" ] * 2, sent[13]
+    assert_equal [ "ClubActivityMailer#napping" ] * 2, sent[14]
   end
 
   test "monthly club pauses on the third empty issue" do
@@ -95,8 +94,11 @@ class IssueDeliveryWindDownTest < ActiveJob::TestCase
 
   private
 
-  def weekly_club
-    club = create_club(owner: @owner_user, delivery_frequency: 7)
+  def weekly_club = club_every(7)
+
+  # Two people: a club of one gets no notices (Club#alone?).
+  def club_every(days)
+    club = create_club(owner: @owner_user, delivery_frequency: days)
     add_member(club, users(:bob))
     club
   end

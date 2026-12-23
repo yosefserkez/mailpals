@@ -24,6 +24,8 @@
   </div>
 <% end %>
 
+<%= render "growth", growth: @growth %>
+
 <% totals = @metrics.totals %>
 <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-2">
   <%= render "admin/shared/stat", label: "Users", stat: totals[:users] %>
@@ -34,7 +36,7 @@
   <%= render "admin/shared/stat", label: "Emails sent", stat: totals[:emails_sent] %>
 </div>
 <% clubs = @metrics.club_counts %>
-<p class="text-sm text-gray-500 mb-6"><%= clubs[:active] %> active clubs, <%= clubs[:paused] %> paused.</p>
+<p class="text-sm text-gray-500 mb-6"><%= clubs[:active] %> clubs switched on, <%= clubs[:paused] %> paused.</p>
 
 <div class="grid lg:grid-cols-2 gap-4">
   <% @metrics.series.each do |title, points| %>

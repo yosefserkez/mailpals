@@ -62,9 +62,9 @@ class WeeklyNote
 
   private
 
-  # Active memberships in active clubs, by club id.
+  # Active memberships in active clubs with someone else in them, by club id.
   def members
-    @members ||= user.members.active.joins(:club).merge(Club.active).includes(:club, :user).index_by(&:club_id)
+    @members ||= user.members.active.joins(:club).merge(Club.active.with_company).includes(:club, :user).index_by(&:club_id)
   end
 
   def entries

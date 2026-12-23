@@ -30,6 +30,8 @@ class Club < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :inactive, -> { where(active: false) }
+  # Clubs with at least two people in them. See #alone?.
+  scope :with_company, -> { where(id: Member.active.group(:club_id).having("COUNT(*) >= 2").select(:club_id)) }
   scope :winding_down, -> { active.where(empty_issue_count: 1..) }
   # A legacy paused club with no stored reason counts as an owner pause, like #pause_reason.
   scope :paused_for, ->(reason) {
@@ -122,6 +124,13 @@ class Club < ApplicationRecord
     member_limit || InviteLimits::MAX_MEMBERS_PER_CLUB
   end
 
+  # Nobody has joined the person who started it. A club of one gets no reminders and no
+  # crickets: there's nobody to write to yet. Its owner can still answer, and an issue
+  # with a real answer still goes out.
+  def alone?
+    active_members.limit(2).count < 2
+  end
+
   def full?
     members.count >= member_cap
   end
@@ -208,6 +217,8 @@ class Club < ApplicationRecord
       recipients.each { |member| Notifier.deliver_later(NappingNotification, member) }
       return :paused
     end
+
+    return :silent if alone?
 
     issues_left = quiet_issues_left(issue)
     return :silent unless empty_issue_count == 1 || issues_left == 1
