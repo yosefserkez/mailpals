@@ -5,6 +5,11 @@ module LettersHelper
     "Everything you write goes to #{club.honoree_name}, and the group reads it too."
   end
 
+  # The heading on an invite link's page.
+  def join_title(club)
+    club.one_off? ? "Write to #{club.honoree_name} together" : "Join #{club.title}"
+  end
+
   # "From Ana, Ben and Cy, with 3 photos."
   def letter_summary(names, photo_count)
     photos = photo_count.positive? ? ", with #{pluralize(photo_count, "photo")}" : ""

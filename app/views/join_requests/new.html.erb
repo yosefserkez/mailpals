@@ -1,6 +1,6 @@
 <%# An invite link, opened signed out: which club it is, then a name and an email address. %>
-<% content_for :title, "Join #{@club.title} · MailPals" %>
-<%= component "message_page", title: "Join #{@club.title}" do %>
+<% content_for :title, "#{join_title(@club)} · MailPals" %>
+<%= component "message_page", title: join_title(@club) do %>
   <p class="meta m-0"><%= @club.owner_name %> runs it · <%= pluralize(@club.active_members.count, "member") %></p>
   <% if @club.full? %>
     <p class="m-0 text-muted">This club is full. Ask <%= @club.owner_name %> to make room.</p>
