@@ -258,7 +258,8 @@ class IssueMailerTest < ActionMailer::TestCase
   test "reply_reminder gives the deadline in the member's own time zone" do
     @club.update!(timezone: "Pacific Time (US & Canada)")
     users(:bob).update!(timezone: "Tokyo")
-    @issue.update_column(:deliver_at, Time.utc(2026, 12, 18, 17, 0))
+    travel_to Time.utc(2026, 12, 16, 12, 0)
+    @issue.update_columns(open_at: Time.utc(2026, 12, 11), deliver_at: Time.utc(2026, 12, 18, 17, 0))
 
     html = Nokogiri::HTML(deliver(IssueMailer.reply_reminder(@bob_member, @issue)).html_part.body.to_s)
     assert_equal "Saturday, December 19 at 1:59 AM JST", html.at_css("[data-deadline]").text.strip
@@ -267,7 +268,8 @@ class IssueMailerTest < ActionMailer::TestCase
   test "reply_reminder falls back to the club's time zone when the member never set one" do
     @club.update!(timezone: "Pacific Time (US & Canada)")
     users(:bob).update!(timezone: "UTC")
-    @issue.update_column(:deliver_at, Time.utc(2026, 12, 18, 17, 0))
+    travel_to Time.utc(2026, 12, 16, 12, 0)
+    @issue.update_columns(open_at: Time.utc(2026, 12, 11), deliver_at: Time.utc(2026, 12, 18, 17, 0))
 
     message = deliver(IssueMailer.reply_reminder(@bob_member, @issue))
     html = Nokogiri::HTML(message.html_part.body.to_s)
