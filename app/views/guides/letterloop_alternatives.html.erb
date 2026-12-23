@@ -1,7 +1,7 @@
 <%# Facts about other products come only from their own public pages, listed under
     "Sources". When you change one, open the source again and move CHECKED_ON. Facts about
     MailPals come from the code: InviteLimits, Answer::MAX_IMAGES, Club.delivery_frequencies. %>
-<% checked_on = Date.new(2026, 12, 16) %>
+<% checked_on = Date.new(2026, 12, 23) %>
 <% sources = {
      letterloop: [ [ "Plans, pricing and free issues", "https://help.letterloop.co/en/articles/21-plans-pricing-and-free-issues" ],
                    [ "Pricing", "https://www.letterloop.co/pricing" ],
@@ -12,19 +12,20 @@
                    [ "Video", "https://help.letterloop.co/en/articles/75-add-video-to-a-reply" ] ],
      together: [ [ "Front page", "https://www.togetherletters.com/" ], [ "Pricing", "https://www.togetherletters.com/pricing" ] ],
      letter_club: [ [ "Front page", "https://letterclub.org/" ], [ "FAQ", "https://letterclub.org/pages/faq" ] ],
+     dearall: [ [ "Front page", "https://dearall.co/" ] ],
      mailpals: [ [ "Front page", root_url ] ]
    } %>
 <% rows = [
-     [ "Price", "Free", "First two issues free. Then $5 a month, $50 a year or $199 once, before tax. One person pays for everyone", "Free for up to 10 people. Then $5 a month for every 50 people", "Free" ],
-     [ "Group size", "Up to #{InviteLimits::MAX_MEMBERS_PER_CLUB}", "The pricing page says unlimited. The front page says up to 50", "Up to 10 free, unlimited when paid", "Up to 7. Contact them for more" ],
-     [ "How often", "Daily, weekly, every two weeks, monthly, quarterly or yearly", "From every two weeks to once a year", "Every two weeks, monthly or quarterly. Weekly when paid", "Weekly, every two weeks or monthly" ],
-     [ "What people write", "Answers to questions. Use the suggested ones or your own", "Answers to questions. Use the suggested ones or your own", "A short update", "A contribution to the club's prompt" ],
-     [ "Photos and video", "Up to #{Answer::MAX_IMAGES} photos per person in each issue. Video as a link", "Photos and video", "Not stated", "Not stated" ],
-     [ "Phone app", "No app store app. Add the website to your home screen", "iPhone and Android apps", "None needed", "Not stated" ],
-     [ "How people join", "Email invitation or invite link. They set a password once", "Whoever runs it adds them by email", "Email invitation, one click, no password", "Invite link" ]
+     [ "Price", "Free", "First two issues free. Then $5 a month, $50 a year or $199 once, before tax. One person pays for everyone", "Free for up to 10 people. Then $5 a month for every 50 people", "Free", "First issue free. Then €3.50 a month for the whole group. Starting one takes a one-cent card check" ],
+     [ "Group size", "Up to #{InviteLimits::MAX_MEMBERS_PER_CLUB}", "The pricing page says unlimited. The front page says up to 50", "Up to 10 free, unlimited when paid", "Up to 7. Contact them for more", "Up to 15" ],
+     [ "How often", "Daily, weekly, every two weeks, monthly, quarterly or yearly", "From every two weeks to once a year", "Every two weeks, monthly or quarterly. Weekly when paid", "Weekly, every two weeks or monthly", "Monthly" ],
+     [ "What people write", "Answers to questions. Use the suggested ones or your own", "Answers to questions. Use the suggested ones or your own", "A short update", "A contribution to the club's prompt", "Answers to questions. Use the suggested ones or your own" ],
+     [ "Photos and video", "Up to #{Answer::MAX_IMAGES} photos per person in each issue. Video as a link", "Photos and video", "Not stated", "Not stated", "Photos. Video not stated" ],
+     [ "Phone app", "No app store app. Add the website to your home screen", "iPhone and Android apps", "None needed", "Not stated", "None needed" ],
+     [ "How people join", "Email invitation or invite link. They set a password once", "Whoever runs it adds them by email", "Email invitation, one click, no password", "Invite link", "They sign up once with a name and email, no password" ]
    ] %>
 <%= render "guides/header", guide: @guide,
-      intro: "All four send a private newsletter that your group writes together. They differ in price, group size and how much they do besides email. We make MailPals, so we link a source for every other product." %>
+      intro: "All five send a private newsletter that your group writes together. They differ in price, group size and how much they do besides email. We make MailPals, so we link a source for every other product." %>
 
 <div class="grid grid-cols-[minmax(0,1fr)] gap-10 [&_h2]:mb-3 [&_h2]:mt-0 [&_p]:max-w-measure [&_p+p]:mt-3 [&_p+blockquote]:mt-3">
   <section aria-labelledby="compare">
@@ -35,7 +36,7 @@
         <thead>
           <tr class="border-b border-rule">
             <td class="py-3 pr-3"></td>
-            <% %w[MailPals Letterloop TogetherLetters].push("Letter Club").each do |name| %>
+            <% %w[MailPals Letterloop TogetherLetters].push("Letter Club", "DearAll").each do |name| %>
               <th scope="col" class="py-3 pr-3 align-bottom font-semibold"><%= name %></th>
             <% end %>
           </tr>
@@ -70,9 +71,14 @@
   </section>
 
   <section>
+    <h2>When DearAll fits</h2>
+    <p>Choose it for up to 15 friends or relatives who want one catch-up a month and little to set up. It comes in 11 languages, and nobody needs a password. DearAll deletes answers and photos two months after each issue, so the email is your copy.</p>
+  </section>
+
+  <section>
     <h2>Sources</h2>
     <dl class="m-0 grid gap-4 text-sm">
-      <% { mailpals: "MailPals", letterloop: "Letterloop", together: "TogetherLetters", letter_club: "Letter Club" }.each do |key, name| %>
+      <% { mailpals: "MailPals", letterloop: "Letterloop", together: "TogetherLetters", letter_club: "Letter Club", dearall: "DearAll" }.each do |key, name| %>
         <div>
           <dt class="font-semibold"><%= name %></dt>
           <dd class="m-0 flex flex-wrap gap-x-4 gap-y-1">

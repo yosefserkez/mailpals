@@ -3,9 +3,9 @@
 class Guide < Data.define(:slug, :title, :description, :published_on, :updated_on)
   ALL = [
     new(slug: "letterloop-alternatives",
-        title: "Letterloop alternatives: MailPals, TogetherLetters and Letter Club",
-        description: "Four ways to run a private group newsletter, compared on price, group size, schedule, photos and apps. With links to the sources.",
-        published_on: Date.new(2026, 12, 16), updated_on: Date.new(2026, 12, 16)),
+        title: "Letterloop alternatives: MailPals, TogetherLetters, Letter Club and DearAll",
+        description: "Five ways to run a private group newsletter, compared on price, group size, schedule, photos and apps. With links to the sources.",
+        published_on: Date.new(2026, 12, 16), updated_on: Date.new(2026, 12, 23)),
     new(slug: "family-newsletter-questions",
         title: "40 questions for a family newsletter",
         description: "Questions to ask in a family newsletter: this week's news, childhood stories, recipes, questions for grandparents and ones kids can answer.",
