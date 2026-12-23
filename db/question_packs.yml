@@ -1,0 +1,235 @@
+# The question packs: lists picked by hand for one kind of club. Each has a page at
+# /questions/<slug>, and a new club can start with one (Club#question_pack). A pack with a
+# guide has its page there instead. Every question is in db/questions.yml, word for word:
+# add a new one there first. The number in a title is the number of questions.
+# Tests: test/models/question_pack_test.rb.
+---
+grandparents:
+  title: 40 questions to ask your grandparents
+  link: Your grandparents
+  description: Questions to ask your grandparents about growing up, falling in love, work and how the world changed. Easy to answer, and they start good stories.
+  updated_on: 2026-12-23
+  intro: Ask one or two at a time, on the phone, at the kitchen table or by email. They ask about small, real things, because that's where the stories are.
+  tips:
+  - Stay small. "What was a normal weeknight dinner?" gets a story. "What was your childhood like?" gets "Oh, it was fine."
+  - If typing is a chore, call, ask, and write the answer down in their words.
+  - Send an old photo along with the question. Ask who's in it and who took it.
+  - Answer the same question yourself. They want to hear about your Saturdays too.
+  - Some memories are hard. Let them skip a question, and move on to the next one.
+  groups:
+    Growing up:
+    - What did your street look and sound like when you were ten?
+    - What did you do on a Saturday when you were a kid?
+    - Who was your best friend when you were little, and what did you get up to together?
+    - What chores did you have as a child, and which one did you dread?
+    - What kind of trouble did you get into at school?
+    - What did you spend your pocket money on?
+    - What was the first album you bought?
+    - What's the best thing about the town you grew up in?
+    The family they came from:
+    - What were your grandparents like?
+    - How did your parents meet?
+    - What did your parents do for work, and what did you make of it as a child?
+    - How did you get your name?
+    - What was a normal weeknight dinner in the house you grew up in?
+    - What were holidays like in the house you grew up in?
+    - What's something your mother or father always said?
+    - Which relative told the best stories? Tell us one.
+    Young and out in the world:
+    - What did you wear as a teenager that your parents couldn't stand?
+    - What job did you have as a teenager, and what did it teach you?
+    - What was the first place you lived after you left home?
+    - What was your first car, and where did it take you?
+    - What did a good night out look like when you were young?
+    - What's the best date you've ever been on?
+    - What's a wedding you'll never forget, yours or someone else's?
+    - What do you remember about the day you became a parent, an aunt or an uncle?
+    How the world has changed:
+    - What's a price from your younger days that sounds made up now?
+    - How did you make plans with friends before everyone carried a phone?
+    - What big news event do you remember hearing about, and where were you?
+    - What was the first gadget that felt like the future to you?
+    - What's a modern convenience you'd find hardest to give up?
+    - What's a skill that's disappearing but worth keeping?
+    - What's an old-fashioned thing you still do?
+    Things to pass on:
+    - What recipe should someone in your family learn from you?
+    - What's the oldest thing in your home, and how did it get there?
+    - Find an old photo and tell us what's happening in it.
+    - What's something from your younger days that your family doesn't know yet?
+    Looking back:
+    - What did you worry about at thirty that turned out fine?
+    - What's a risk you're glad you took?
+    - What's something you've learned from someone younger than you?
+    - What's something that gets better with age?
+    - If you could go back and relive one day in your life without changing anything about it, which day would you choose?
+long-distance-friends:
+  title: 40 questions for long-distance friends
+  link: Long-distance friends
+  description: Questions for friends who live far apart. Catch up on real life, retell the old stories and plan the next visit, without finding a time to call.
+  updated_on: 2026-12-23
+  intro: '"How are you?" gets "Good, busy, you?" These get the news you''d hear if you still lived down the street from each other.'
+  tips:
+  - Ask everyone the same question and give it a week or two. Nobody has to find an hour that works in three time zones.
+  - Pair one about now with one about back then. The old stories pull in the friend who has "no news".
+  - Ask for ordinary photos, like the street, the desk or the fridge. That's the part you miss from far away.
+  - Small news counts. A new favorite bakery is news.
+  - When an answer makes you laugh out loud, call the person who wrote it.
+  groups:
+    Catch up for real:
+    - What small thing made your week better?
+    - What's a high and a low from the past couple of weeks?
+    - Who have you spent the most time with lately?
+    - What are you reading, watching or listening to right now?
+    - What's something new you tried recently?
+    - What's been on your to-do list way too long?
+    - If the last month were a chapter of your life, what would you title it?
+    Show us where you live:
+    - If we all came to visit this weekend, where would you take us first?
+    - What's the view from your window right now?
+    - What does a normal Tuesday look like for you these days?
+    - What's your favorite thing about where you live?
+    - Who's a neighbor or acquaintance you're glad to have around?
+    - What's the strangest thing in your fridge right now?
+    - What do you miss about the last place you lived?
+    Remember when:
+    - What's a story about this group that you never get tired of telling?
+    - What's a trip with friends you still talk about?
+    - What song makes you think of a particular friend, and why?
+    - What's the worst place you've ever lived?
+    - What's the worst haircut you've ever had?
+    - What's the best prank you've pulled or fallen for?
+    - What would your 16-year-old self think of you now?
+    - What's the most fun you've had with friends this year?
+    Just for fun:
+    - What's a hill you'll die on that doesn't matter at all?
+    - What's the most useless talent you have?
+    - What would you name a band you'll never start?
+    - What's the funniest text you've ever sent to the wrong person?
+    - What's a snack you'd defend to anyone?
+    - What's the best thing you've bought for under $20?
+    - What would your wrestling entrance song be?
+    What you'd say on a long walk:
+    - What's something you're still figuring out?
+    - What's something you've changed your mind about this year?
+    - What's something you said no to this year that you're glad about?
+    - What do you need more of in your life right now? What do you need less of?
+    - What's something you're quietly proud of?
+    Staying close:
+    - What should we do the next time we're all in the same place?
+    - What's a good time to call you, and what should we talk about?
+    - What do your friends come to you for?
+    - What's something a friend did for you that you never properly thanked them for?
+    - What's a friendship that started in an unlikely way?
+    - Who's someone you've lost touch with that you'd like to hear from?
+teams:
+  title: 40 questions to ask your team at work
+  link: Your team at work
+  description: Questions to ask your team, from easy icebreakers to how people like to work. No trust falls, and nothing too personal. Good for remote teams.
+  updated_on: 2026-12-23
+  intro: For teams that mostly meet on video, or only talk about deadlines. You can answer all of them in a sentence or two, and none of them ask about anything private.
+  tips:
+  - Make it optional, and mean it. Don't chase the people who skip.
+  - Pair one about work with one that has nothing to do with it.
+  - If you run the team, answer early and honestly. A real worst job beats a humble one.
+  - Give people a few days. The quieter ones often write the best answers.
+  - Don't turn it into a status report. You have those already.
+  groups:
+    Easy ones to start with:
+    - Coffee, tea or something else? How do you take it?
+    - Early bird or night owl?
+    - What does your desk, or wherever you work, look like right now?
+    - What's your favorite thing to eat for lunch these days?
+    - What's a fact you love telling people?
+    - What's a podcast you'd recommend?
+    - What's the last thing you bought that you love?
+    How you like to work:
+    - What do you do in the first hour of your workday?
+    - Where do you do your best thinking?
+    - What's the best way to ask you for help?
+    - What do you do when you're stuck on a problem?
+    - What's a tool you couldn't do your job without?
+    - What's a task at work you secretly enjoy?
+    - What's something you stopped doing at work that made life better?
+    - How do you switch off at the end of the day?
+    What's going on right now:
+    - What's a work win from the last month that nobody noticed?
+    - What's the most interesting problem you solved recently?
+    - What are you working on that you'd like help with?
+    - What are you learning at work right now?
+    - What does a good day at work look like for you right now?
+    - What's a meeting you'd happily cancel forever?
+    - What's the kindest thing a coworker has done for you?
+    - What's the most useful thing you've learned from a coworker?
+    Work stories:
+    - What did you want to be when you grew up, and how close did you get?
+    - What's the worst job you've ever had?
+    - What's something you learned in an old job that you still use?
+    - What's the best team you've been on, and why did it work?
+    - Who taught you the most about how to work, and what did they teach you?
+    - What's the funniest thing that's happened at work?
+    - What job would you be terrible at, and why?
+    - What's a common myth about your profession that you can debunk?
+    Nothing to do with work:
+    - If you opened a small shop, what would it sell?
+    - If you were a kitchen appliance, which one would you be?
+    - If you had to give a TED Talk without any preparation, what topic would you choose?
+    - What's a movie you can quote start to finish?
+    - What's the best trip you've ever taken?
+    - What's the best view you've ever woken up to?
+    - What's the most unusual thing you own?
+    - Do you have any pets? Tell us about them.
+    - What's something people are surprised to learn about you?
+family:
+  guide: family-newsletter-questions
+  title: 40 questions for a family newsletter
+  link: Your family
+  description: This week's news, childhood stories, recipes, and questions for the youngest and the oldest.
+  updated_on: 2026-12-16
+  groups:
+    What's new:
+    - What's a funny or interesting story from your week?
+    - What's the best thing you've eaten this month?
+    - What song have you had on repeat lately?
+    - What's the last photo on your phone that isn't a screenshot? What's the story?
+    - What's something you're looking forward to in the coming months?
+    - What's the kindest thing you've seen someone do lately?
+    - What's the most beautiful thing you've seen this year?
+    Childhood and family stories:
+    - What's your earliest memory?
+    - What's your favorite memory with your family?
+    - What's a family saying or inside joke that only makes sense to you?
+    - What's your favorite memory in your childhood home?
+    - What kind of games did you play as a child?
+    - What did you collect as a kid?
+    - Did your household ever have a cooking disaster, or a meal that turned out really badly one time?
+    - Who's the funniest person in your family?
+    Recipes and traditions:
+    - What's a family tradition you'd like to keep going?
+    - What's a tradition you'd like to start?
+    - What's a meal that reminds you of someone?
+    - Who taught you to cook something, and what was it?
+    - What's the best thing you cook?
+    - What's a smell that takes you straight back to childhood?
+    For parents and grandparents:
+    - What was your first job ever?
+    - What did your first paycheck go toward?
+    - What's the best advice a grandparent gave you?
+    - How did you meet the oldest friend you still talk to?
+    - What was your first concert?
+    - What's a letter or card you've kept for years?
+    - If you could have witnessed one event from your family history, what would it be?
+    For kids:
+    - What's your favorite toy?
+    - If you could have any mythical creature as a pet, which one would you choose?
+    - If your pet could talk, what would it complain about?
+    - What would your dream sandwich have on it?
+    - What would you name a boat?
+    - If you could add one room to your home, what would it be?
+    When you want to go deeper:
+    - What would you title your memoir?
+    - What are you most grateful for in your life right now?
+    - What advice would you give to your teenage self?
+    - What would you put in a time capsule to open in 20 years?
+    - What's a question you'd ask your great-grandparents if you could?
+    - What do you think you'll be nostalgic for in 20 years?

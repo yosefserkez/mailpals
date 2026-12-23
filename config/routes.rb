@@ -12,9 +12,11 @@ Rails.application.routes.draw do
 
   root "pages#landing"
 
-  # The public pages for people who search. Guide lists them; the sitemap reads it.
+  # The public pages for people who search. Guide and QuestionPack list them; the sitemap reads both.
   get "guides", to: "guides#index", format: false
   get "guides/:slug", to: "guides#show", as: :guide, format: false
+  get "questions", to: "question_packs#index", as: :question_packs, format: false
+  get "questions/:slug", to: "question_packs#show", as: :question_pack, format: false
   get "sitemap.xml", to: "sitemaps#show", as: :sitemap, format: false, defaults: { format: "xml" }
 
   get  "sign_in", to: "sessions#new"

@@ -4,6 +4,9 @@ class Club < ApplicationRecord
   has_many :active_members, -> { active }, class_name: "Member"
   has_many :pending_issues, -> { unsent.chronological }, class_name: "Issue"
 
+  # The QuestionPack a new club starts with. Not saved: only the issues generated along
+  # with the club draw from it.
+  attr_accessor :question_pack
 
   PAUSE_REASONS = %w[owner admin inactivity].freeze
   SCHEDULE_ATTRIBUTES = %w[delivery_frequency delivery_day delivery_time timezone].freeze

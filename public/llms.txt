@@ -14,5 +14,9 @@
 
 - [Home](https://mailpals.net/): what MailPals is, a sample issue and common questions
 - [Letterloop alternatives](https://mailpals.net/guides/letterloop-alternatives): MailPals, Letterloop, TogetherLetters and Letter Club compared, with sources
+- [Questions to ask your people](https://mailpals.net/questions): lists of questions, and a club can start with any of them
+- [40 questions to ask your grandparents](https://mailpals.net/questions/grandparents)
+- [40 questions for long-distance friends](https://mailpals.net/questions/long-distance-friends)
+- [40 questions to ask your team at work](https://mailpals.net/questions/teams)
 - [40 questions for a family newsletter](https://mailpals.net/guides/family-newsletter-questions)
 - [How to start a group newsletter with friends](https://mailpals.net/guides/start-a-group-newsletter)

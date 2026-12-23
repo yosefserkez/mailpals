@@ -140,9 +140,11 @@ The plan is in `docs/plans/2026-12-09-2100-feat-pwa-push-plan.md`.
 
 The plan is in `docs/plans/2026-12-16-1500-feat-search-and-ai-discovery-plan.md`.
 
-- Every response carries `X-Robots-Tag: noindex` (`config/application.rb`), photos and engines included. Only a controller that includes `SearchIndexable` can be indexed: the front page and the guides. Never include it on a page with anything from a club, or on a token or invite link.
+- Every response carries `X-Robots-Tag: noindex` (`config/application.rb`), photos and engines included. Only a controller that includes `SearchIndexable` can be indexed: the front page, the guides and the question pages. Never include it on a page with anything from a club, or on a token or invite link.
 - Don't `Disallow` private pages in `robots.txt`. A crawler that can't open a page never sees its noindex.
 - `Guide` lists the public guides. The sitemap, `/guides` and the front page read it. Add a new one to `public/llms.txt` too.
+- `QuestionPack` lists the question packs (`db/question_packs.yml`): the pages at `/questions`, and the family guide, which is the `family` pack. Every prompt is also in `db/questions.yml`, word for word, and packs hardly repeat each other (`question_pack_test.rb`). Add a new pack to `public/llms.txt` too.
+- "Start a club with these" carries `?questions=slug` through sign-up and the verify link to the new club form. Read it only through `QuestionPack[slug]`, the allowlist. The club's first two issues draw from the pack itself, not the questions table (`Club#question_pack`, not saved). The plan is in `docs/plans/2026-12-23-1100-feat-question-library-plan.md`.
 - Titles and descriptions are `content_for :title` and `:description`; `shared/_meta_tags` makes the rest. Structured data (`SeoHelper`) says only what the page shows.
 - Facts about other products on `/guides/letterloop-alternatives` come from their own pages, linked there. When you change one, check the source again and move the date. When you change a MailPals limit or price, check the guides, the front page and `llms.txt`.
 

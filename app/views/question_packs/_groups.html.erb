@@ -1,0 +1,12 @@
+<%# locals: (pack:) %>
+<%# A pack's questions under their headings, on its own page or its guide. %>
+<% pack.groups.each do |heading, prompts| %>
+  <section>
+    <h2 class="mb-3 mt-0"><%= heading %></h2>
+    <ul class="rows m-0 list-none p-0">
+      <% prompts.each do |prompt| %>
+        <li class="reading ml-0 py-3" data-question><%= prompt %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

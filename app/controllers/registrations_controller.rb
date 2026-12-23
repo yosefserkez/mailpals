@@ -6,7 +6,10 @@ class RegistrationsController < ApplicationController
   guard_form only: :create
 
   def new
-    redirect_to clubs_path if Current.user
+    # "Start a club with these" on a page of questions: the new club form comes after sign-up.
+    pack = QuestionPack[params[:questions]]
+    session[:redirect_path] = new_club_path(questions: pack.slug) if pack && !Current.user
+    redirect_to(pack ? new_club_path(questions: pack.slug) : clubs_path) if Current.user
     @user = User.new
   end
 
@@ -36,6 +39,6 @@ class RegistrationsController < ApplicationController
     end
 
     def send_email_verification
-      UserMailer.with(user: @user).email_verification.deliver_later
+      UserMailer.with(user: @user, questions: question_pack_on_the_way&.slug).email_verification.deliver_later
     end
 end

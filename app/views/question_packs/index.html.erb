@@ -1,0 +1,17 @@
+<% content_for :title, "Questions to ask your people | MailPals" %>
+<% content_for :description, "Lists of questions to ask your grandparents, family, long-distance friends or team. Picked by hand, and easy to answer in a sentence or two." %>
+<%= component "page_header", title: "Questions to ask your people", back: root_path, back_label: "MailPals",
+      subtitle: "Better than \"How's it going?\" Take a few to your next call or email, or start a club with a whole list." %>
+
+<ul class="rows m-0 list-none p-0">
+  <% @packs.each do |pack| %>
+    <li class="ml-0">
+      <%= link_to pack_page_path(pack), class: "go-row group block py-5" do %>
+        <h2 class="m-0 underline-offset-4 group-hover:underline"><%= pack.title %></h2>
+        <p class="m-0 mt-2 max-w-measure text-muted"><%= pack.description %></p>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<p class="mb-0 mt-8">Want to send them to a whole group? Read <%= link_to "how to start a group newsletter with friends", guide_path("start-a-group-newsletter"), class: "link" %>.</p>

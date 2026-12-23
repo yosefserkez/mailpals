@@ -10,6 +10,7 @@ class UserMailer < ApplicationMailer
   def email_verification
     @user = params[:user]
     @signed_id = @user.generate_token_for(:email_verification)
+    @questions = params[:questions]
 
     log_recipient @user
     mail to: @user.email, subject: "Verify your email"

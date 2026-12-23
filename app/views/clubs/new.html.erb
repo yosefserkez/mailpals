@@ -1,3 +1,9 @@
 <% content_for :title, "New club · MailPals" %>
 <%= component "page_header", title: "Start a club", subtitle: "Name it, pick how often it goes out, and invite a few friends next." %>
+<% if (pack = @club.question_pack) %>
+  <%= component "notice", message: safe_join([
+        "The first two issues draw from ", link_to(pack.title, pack_page_path(pack), class: "link"),
+        ". You can swap any of them later. Or ", link_to("start with a mix", new_club_path, class: "link"), " instead."
+      ]) %>
+<% end %>
 <%= render "form", club: @club %>

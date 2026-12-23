@@ -29,9 +29,10 @@ class ClubsController < ApplicationController
     redirect_to club_issues_path(@club)
   end
 
-  # GET /clubs/new
+  # GET /clubs/new. ?questions= names the pack the club starts with, ?like= a club whose
+  # schedule it copies.
   def new
-    @club = Club.new(schedule_like(params[:like]))
+    @club = Club.new(question_pack: QuestionPack[params[:questions]], **schedule_like(params[:like]))
   end
 
   def random_question
@@ -56,6 +57,7 @@ class ClubsController < ApplicationController
   # POST /clubs
   def create
     @club = Club.new(club_params)
+    @club.question_pack = QuestionPack[params[:questions]]
     @club.members.build(user: current_user, role: :owner, activated_at: Time.current)
 
     if @club.save
@@ -132,7 +134,7 @@ class ClubsController < ApplicationController
     club = current_user.members.active.find_by(club_id: club_id)&.club if club_id.present?
     return {} unless club
 
-    club.slice(:delivery_frequency, :delivery_day, :delivery_time, :default_number_questions, :sections)
+    club.slice(:delivery_frequency, :delivery_day, :delivery_time, :default_number_questions, :sections).symbolize_keys
   end
 
   # Everyone can start ClubLimits::STARTER clubs; a proven club earns more (ClubLimits).

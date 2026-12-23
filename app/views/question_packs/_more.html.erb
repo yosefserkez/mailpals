@@ -1,0 +1,10 @@
+<%# locals: (pack:) %>
+<%# The other lists, at the end of a page of questions. %>
+<section>
+  <h2 class="mb-3 mt-0">More questions</h2>
+  <ul class="m-0 grid list-none gap-2 p-0">
+    <% (QuestionPack.all - [ pack ]).each do |other| %>
+      <li class="ml-0"><%= link_to other.title, pack_page_path(other), class: "link" %></li>
+    <% end %>
+  </ul>
+</section>
