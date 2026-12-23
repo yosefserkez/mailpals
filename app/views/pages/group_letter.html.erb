@@ -1,0 +1,74 @@
+<%# /group-letter: for people who search for a group birthday letter or a memory book by
+    email. It says only what GroupLetter and HonoreeLetter do. One button. %>
+<% hide_footer %>
+<% content_for :title, "Group letter: everyone writes to one person | MailPals" %>
+<% content_for :description, "A group birthday letter or a memory book by email. Invite friends and family, everyone writes a few lines and adds photos, and one letter arrives on the day. Free." %>
+
+<div class="grid grid-cols-1 gap-20 overflow-x-clip pb-8">
+  <% unless current_user %>
+    <header class="-mb-12 flex items-center justify-between gap-4">
+      <%= link_to root_path, class: "shrink-0" do %>
+        <%= image_tag "mailpals_logo_rect.png", alt: "MailPals home", class: "w-24" %>
+      <% end %>
+      <%= link_to "Sign in", sign_in_path, class: "link text-sm font-medium" %>
+    </header>
+  <% end %>
+
+  <section class="grid gap-5">
+    <p class="kicker m-0">Group letters</p>
+    <h1 class="m-0 max-w-[16ch] font-serif text-[2.5rem] font-semibold leading-[1.05] tracking-tight sm:text-[3.25rem]">Everyone writes to one person.</h1>
+    <p class="m-0 max-w-measure font-serif text-reading text-muted">
+      For an 80th birthday, a retirement or a goodbye. Invite the people who know them.
+      Everyone writes a few lines and adds a photo or two. On the day, it all arrives as one letter.
+    </p>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <%= link_to "Write a group letter", new_letter_path, class: "button px-6" %>
+      <span class="meta">Free. Private. By email.</span>
+    </div>
+  </section>
+
+  <figure class="card relative m-0 grid gap-6 p-6 sm:p-8" aria-label="A sample group letter">
+    <header>
+      <p class="m-0 font-serif text-[1.75rem] font-semibold leading-tight tracking-tight">A letter for Ruth</p>
+      <p class="kicker mb-0 mt-2"><span class="text-accent">Happy birthday</span> · March 8, 2026</p>
+      <hr class="my-3">
+      <p class="meta m-0">From Dan, Priya and Sam</p>
+    </header>
+    <div class="grid gap-4">
+      <p class="m-0 font-serif text-question font-semibold leading-snug">What's your favorite memory with Ruth?</p>
+      <% [ [ "Dan", "The summer you taught me to drive. You closed your eyes at every roundabout and called it trust." ],
+           [ "Priya", "Lemon cake at midnight, straight from the tin, with one fork. You said plates were for guests." ],
+           [ "Sam", "You came to every one of my school plays. I was a tree in four of them." ] ].each do |name, words| %>
+        <div>
+          <p class="m-0 text-sm font-semibold"><%= name %></p>
+          <p class="reading m-0"><%= words %></p>
+        </div>
+      <% end %>
+    </div>
+  </figure>
+
+  <section class="grid gap-8" aria-labelledby="how-it-works">
+    <h2 id="how-it-works" class="m-0 font-serif text-title font-semibold tracking-tight">How it works</h2>
+    <ol class="m-0 grid list-none gap-8 p-0">
+      <% [ [ "calendar", "Pick the person and the day", "Say who it's for, what the occasion is and when it should arrive, #{GroupLetter::DAYS_AHEAD.min} to #{GroupLetter::DAYS_AHEAD.max} days from now. MailPals suggests two questions. Keep them or write your own." ],
+           [ "writing", "Invite the others", "Invite people by email or share a link, up to #{InviteLimits::MAX_MEMBERS_PER_CLUB} of you in all. They set a password once to join. Each person writes when they have a minute and can add up to #{Answer::MAX_IMAGES} photos. MailPals reminds the ones who haven't." ],
+           [ "letter", "It arrives on the day", "Everyone in the group gets the letter at 8 in the morning. Add the person's email address and they get it too, with no account needed, as long as at least #{HonoreeLetter::MIN_WRITERS} of you wrote. Without an address, you get a copy to pass on." ]
+         ].each_with_index do |(name, title, text), index| %>
+        <li class="ml-0 grid grid-cols-[auto_1fr] gap-x-4">
+          <span class="text-ink"><%= doodle name, class: "h-12 w-12" %></span>
+          <div>
+            <p class="kicker m-0">Step <%= index + 1 %></p>
+            <h3 class="mb-1 mt-1 font-serif text-xl font-semibold"><%= title %></h3>
+            <p class="m-0 max-w-measure text-muted"><%= text %></p>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+
+  <section class="grid gap-2">
+    <h2 class="m-0 font-serif text-title font-semibold tracking-tight">And afterwards</h2>
+    <p class="m-0 max-w-measure text-muted">It goes out once. If the group enjoyed it, whoever started it can keep it going as a club: a few new questions, and a newsletter you all write together.</p>
+    <p class="m-0"><%= link_to "How MailPals clubs work", root_path, class: "go text-sm" %></p>
+  </section>
+</div>

@@ -25,6 +25,12 @@
 <section class="bg-white border border-gray-200 rounded p-4 mb-6">
   <h2 class="font-medium mb-3">Settings</h2>
   <dl class="grid grid-cols-2 md:grid-cols-4 gap-y-2 text-sm">
+    <% if @club.honoree_name.present? %>
+      <dt class="text-gray-500">Group letter for</dt><dd><%= @club.honoree_name %></dd>
+      <dt class="text-gray-500">Their email</dt><dd><%= @club.honoree_email || "—" %></dd>
+      <dt class="text-gray-500">Letter emailed</dt><dd><%= @club.honoree_sent_at&.strftime("%Y-%m-%d %H:%M") || "—" %></dd>
+      <dt class="text-gray-500">Runs</dt><dd><%= @club.one_off? ? "Once" : "On the schedule (kept going)" %></dd>
+    <% end %>
     <dt class="text-gray-500">Timezone</dt><dd><%= @club.timezone %></dd>
     <dt class="text-gray-500">Frequency</dt><dd><%= Club.delivery_frequencies.key(@club.delivery_frequency)&.to_s&.titleize || "#{@club.delivery_frequency} days" %></dd>
     <dt class="text-gray-500">Delivery day</dt><dd><%= Club.delivery_days.key(@club.delivery_day)&.to_s&.titleize || @club.delivery_day %></dd>

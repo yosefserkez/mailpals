@@ -28,7 +28,9 @@ Club records
 <% end %>
 
 <% end %>
+<% unless @club.one_off? %>
 Flip back through past issues and photos: <%= club_issues_url(@club) %>
+<% end %>
 
 <% if @next_issue %>
 Next up: <%= @next_issue.title %>

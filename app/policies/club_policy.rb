@@ -17,6 +17,11 @@ class ClubPolicy < ApplicationPolicy
     record.is_owner?(user)
   end
 
+  # Turning a group letter into a club.
+  def keep_going?
+    record.is_owner?(user)
+  end
+
   def edit?
     update?
   end

@@ -76,6 +76,16 @@ Every pause records `paused_reason`: `owner`, `admin` or `inactivity`. Read it t
 
 A club of one (`Club#alone?`) stays quiet: no reminders, Sunday-note lines, nudges or crickets until a second person joins. Its owner can still answer, and it still naps after 3 empty issues.
 
+### Group letters
+
+The plan is in `docs/plans/2026-12-23-1200-feat-group-letters-plan.md`. A group letter is a club that runs once, for one person (`clubs.one_off`, `honoree_name`, `honoree_email`). `GroupLetter` is the form (`/letters/new`), and `/group-letter` is the public page.
+
+- It has one issue, ever, and no schedule: `generate_issues` and `recalculate_issue_dates` skip it. It gets no crickets, last call or nap. A pause holds it back and keeps the answers. Activated after its day, it goes out the next morning.
+- On the day members get the newsletter, and `LetterJob` runs `HonoreeLetter`, the only place that decides whether we mail the honoree. That's a stranger's address someone typed: at least 2 active members wrote, the owner's email is verified, the honoree isn't in the club, and the address hasn't reported a letter or had 3 in 30 days. The letter goes once, ever (`honoree_sent_at`, claimed right before the send). When it can't go, the owner gets a copy to forward.
+- `LetterMailer#letter` and `#to_pass_on` carry no club links and no tokens. The copy has no leave link on purpose: it's made to be forwarded.
+- The honoree reads everyone who wrote, hidden members too. Say so wherever people write or join (`LettersHelper#letter_audience`).
+- "Keep it going as a club" (`Club#keep_going!`, owner only) sets `one_off` to false and starts the normal schedule. Until then `LandingStats` doesn't count it as an active club.
+
 ### Spam prevention
 
 The plan is in `docs/plans/2026-12-15-0000-feat-spam-prevention-plan.md`. Every limit is a default an admin can lift; never break an existing club to enforce one.

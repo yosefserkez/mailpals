@@ -1,0 +1,10 @@
+<%# The owner's copy of the letter, to forward. It has no leave link on purpose: whoever it's
+    forwarded to could use it to take the owner out of the club. %>
+<% content_for :preheader, "Forward it to #{@honoree_name}. #{letter_summary(@writer_names, @photo_count)}" %>
+<p style="margin: 0 0 32px; padding: 16px; background-color: <%= MailerHelper::COLORS[:paper] %>; border-radius: 8px;" data-owner-note>
+  <%= letter_not_sent_reason(@reason, @honoree_name) %>
+  Forward this email to <%= @honoree_name %> and take this note out first. Or read it to them over the phone.
+</p>
+<%= render "mailer/masthead", title: "A letter for #{@honoree_name}", kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @club.timezone)}", doodle: "letter" %>
+<%= render "letter_mailer/letter", sections: @sections %>
+<%= render "mailer/footer" %>

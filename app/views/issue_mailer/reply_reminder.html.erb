@@ -13,12 +13,15 @@
 <% if @final %>
   <p><%= @club.title %> goes out tomorrow. If you'd like to be in it, here's an easy way to start:</p>
 <% else %>
-  <p>The new issue of <%= @club.title %> is open. Here's a question to start with:</p>
+  <p><%= "The new issue of " unless @club.one_off? %><%= @club.title %> is open. Here's a question to start with:</p>
 <% end %>
 
 <%= render "issue_mailer/questions", sections: lead %>
 
 <p>One line is plenty.</p>
+<% if @club.one_off? %>
+  <p><%= letter_audience(@club) %></p>
+<% end %>
 
 <%= render "mailer/button", label: "Answer now", url: @answer_url %>
 

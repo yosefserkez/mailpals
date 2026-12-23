@@ -40,7 +40,7 @@
         <p class="m-0 font-serif text-xl font-semibold">You're all caught up <%= doodle "sparkles" %></p>
         <% if (next_issue = up_next.next_issue) %>
           <p class="text-muted">
-            <%= next_issue.club.title %>'s <%= next_issue.title %> goes out <%= going_out(next_issue.deliver_at) %>.
+            <%= next_issue.club.one_off? ? next_issue.club.title : "#{next_issue.club.title}'s #{next_issue.title}" %> goes out <%= going_out(next_issue.deliver_at) %>.
           </p>
         <% end %>
       </div>

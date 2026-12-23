@@ -12,6 +12,8 @@ Rails.application.routes.draw do
 
   root "pages#landing"
 
+  get "group-letter", to: "pages#group_letter", as: :group_letter, format: false
+
   # The public pages for people who search. Guide and QuestionPack list them; the sitemap reads both.
   get "guides", to: "guides#index", format: false
   get "guides/:slug", to: "guides#show", as: :guide, format: false
@@ -75,8 +77,11 @@ Rails.application.routes.draw do
   post   "skip/:token", to: "issue_skips#create"
   delete "skip/:token", to: "issue_skips#destroy"
 
+  resources :letters, only: %i[ new create ]
+
   resources :clubs do
     get "random_question", on: :member
+    post "keep_going", on: :member
     resources :members do
       member do
         patch :change_role

@@ -1,6 +1,10 @@
 <%= component "message_page", title: "Join #{@club.title}" do %>
   <p class="meta m-0">Owned by <%= @club.owner_name %> · <%= pluralize(@club.active_members.count, "member") %></p>
-  <p class="m-0 text-muted">When you join, you get this club's issues by email. You can leave at any time.</p>
+  <% if @club.one_off? %>
+    <p class="m-0 text-muted">It's a group letter: you each write a few lines, and it goes out once. <%= letter_audience(@club) %> You can leave at any time.</p>
+  <% else %>
+    <p class="m-0 text-muted">When you join, you get this club's issues by email. You can leave at any time.</p>
+  <% end %>
   <div class="flex items-center justify-end gap-6">
     <%= link_to "Cancel", clubs_path, class: "button minimal" %>
     <%= button_to "Join club", join_by_code_path(invite_code: @club.invite_code), method: :post, class: "button" %>

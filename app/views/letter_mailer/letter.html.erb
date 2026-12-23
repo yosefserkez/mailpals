@@ -1,0 +1,15 @@
+<%# To the person a group letter is for. No account, no links into the club: the whole
+    letter is here. It says who's behind it and that it's a single email. %>
+<% content_for :preheader, letter_summary(@writer_names, @photo_count) %>
+<%= render "mailer/masthead", title: "A letter for #{@honoree_name}", kicker: "#{@issue.title} · #{email_date(@issue.deliver_at, @club.timezone)}", doodle: "letter" %>
+
+<p>Dear <%= @honoree_name %>,</p>
+<p><%= @owner_name %> asked a few people to write to you. <%= letter_summary(@writer_names, @photo_count) %></p>
+
+<%= render "letter_mailer/letter", sections: @sections %>
+
+<p style="margin: 36px 0 0; font-size: 14px; color: <%= MailerHelper::COLORS[:muted] %>;" data-letter-origin>
+  <%= @owner_name %> set this up on MailPals, where a group writes a letter together. Reply to this email and it goes to <%= @owner_first_name %>.
+  It's a single email, so there's nothing to unsubscribe from. Don't know who this is? Tell us at hi@mailpals.net.
+</p>
+<%= render "mailer/footer" %>

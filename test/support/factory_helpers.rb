@@ -20,6 +20,15 @@ module FactoryHelpers
     club
   end
 
+  # Mirrors LettersController#create: a club that runs once, for one person.
+  def create_letter(owner: create_user, honoree_name: "Ruth", honoree_email: "ruth@example.org", occasion: "birthday", days: 10)
+    letter = GroupLetter.new(owner: owner, honoree_name: honoree_name, honoree_email: honoree_email, occasion: occasion,
+                             timezone: "Eastern Time (US & Canada)",
+                             goes_out_on: Time.current.in_time_zone("Eastern Time (US & Canada)").to_date + days)
+    letter.save || raise(ArgumentError, letter.errors.full_messages.to_sentence)
+    letter.club
+  end
+
   def add_member(club, user = create_user, role: :member, active: true)
     club.members.create!(user: user, role: role, display_name: user.name,
                          activated_at: (Time.current if active))

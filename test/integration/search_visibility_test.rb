@@ -2,7 +2,7 @@ require "test_helper"
 
 # What search engines and AI assistants may index (SearchIndexable), and what they read there.
 class SearchVisibilityTest < ActionDispatch::IntegrationTest
-  PUBLIC_PATHS = [ "/", "/guides", *Guide.all.map { |guide| "/guides/#{guide.slug}" },
+  PUBLIC_PATHS = [ "/", "/group-letter", "/guides", *Guide.all.map { |guide| "/guides/#{guide.slug}" },
                    "/questions", *QuestionPack.published.map { |pack| "/questions/#{pack.slug}" } ].freeze
 
   test "public pages can be indexed and each has its own title, description and address" do
@@ -81,6 +81,7 @@ class SearchVisibilityTest < ActionDispatch::IntegrationTest
     text = Rails.public_path.join("llms.txt").read
     PUBLIC_PATHS.grep(%r{\A/questions}).each { |path| assert_includes text, "(https://mailpals.net#{path})" }
     Guide.all.each { |guide| assert_includes text, "https://mailpals.net/guides/#{guide.slug}" }
+    assert_includes text, "https://mailpals.net/group-letter"
     assert_includes text, "up to #{InviteLimits::MAX_MEMBERS_PER_CLUB} people"
     assert_equal 5, Answer::MAX_IMAGES, "llms.txt says up to five photos"
   end

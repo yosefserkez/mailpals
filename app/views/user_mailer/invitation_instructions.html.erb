@@ -4,6 +4,9 @@
 <p>Hey there,</p>
 
 <p><%= @inviter&.name %> (<b>@<%= @inviter&.user&.username %></b> on MailPals) invited you to join the club <b><%= @club.title %></b>.</p>
+<% if @club.one_off? %>
+  <p>It's a group letter: you each write a few lines, and it goes out once. <%= letter_audience(@club) %></p>
+<% end %>
 <p>You won't get any club emails unless you accept.</p>
 
 <% if @user.verified? %>
@@ -22,7 +25,7 @@
 <% end %>
 
 <% if (next_issue = @club.pending_issues.first) %>
-  <p>Next issue: <span><%= email_date(next_issue.deliver_at, @club.timezone, "%A, %B %-d") %></span></p>
+  <p><%= @club.one_off? ? "Goes out" : "Next issue" %>: <span><%= email_date(next_issue.deliver_at, @club.timezone, "%A, %B %-d") %></span></p>
 <% end %>
 
 <p class="text-sm text-muted">If you don't know <%= @inviter&.name %>, ignore this email.</p>

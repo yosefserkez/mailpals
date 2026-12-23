@@ -50,6 +50,13 @@ class LandingStatsTest < ActiveSupport::TestCase
     assert_equal 0, LandingStats.compute.active_clubs
   end
 
+  test "a group letter counts as a newsletter, but isn't a club that's going" do
+    club = lively_club
+    club.update_columns(one_off: true, honoree_name: "Ruth")
+    stats = LandingStats.compute
+    assert_equal [ 0, 1, 1 ], [ stats.active_clubs, stats.newsletters_sent, stats.answers_written ]
+  end
+
   test "counts a club once with many answers and issues" do
     club = lively_club
     create_answer(club.members.second, question_for(club.issues.where.not(sent_at: nil).first))

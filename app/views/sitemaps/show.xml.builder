@@ -1,6 +1,7 @@
 xml.instruct!
 xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
   xml.url { xml.loc root_url }
+  xml.url { xml.loc group_letter_url }
   xml.url do
     xml.loc guides_url
     xml.lastmod @guides.map(&:updated_on).max.iso8601
