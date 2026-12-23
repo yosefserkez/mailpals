@@ -1,7 +1,6 @@
 # What search engines, AI assistants and link previews read (shared/_meta_tags). The
 # structured data says only what the page shows: no ratings, reviews or made-up counts.
 module SeoHelper
-  SOURCE_URL = "https://github.com/yosefserkez/mailpals"
   SUMMARY = "Private group newsletters for friends, families and teams. A club answers a few questions, then everyone gets one email with all the answers."
 
   # The page's one address: no query string and no trailing slash.
@@ -18,7 +17,7 @@ module SeoHelper
   def site_structured_data
     [
       { "@type" => "Organization", "@id" => "#{root_url}#organization", "name" => "MailPals", "url" => root_url,
-        "logo" => "#{root_url}icon.png", "email" => "hi@mailpals.net", "sameAs" => [ SOURCE_URL ] },
+        "logo" => "#{root_url}icon.png", "email" => "hi@mailpals.net" },
       { "@type" => "WebSite", "@id" => "#{root_url}#website", "name" => "MailPals", "url" => root_url,
         "publisher" => { "@id" => "#{root_url}#organization" } },
       { "@type" => "SoftwareApplication", "@id" => "#{root_url}#app", "name" => "MailPals", "url" => root_url,

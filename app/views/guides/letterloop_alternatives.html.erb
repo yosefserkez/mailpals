@@ -12,7 +12,7 @@
                    [ "Video", "https://help.letterloop.co/en/articles/75-add-video-to-a-reply" ] ],
      together: [ [ "Front page", "https://www.togetherletters.com/" ], [ "Pricing", "https://www.togetherletters.com/pricing" ] ],
      letter_club: [ [ "Front page", "https://letterclub.org/" ], [ "FAQ", "https://letterclub.org/pages/faq" ] ],
-     mailpals: [ [ "Front page", root_url ], [ "Source code", SeoHelper::SOURCE_URL ] ]
+     mailpals: [ [ "Front page", root_url ] ]
    } %>
 <% rows = [
      [ "Price", "Free", "First two issues free. Then $5 a month, $50 a year or $199 once, before tax. One person pays for everyone", "Free for up to 10 people. Then $5 a month for every 50 people", "Free" ],
@@ -21,8 +21,7 @@
      [ "What people write", "Answers to questions. Use the suggested ones or your own", "Answers to questions. Use the suggested ones or your own", "A short update", "A contribution to the club's prompt" ],
      [ "Photos and video", "Up to #{Answer::MAX_IMAGES} photos per person in each issue. Video as a link", "Photos and video", "Not stated", "Not stated" ],
      [ "Phone app", "No app store app. Add the website to your home screen", "iPhone and Android apps", "None needed", "Not stated" ],
-     [ "How people join", "Email invitation or invite link. They set a password once", "Whoever runs it adds them by email", "Email invitation, one click, no password", "Invite link" ],
-     [ "Open source", "Yes, MIT license", "Not stated", "Not stated", "Not stated" ]
+     [ "How people join", "Email invitation or invite link. They set a password once", "Whoever runs it adds them by email", "Email invitation, one click, no password", "Invite link" ]
    ] %>
 <%= render "guides/header", guide: @guide,
       intro: "All four send a private newsletter that your group writes together. They differ in price, group size and how much they do besides email. We make MailPals, so we link a source for every other product." %>
@@ -57,7 +56,7 @@
     <h2>MailPals or Letterloop?</h2>
     <p>These two are the most alike. Both send your group questions, collect the answers and email everyone the result.</p>
     <p><strong>Choose Letterloop</strong> if you want an app from the App Store or Google Play, video uploads, or a group of more than <%= InviteLimits::MAX_MEMBERS_PER_CLUB %> people. You pay after two issues, and one subscription covers every Letterloop you own.</p>
-    <p><strong>Choose MailPals</strong> if you want it free, every week, or open source. You can <%= link_to "read the code", SeoHelper::SOURCE_URL, class: "link", rel: "noopener", target: "_blank" %> or run your own copy.</p>
+    <p><strong>Choose MailPals</strong> if you want it free, or every day or week.</p>
   </section>
 
   <section>

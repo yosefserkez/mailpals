@@ -1,3 +1,14 @@
+Copyright (c) 2024-2026 MailPals. All rights reserved.
+
+This source code is private. No one may use, copy, change or share it without
+written permission from MailPals (hi@mailpals.net).
+
+Versions published before December 23, 2026 were released under the MIT License.
+That license still covers those versions, and the parts of this code that other
+people contributed under it. Its notice follows.
+
+----------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2024 MailPals

@@ -6,7 +6,7 @@ We send through Resend's free plan: 100 emails a day, 3,000 a month. We hit the 
 often. `ResendLimitRetry` then holds mail until midnight UTC, so it arrives up to a day
 late. Members who use the app also get most news twice, as an email and as a push.
 
-MailPals is a free, open-source project. The goal is $0 a month.
+MailPals is a free project. The goal is $0 a month.
 
 When this plan is done:
 
