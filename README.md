@@ -5,9 +5,9 @@
 <p align="center"><strong>A letter your people write together.</strong><br>
 Private group newsletters for friends, families and teams.</p>
 
-<p align="center"><a href="https://mailpals.net">mailpals.net</a> · <a href="https://mailpals.net/guides">Guides</a> · <a href="#getting-started">Run it yourself</a></p>
+<p align="center"><a href="https://mailpals.net">mailpals.net</a> · <a href="https://mailpals.net/guides">Guides</a></p>
 
-MailPals is a free, open source web app for private group email newsletters. Your friends or family answer a few questions, and everyone gets one email with all the answers. Use it at [mailpals.net](https://mailpals.net), or run your own copy: it's a Rails app with SQLite, under the MIT license. Looking at other tools? See [how it compares with Letterloop, TogetherLetters and Letter Club](https://mailpals.net/guides/letterloop-alternatives).
+MailPals is a free web app for private group email newsletters. Your friends or family answer a few questions, and everyone gets one email with all the answers. Use it at [mailpals.net](https://mailpals.net). This is its private source code: a Rails app with SQLite. Looking at other tools? See [how it compares with Letterloop, TogetherLetters and Letter Club](https://mailpals.net/guides/letterloop-alternatives).
 
 ![MailPals on a phone: the front page, home with the next question to answer, and an issue](docs/screenshots/overview-light.png)
 
@@ -151,7 +151,7 @@ There are two Tailwind builds: one for the site (`config/tailwind.config.js`) an
 You need Ruby 4.0.10 (see `.ruby-version`). With [mise](https://mise.jdx.dev): `mise install`.
 
 ```sh
-git clone https://github.com/yosefserkez/mailpals.git
+git clone git@github.com:yosefserkez/mailpals.git
 cd mailpals
 bin/setup   # installs gems, prepares the database, seeds sample questions and starts the server
 bin/dev     # later: the server, both Tailwind watchers and the job worker (Procfile.dev)
@@ -186,7 +186,7 @@ If your shell's Ruby isn't 4.0.10, Bundler fails with `GemNotFound`. Prefix comm
 
 A push to `main` runs CI, then deploys to production with Kamal (`.github/workflows/deploy.yml`). The container runs `bin/rails db:prepare` on boot, so migrations run on deploy. Merge only what's ready to ship.
 
-To run your own copy, fork the repo, point `config/deploy.yml` at your server, and set these secrets:
+The deploy needs these GitHub secrets:
 
 - `RAILS_MASTER_KEY`
 - `KAMAL_REGISTRY_PASSWORD`
@@ -196,9 +196,9 @@ To run your own copy, fork the repo, point `config/deploy.yml` at your server, a
 
 Without the VAPID keys, push is off. Never rotate them, because that voids every device's subscription.
 
-## Contributing
+## Working on it
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first.
+Read [AGENTS.md](AGENTS.md) first.
 
 - Product changes start with a plan in `docs/plans/`.
 - Write the failing test first for any change in behavior.
@@ -207,10 +207,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first.
 
 ## Security
 
-To report a vulnerability, see [SECURITY.md](SECURITY.md). Do not open a public issue.
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE.txt](LICENSE.txt).
+Copyright MailPals. All rights reserved. See [LICENSE.txt](LICENSE.txt).
 
 <sub>The screenshots are of the app running locally with sample data. The people and clubs in them are made up.</sub>

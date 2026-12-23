@@ -40,7 +40,7 @@ env:
     - VAPID_PUBLIC_KEY
     - VAPID_PRIVATE_KEY
     # Platform admins (comma-separated emails). A secret, not a clear var, so
-    # the list stays out of the public deploy logs.
+    # the list stays out of the deploy logs.
     - ADMIN_EMAILS
   clear:
     # Run Solid Queue inside Puma, as threads (solid_queue_mode :async in config/puma.rb).

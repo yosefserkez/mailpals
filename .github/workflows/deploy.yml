@@ -25,7 +25,7 @@ jobs:
       MAIL_WEBHOOK_TOKEN: ${{ secrets.MAIL_WEBHOOK_TOKEN }}
       VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-      # A secret, so GitHub masks it in the public logs. The variable is a fallback
+      # A secret, so GitHub masks it in the logs. The variable is a fallback
       # until the secret exists; delete the variable once the secret is set.
       ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS || vars.ADMIN_EMAILS }}
 

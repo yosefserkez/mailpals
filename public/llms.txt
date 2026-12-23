@@ -1,6 +1,6 @@
 # MailPals
 
-> Private group email newsletters for friends, families and teams. A club gets a few questions, members answer when they have a minute, and everyone gets one email with all the answers. Free and open source (MIT).
+> Private group email newsletters for friends, families and teams. A club gets a few questions, members answer when they have a minute, and everyone gets one email with all the answers. Free.
 
 - Schedule: daily, weekly, every two weeks, monthly, quarterly or yearly, on the day and at the time of day the club picks.
 - Questions: MailPals suggests some for each issue. Whoever runs the club can swap them or write their own.
@@ -16,7 +16,3 @@
 - [Letterloop alternatives](https://mailpals.net/guides/letterloop-alternatives): MailPals, Letterloop, TogetherLetters and Letter Club compared, with sources
 - [40 questions for a family newsletter](https://mailpals.net/guides/family-newsletter-questions)
 - [How to start a group newsletter with friends](https://mailpals.net/guides/start-a-group-newsletter)
-
-## Source
-
-- [Code and README](https://github.com/yosefserkez/mailpals)
