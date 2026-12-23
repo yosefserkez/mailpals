@@ -2,7 +2,8 @@ require "test_helper"
 
 # What search engines and AI assistants may index (SearchIndexable), and what they read there.
 class SearchVisibilityTest < ActionDispatch::IntegrationTest
-  PUBLIC_PATHS = [ "/", "/guides", *Guide.all.map { |guide| "/guides/#{guide.slug}" } ].freeze
+  PUBLIC_PATHS = [ "/", "/guides", *Guide.all.map { |guide| "/guides/#{guide.slug}" },
+                   "/questions", *QuestionPack.published.map { |pack| "/questions/#{pack.slug}" } ].freeze
 
   test "public pages can be indexed and each has its own title, description and address" do
     titles, descriptions = PUBLIC_PATHS.map do |path|
@@ -18,6 +19,14 @@ class SearchVisibilityTest < ActionDispatch::IntegrationTest
     end.transpose
     assert_equal titles.uniq, titles
     assert_equal descriptions.uniq, descriptions
+  end
+
+  test "question pages have a title and description that fit a search result" do
+    PUBLIC_PATHS.grep(%r{\A/questions}).each do |path|
+      get path
+      assert_operator css_select("title").text.length, :<=, 60, path
+      assert_operator css_select("meta[name=description]").first["content"].length, :<=, 155, path
+    end
   end
 
   test "sign-in pages and token links stay out of search" do
@@ -68,8 +77,9 @@ class SearchVisibilityTest < ActionDispatch::IntegrationTest
     assert_no_match(/^Disallow/, robots)
   end
 
-  test "llms.txt links every guide and states the real limits" do
+  test "llms.txt links every public page and states the real limits" do
     text = Rails.public_path.join("llms.txt").read
+    PUBLIC_PATHS.grep(%r{\A/questions}).each { |path| assert_includes text, "(https://mailpals.net#{path})" }
     Guide.all.each { |guide| assert_includes text, "https://mailpals.net/guides/#{guide.slug}" }
     assert_includes text, "up to #{InviteLimits::MAX_MEMBERS_PER_CLUB} people"
     assert_equal 5, Answer::MAX_IMAGES, "llms.txt says up to five photos"
@@ -111,10 +121,10 @@ class SearchVisibilityTest < ActionDispatch::IntegrationTest
     assert_select "footer a[href=?]", guides_path, text: "Guides"
   end
 
-  test "the family questions are 40 questions MailPals suggests" do
-    questions = GuidesHelper::FAMILY_QUESTIONS.values.flatten
-    assert_equal 40, questions.uniq.size
-    assert_empty questions - YAML.load_file(Question::SUGGESTIONS).values.flatten
+  test "the front page links the questions" do
+    get root_path
+    assert_select "a[href=?]", question_packs_path
+    QuestionPack.published.each { |pack| assert_select "a[href=?]", question_pack_path(pack) }
   end
 
   test "an unknown guide is not found" do

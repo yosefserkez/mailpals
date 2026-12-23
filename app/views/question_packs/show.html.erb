@@ -1,0 +1,20 @@
+<% content_for :title, "#{@question_pack.title} | MailPals" %>
+<% content_for :description, @question_pack.description %>
+<% content_for :head, structured_data(*question_pack_structured_data(@question_pack)) %>
+<%= component "page_header", title: @question_pack.title, back: question_packs_path, back_label: "Questions" %>
+<p class="reading -mt-2 mb-10 max-w-measure"><%= @question_pack.intro %></p>
+
+<div class="grid gap-10">
+  <%= render "question_packs/groups", pack: @question_pack %>
+
+  <section>
+    <h2 class="mb-3 mt-0">How to get good answers</h2>
+    <ul class="m-0 grid list-disc gap-2 pl-5">
+      <% @question_pack.tips.each do |tip| %>
+        <li><%= tip %></li>
+      <% end %>
+    </ul>
+  </section>
+
+  <%= render "question_packs/more", pack: @question_pack %>
+</div>

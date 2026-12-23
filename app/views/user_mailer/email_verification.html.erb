@@ -5,7 +5,7 @@
 
 <p>Confirm that <%= @user.email %> is the email for your MailPals account. If you forget your password, I'll send the reset link here.</p>
 
-<%= render "mailer/button", label: "Yes, use this email for my account", url: identity_email_verification_url(sid: @signed_id) %>
+<%= render "mailer/button", label: "Yes, use this email for my account", url: identity_email_verification_url(sid: @signed_id, questions: @questions) %>
 
 <p class="text-sm text-muted">Have questions or need help? Just reply to this email.</p>
 

@@ -8,7 +8,10 @@ class Identity::EmailVerificationsController < ApplicationController
   def show
     @user.update! verified: true, email_confirmed_at: Time.current
     # Back to the page that asked for it, else home, or starting a club for someone new.
-    redirect_origin_or_to(@user.members.exists? ? clubs_path : new_club_path, notice: "Email verified. Thanks!")
+    # A link opened in another browser has no page to go back to, but it carries the question pack.
+    pack = QuestionPack[params[:questions]]
+    fallback = @user.members.exists? && !pack ? clubs_path : new_club_path(questions: pack&.slug)
+    redirect_origin_or_to(fallback, notice: "Email verified. Thanks!")
   end
 
   def create
@@ -24,6 +27,6 @@ class Identity::EmailVerificationsController < ApplicationController
     end
 
     def send_email_verification
-      UserMailer.with(user: Current.user).email_verification.deliver_later
+      UserMailer.with(user: Current.user, questions: question_pack_on_the_way&.slug).email_verification.deliver_later
     end
 end

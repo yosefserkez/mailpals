@@ -1,5 +1,6 @@
-<%# The public guides (/guides): the logo and a way in for visitors, the page, then one
-    way to start. Signed in, the application layout draws its own header. %>
+<%# The public guides (/guides) and questions (/questions): the logo and a way in for
+    visitors, the page, then one way to start, with the page's questions if it has some.
+    Signed in, the application layout draws its own header. %>
 <% content_for :content do %>
   <% unless current_user %>
     <header class="mb-8 flex items-center justify-between gap-4">
@@ -14,8 +15,13 @@
 
   <section class="card mt-12 grid justify-items-start gap-4 p-6 sm:p-8" aria-labelledby="guide-start">
     <h2 id="guide-start" class="m-0">Start a club on MailPals</h2>
-    <p class="m-0 max-w-measure text-muted">Pick a day and invite your people. MailPals suggests the questions and sends everyone one email with all the answers. It's free.</p>
-    <%= link_to (current_user ? "Go to your clubs" : "Start a club"), (current_user ? clubs_path : sign_up_path), class: "button px-6" %>
+    <% if @question_pack %>
+      <p class="m-0 max-w-measure text-muted">Pick a day and invite your people. MailPals asks everyone a few of these questions, then sends one email with all the answers. It's free.</p>
+      <%= link_to "Start a club with these", start_with_pack_path(@question_pack), class: "button px-6" %>
+    <% else %>
+      <p class="m-0 max-w-measure text-muted">Pick a day and invite your people. MailPals suggests the questions and sends everyone one email with all the answers. It's free.</p>
+      <%= link_to (current_user ? "Go to your clubs" : "Start a club"), (current_user ? clubs_path : sign_up_path), class: "button px-6" %>
+    <% end %>
   </section>
 <% end %>
 <%= render template: "layouts/application" %>

@@ -11,4 +11,14 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
       xml.lastmod guide.updated_on.iso8601
     end
   end
+  xml.url do
+    xml.loc question_packs_url
+    xml.lastmod @packs.map(&:updated_on).max.iso8601
+  end
+  @packs.each do |pack|
+    xml.url do
+      xml.loc question_pack_url(pack)
+      xml.lastmod pack.updated_on.iso8601
+    end
+  end
 end

@@ -4,5 +4,6 @@ class SitemapsController < ApplicationController
 
   def show
     @guides = Guide.all
+    @packs = QuestionPack.published
   end
 end

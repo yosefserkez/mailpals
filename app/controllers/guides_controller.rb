@@ -12,6 +12,7 @@ class GuidesController < ApplicationController
 
   def show
     @guide = Guide.find(params[:slug])
+    @question_pack = QuestionPack.all.find { |pack| pack.guide == @guide.slug }
     render @guide.template
   end
 end

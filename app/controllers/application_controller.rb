@@ -125,6 +125,12 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  # The pack in the new club form someone is on their way to. The verify link carries it,
+  # because people often open that link in another browser, without this session.
+  def question_pack_on_the_way
+    QuestionPack[session[:redirect_path].to_s[/[?&]questions=([a-z-]+)/, 1]]
+  end
+
   def record_answer_sign_in_wall
     return unless controller_name == "answers" && action_name.in?(%w[new edit])
 

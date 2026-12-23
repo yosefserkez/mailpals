@@ -33,6 +33,20 @@ module SeoHelper
     } }
   end
 
+  def question_pack_structured_data(pack)
+    [
+      { "@type" => "WebPage", "name" => pack.title, "description" => pack.description, "url" => question_pack_url(pack),
+        "mainEntity" => { "@type" => "ItemList", "numberOfItems" => pack.prompts.size,
+          "itemListElement" => pack.prompts.each.with_index(1).map { |prompt, position|
+            { "@type" => "ListItem", "position" => position, "name" => prompt }
+          } } },
+      { "@type" => "BreadcrumbList", "itemListElement" => [
+        { "@type" => "ListItem", "position" => 1, "name" => "Questions", "item" => question_packs_url },
+        { "@type" => "ListItem", "position" => 2, "name" => pack.title, "item" => question_pack_url(pack) }
+      ] }
+    ]
+  end
+
   def guide_structured_data(guide)
     publisher = { "@type" => "Organization", "name" => "MailPals", "url" => root_url }
     [

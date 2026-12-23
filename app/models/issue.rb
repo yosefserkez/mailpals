@@ -76,8 +76,13 @@ class Issue < ApplicationRecord
   def generate_questions(count = club.default_number_questions)
     return unless sections.include?("questions")
 
-    questions = Question.order("RANDOM()").limit(count)
-    issue_questions.create!(questions.map { |q| q.attributes.slice("prompt", "category", "asked_by") })
+    if club.question_pack
+      asked = IssueQuestion.joins(:issue).where(issues: { club_id: club.id }).pluck(:prompt)
+      issue_questions.create!(club.question_pack.draw(count, except: asked))
+    else
+      questions = Question.order("RANDOM()").limit(count)
+      issue_questions.create!(questions.map { |q| q.attributes.slice("prompt", "category", "asked_by") })
+    end
   end
 
   def in_progress?
