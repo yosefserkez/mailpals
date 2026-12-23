@@ -15,7 +15,7 @@
 
 - [Home](https://mailpals.net/): what MailPals is, a sample issue and common questions
 - [Group letters](https://mailpals.net/group-letter): a group birthday letter or memory book by email, with a sample
-- [Letterloop alternatives](https://mailpals.net/guides/letterloop-alternatives): MailPals, Letterloop, TogetherLetters and Letter Club compared, with sources
+- [Letterloop alternatives](https://mailpals.net/guides/letterloop-alternatives): MailPals, Letterloop, TogetherLetters, Letter Club and DearAll compared, with sources
 - [Questions to ask your people](https://mailpals.net/questions): lists of questions, and a club can start with any of them
 - [40 questions to ask your grandparents](https://mailpals.net/questions/grandparents)
 - [40 questions for long-distance friends](https://mailpals.net/questions/long-distance-friends)

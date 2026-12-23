@@ -103,8 +103,11 @@ class SearchVisibilityTest < ActionDispatch::IntegrationTest
     assert_equal [ "Article", guide.title ], article.values_at("@type", "headline")
     assert_equal "BreadcrumbList", breadcrumbs["@type"]
     assert_select "a[href=?]", guides_path
-    assert_select "time[datetime='2026-12-16']"
+    assert_select "time[datetime=?]", guide.updated_on.iso8601
     assert_select "a[href='https://www.letterloop.co/pricing']"
+    assert_select "a[href='https://dearall.co/']"
+    columns = css_select("thead th").size
+    css_select("tbody tr").each { |row| assert_equal columns, row.css("td").size, row.at("th").text }
     assert_select "a[href=?]", sign_up_path, text: "Start a club"
   end
 

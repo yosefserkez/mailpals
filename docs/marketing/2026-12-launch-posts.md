@@ -27,7 +27,7 @@ It's free. What would you ask your family first?
 
 ## AlternativeTo
 
-List it as an alternative to Letterloop, TogetherLetters and Storyworth.
+List it as an alternative to Letterloop, TogetherLetters, DearAll and Storyworth.
 **Link:** https://mailpals.net/?ref=alternativeto
 
 MailPals runs private group newsletters. It emails your group a few questions, collects the answers and photos, and sends everyone one newsletter. Groups can have up to 25 people and choose a schedule from daily to yearly. Members answer from a link in the email. It's free. There's no app store app, but you can add the site to your home screen.
